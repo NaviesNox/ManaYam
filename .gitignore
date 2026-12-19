@@ -1,6 +1,8 @@
 # Gradle & build outputs
 .gradle/
+.kotlin/
 build/
+app/build/
 **/build/
 
 # Local machine configuration
