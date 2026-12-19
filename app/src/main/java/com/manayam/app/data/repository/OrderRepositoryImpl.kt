@@ -10,6 +10,7 @@ import com.manayam.app.core.model.PaymentStatus
 import com.manayam.app.core.model.StockMovementType
 import com.manayam.app.core.repository.OrderRepository
 import com.manayam.app.core.util.CommissionCalculator
+import com.manayam.app.core.util.Formatters
 import com.manayam.app.data.local.ManaYamDatabase
 import com.manayam.app.data.local.entity.OrderEntity
 import com.manayam.app.data.local.entity.OrderItemEntity
@@ -237,7 +238,36 @@ class OrderRepositoryImpl(
             } else {
                 orderId = existing.id
                 val existingPayments = orderDao.getPaymentsForOrder(orderId)
-                finalPaidAmount = if (existingPayments.isNotEmpty()) {
+                val safePaymentMethod = draft.paymentMethod.trim().ifBlank { existing.paymentMethod }
+                finalPaidAmount = if (draft.orderKind == OrderKind.DAILY_RECAP) {
+                    val targetPaid = resolveDailyRecapPaidAmount(
+                        initialPaidAmount = draft.initialPaidAmount,
+                        customerTotalBill = commission.customerTotalBill
+                    )
+                    val alreadyMatches = if (targetPaid == 0L) {
+                        existingPayments.isEmpty()
+                    } else {
+                        existingPayments.size == 1 &&
+                            existingPayments[0].amount == targetPaid &&
+                            existingPayments[0].paymentMethod == safePaymentMethod &&
+                            existingPayments[0].paidAt == draft.orderDateMillis
+                    }
+                    if (!alreadyMatches) {
+                        orderDao.deletePaymentsForOrder(orderId)
+                        if (targetPaid > 0L) {
+                            orderDao.insertPayment(
+                                OrderPaymentEntity(
+                                    orderId = orderId,
+                                    amount = targetPaid,
+                                    paymentMethod = safePaymentMethod,
+                                    paidAt = draft.orderDateMillis,
+                                    notes = "Pembayaran awal"
+                                )
+                            )
+                        }
+                    }
+                    targetPaid
+                } else if (existingPayments.isNotEmpty()) {
                     existingPayments.sumOf { it.amount }
                 } else {
                     val initial = draft.initialPaidAmount.coerceAtLeast(0L)
@@ -246,7 +276,7 @@ class OrderRepositoryImpl(
                             OrderPaymentEntity(
                                 orderId = orderId,
                                 amount = initial,
-                                paymentMethod = draft.paymentMethod.trim().ifBlank { existing.paymentMethod },
+                                paymentMethod = safePaymentMethod,
                                 paidAt = draft.orderDateMillis,
                                 notes = if (draft.orderKind == OrderKind.PRE_ORDER && initial < commission.customerTotalBill) {
                                     "DP awal"
@@ -283,7 +313,7 @@ class OrderRepositoryImpl(
                     totalEstimatedHpp = totalEstimatedHpp,
                     paymentStatus = paymentStatus,
                     paidAmount = finalPaidAmount,
-                    paymentMethod = draft.paymentMethod.trim().ifBlank { existing.paymentMethod },
+                    paymentMethod = safePaymentMethod,
                     fulfillmentStatus = draft.fulfillmentStatus,
                     stockDeducted = false,
                     notes = draft.notes.trim(),
@@ -434,8 +464,9 @@ class OrderRepositoryImpl(
 
     /**
      * Performs non-blocking stock deduction for all order items that have recipe links.
-     * Clamps `StockItem.currentQty` to `>= 0.0` while recording the full requested quantity
-     * in `StockMovement.deltaQty`.
+     * Clamps `StockItem.currentQty` to `>= 0.0` and logs only the actual deducted quantity
+     * in `StockMovement.deltaQty` (noting any shortfall) so later restoration never creates
+     * phantom stock.
      */
     private suspend fun deductOrderStockLocked(
         orderId: Long,
@@ -466,10 +497,19 @@ class OrderRepositoryImpl(
         var deductedAny = false
         for ((stockId, requestedQty) in requiredByStockId) {
             val stockItem = stockDao.getStockItemById(stockId) ?: continue
-            val newBalance = (stockItem.currentQty - requestedQty).coerceAtLeast(0.0)
+            val deduction = computeStockDeduction(
+                currentQty = stockItem.currentQty,
+                requestedQty = requestedQty
+            )
+            val movementNote = if (deduction.shortfall > STOCK_EPSILON) {
+                val unitSuffix = stockItem.unit.trim().let { if (it.isNotEmpty()) " $it" else "" }
+                "Pemakaian pesanan $orderNumber (kurang ${Formatters.formatQuantity(deduction.shortfall)}$unitSuffix)"
+            } else {
+                "Pemakaian pesanan $orderNumber"
+            }
             stockDao.updateStockItem(
                 stockItem.copy(
-                    currentQty = newBalance,
+                    currentQty = deduction.newBalance,
                     updatedAt = now
                 )
             )
@@ -477,11 +517,11 @@ class OrderRepositoryImpl(
                 StockMovementEntity(
                     stockItemId = stockId,
                     type = StockMovementType.OUT_SALE,
-                    deltaQty = -requestedQty,
-                    balanceAfter = newBalance,
+                    deltaQty = deduction.movementDelta,
+                    balanceAfter = deduction.newBalance,
                     unitCost = stockItem.costPerUnit,
                     referenceOrderId = orderId,
-                    notes = "Pemakaian pesanan $orderNumber",
+                    notes = movementNote,
                     createdAt = now
                 )
             )
@@ -516,7 +556,7 @@ class OrderRepositoryImpl(
         }
 
         for ((stockId, qtyToRestore) in netDeductedByStockId) {
-            if (qtyToRestore <= 0.000001) continue
+            if (qtyToRestore <= STOCK_EPSILON) continue
             val stockItem = stockDao.getStockItemById(stockId) ?: continue
             val newBalance = (stockItem.currentQty + qtyToRestore).coerceAtLeast(0.0)
             stockDao.updateStockItem(
@@ -554,4 +594,40 @@ class OrderRepositoryImpl(
         lineHppTotal = lineHppTotal,
         notes = notes.trim()
     )
+
+    internal data class StockDeductionResult(
+        val newBalance: Double,
+        val actualDeducted: Double,
+        val shortfall: Double,
+        val movementDelta: Double
+    )
+
+    internal companion object {
+        const val STOCK_EPSILON = 0.000001
+
+        fun resolveDailyRecapPaidAmount(
+            initialPaidAmount: Long,
+            customerTotalBill: Long
+        ): Long {
+            val safeBill = customerTotalBill.coerceAtLeast(0L)
+            return initialPaidAmount.coerceIn(0L, safeBill)
+        }
+
+        fun computeStockDeduction(
+            currentQty: Double,
+            requestedQty: Double
+        ): StockDeductionResult {
+            val safeRequested = requestedQty.coerceAtLeast(0.0)
+            val newBalance = (currentQty - safeRequested).coerceAtLeast(0.0)
+            val actualDeducted = (currentQty - newBalance).coerceAtLeast(0.0)
+            val shortfall = (safeRequested - actualDeducted).coerceAtLeast(0.0)
+            val movementDelta = if (actualDeducted > 0.0) -actualDeducted else 0.0
+            return StockDeductionResult(
+                newBalance = newBalance,
+                actualDeducted = actualDeducted,
+                shortfall = shortfall,
+                movementDelta = movementDelta
+            )
+        }
+    }
 }

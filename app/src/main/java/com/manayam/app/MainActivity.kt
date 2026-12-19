@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -41,14 +40,8 @@ class MainActivity : ComponentActivity() {
 
             // Hold initial PIN state as null until DataStore emits its first value so
             // protected screens never flash on cold start when PIN lock is enabled.
-            val isPinEnabledState by produceState<Boolean?>(
-                initialValue = null,
-                container.pinLockManager
-            ) {
-                container.pinLockManager.isPinEnabled.collect { enabled ->
-                    value = enabled
-                }
-            }
+            val isPinEnabledState by container.pinLockManager.isPinEnabled
+                .collectAsStateWithLifecycle(initialValue = null)
             var isSessionUnlocked by rememberSaveable { mutableStateOf(false) }
 
             val pinLockCallbacks = remember(container.pinLockManager, isPinEnabledState) {
