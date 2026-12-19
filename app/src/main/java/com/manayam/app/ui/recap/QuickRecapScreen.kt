@@ -1572,6 +1572,7 @@ internal fun sharePdfIntent(context: Context, uri: Uri, caption: String) {
     val sendIntent = Intent(Intent.ACTION_SEND).apply {
         type = "application/pdf"
         putExtra(Intent.EXTRA_STREAM, uri)
+        clipData = android.content.ClipData.newRawUri(null, uri)
         if (caption.isNotBlank()) putExtra(Intent.EXTRA_TEXT, caption)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }

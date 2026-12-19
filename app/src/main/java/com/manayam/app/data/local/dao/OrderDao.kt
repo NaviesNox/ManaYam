@@ -135,6 +135,9 @@ interface OrderDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPaymentsReplace(entities: List<OrderPaymentEntity>)
 
+    @Query("DELETE FROM order_payments WHERE orderId = :orderId")
+    suspend fun deletePaymentsForOrder(orderId: Long)
+
     @Query("DELETE FROM order_payments")
     suspend fun deleteAllPayments()
 }
