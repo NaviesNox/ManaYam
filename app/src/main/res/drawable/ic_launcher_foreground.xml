@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Warm culinary bowl + flame/crest motif inside safe zone (24..84) -->
+    <path
+        android:fillColor="#FFF8F2"
+        android:pathData="M30,56h48c0,13.25 -10.75,24 -24,24S30,69.25 30,56z" />
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M42,82h24v4H42z" />
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M54,26c4,6 10,10 10,17c0,5.52 -4.48,10 -10,10s-10,-4.48 -10,-10c0,-4.5 2.5,-7.5 5,-10c0,3 2,4.5 4,4.5c1.5,0 2.5,-1.5 1,-11.5z" />
+</vector>
