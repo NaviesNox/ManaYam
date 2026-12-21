@@ -46,15 +46,15 @@ import java.util.UUID
 val PO_PAYMENT_METHODS = listOf("Transfer Bank", "Tunai", "QRIS")
 
 enum class PreOrderFilterTab(val label: String) {
-    ACTIVE("Aktif"),
-    COMPLETED("Selesai"),
+    ACTIVE("Belum Selesai"),
+    COMPLETED("Sudah Selesai"),
     ALL("Semua")
 }
 
 enum class InitialPaymentOption(val label: String) {
     UNPAID("Belum Bayar"),
-    DP("DP"),
-    PAID("Lunas")
+    DP("Baru DP"),
+    PAID("Sudah Lunas")
 }
 
 enum class ProductionRangePreset(val label: String) {
@@ -62,7 +62,14 @@ enum class ProductionRangePreset(val label: String) {
     TOMORROW("Besok"),
     NEXT_3_DAYS("3 Hari"),
     NEXT_7_DAYS("7 Hari"),
-    CUSTOM("Custom")
+    CUSTOM("Pilih Tanggal")
+}
+
+internal fun friendlyFulfillmentLabel(status: FulfillmentStatus): String = when (status) {
+    FulfillmentStatus.SCHEDULED -> "Dijadwalkan"
+    FulfillmentStatus.IN_PROGRESS -> "Sedang Disiapkan"
+    FulfillmentStatus.COMPLETED -> "Sudah Selesai"
+    FulfillmentStatus.CANCELLED -> "Dibatalkan"
 }
 
 data class PreOrderCartLine(
@@ -463,7 +470,7 @@ class PreOrderViewModel(
         viewModelScope.launch {
             val order = orderRepository.getOrderById(editOrderId)
             if (order == null) {
-                _formState.update { it.copy(errorMessage = "PO Catering tidak ditemukan.") }
+                _formState.update { it.copy(errorMessage = "Pesanan nanti tidak ditemukan.") }
                 return@launch
             }
             val payOpt = when {
@@ -716,21 +723,21 @@ class PreOrderViewModel(
         val channel = snapshot.selectedChannel
         when {
             channel == null -> {
-                _formState.update { it.copy(errorMessage = "Pilih kanal pesanan terlebih dahulu.") }
+                _formState.update { it.copy(errorMessage = "Pilih asal pesanan terlebih dahulu.") }
                 return
             }
             snapshot.customerName.isBlank() -> {
-                _formState.update { it.copy(errorMessage = "Nama pemesan wajib diisi.") }
+                _formState.update { it.copy(errorMessage = "Nama pemesan belum diisi ya.") }
                 return
             }
             snapshot.cartLines.isEmpty() -> {
-                _formState.update { it.copy(errorMessage = "Tambahkan minimal 1 paket atau menu.") }
+                _formState.update { it.copy(errorMessage = "Pilih minimal 1 paket atau menu dulu ya.") }
                 return
             }
             snapshot.editOrderId == null &&
                 snapshot.initialPaymentOption == InitialPaymentOption.DP &&
                 Formatters.parseRupiahDigits(snapshot.dpAmountText) <= 0L -> {
-                _formState.update { it.copy(errorMessage = "Masukkan nominal DP atau pilih Belum Bayar.") }
+                _formState.update { it.copy(errorMessage = "Isi jumlah uang muka (DP) dulu, atau pilih Belum Bayar.") }
                 return
             }
             snapshot.isSaving -> return
@@ -767,7 +774,7 @@ class PreOrderViewModel(
                 _formState.update {
                     it.copy(
                         isSaving = false,
-                        errorMessage = err.message ?: "Gagal menyimpan PO Catering."
+                        errorMessage = err.message ?: "Belum berhasil menyimpan pesanan. Coba lagi ya."
                     )
                 }
             }
@@ -784,7 +791,7 @@ class PreOrderViewModel(
 
     fun recordPayment(orderId: Long, amount: Long, method: String, notes: String) {
         if (amount <= 0L) {
-            detailError.value = "Nominal pembayaran harus lebih dari Rp 0."
+            detailError.value = "Jumlah pembayaran harus lebih dari Rp 0."
             return
         }
         viewModelScope.launch {
@@ -799,10 +806,10 @@ class PreOrderViewModel(
                 )
             }.onSuccess {
                 detailProcessing.value = false
-                detailFeedback.value = "Pembayaran ${Formatters.formatRupiah(amount)} berhasil dicatat."
+                detailFeedback.value = "Pembayaran ${Formatters.formatRupiah(amount)} sudah dicatat."
             }.onFailure { err ->
                 detailProcessing.value = false
-                detailError.value = err.message ?: "Gagal mencatat pembayaran."
+                detailError.value = err.message ?: "Belum berhasil mencatat pembayaran."
             }
         }
     }
@@ -818,10 +825,10 @@ class PreOrderViewModel(
                 )
             }.onSuccess {
                 detailProcessing.value = false
-                detailFeedback.value = "Status pesanan diubah menjadi ${newStatus.label}."
+                detailFeedback.value = "Status pesanan diubah menjadi ${friendlyFulfillmentLabel(newStatus)}."
             }.onFailure { err ->
                 detailProcessing.value = false
-                detailError.value = err.message ?: "Gagal memperbarui status pesanan."
+                detailError.value = err.message ?: "Belum berhasil mengubah status pesanan."
             }
         }
     }
@@ -836,7 +843,7 @@ class PreOrderViewModel(
                 onDeleted()
             }.onFailure { err ->
                 detailProcessing.value = false
-                detailError.value = err.message ?: "Gagal menghapus PO Catering."
+                detailError.value = err.message ?: "Belum berhasil menghapus pesanan."
             }
         }
     }
@@ -846,9 +853,9 @@ class PreOrderViewModel(
             val profile = preferencesRepository.getStoreProfile()
             val config = preferencesRepository.getPrinterConfig()
             thermalPrinterService.printOrderReceipt(order, profile, config)
-                .onSuccess { detailFeedback.value = "Nota berhasil dikirim ke printer." }
+                .onSuccess { detailFeedback.value = "Struk sudah dikirim ke printer." }
                 .onFailure { err ->
-                    detailError.value = err.message ?: "Gagal mencetak nota thermal."
+                    detailError.value = err.message ?: "Belum berhasil mencetak struk. Cek printer Bluetooth ya."
                 }
         }
     }
@@ -857,9 +864,9 @@ class PreOrderViewModel(
         viewModelScope.launch {
             val config = preferencesRepository.getPrinterConfig()
             thermalPrinterService.printKitchenTicket(order, config)
-                .onSuccess { detailFeedback.value = "Tiket dapur berhasil dikirim ke printer." }
+                .onSuccess { detailFeedback.value = "Daftar masak sudah dikirim ke printer." }
                 .onFailure { err ->
-                    detailError.value = err.message ?: "Gagal mencetak tiket dapur."
+                    detailError.value = err.message ?: "Belum berhasil mencetak daftar masak."
                 }
         }
     }
@@ -881,7 +888,7 @@ class PreOrderViewModel(
                 onReady(payload)
             }.onFailure { err ->
                 detailProcessing.value = false
-                detailError.value = err.message ?: "Gagal membuat PDF invoice."
+                detailError.value = err.message ?: "Belum berhasil membuat nota PDF."
             }
         }
     }

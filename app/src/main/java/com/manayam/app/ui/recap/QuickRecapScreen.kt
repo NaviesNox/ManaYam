@@ -40,20 +40,38 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Chat
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddCircleOutline
+import androidx.compose.material.icons.rounded.AddShoppingCart
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ConfirmationNumber
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.LocalOffer
+import androidx.compose.material.icons.rounded.LocalShipping
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.Percent
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.Print
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.RestaurantMenu
+import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.ShoppingBag
-import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -149,20 +167,40 @@ fun QuickRecapScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text(
-                            text = if (uiState.editOrderId != null) {
-                                "Edit Rekap ${uiState.editOrderNumber}"
-                            } else {
-                                "Rekap Penjualan Cepat"
-                            },
-                            style = MaterialTheme.typography.titleLarge,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (uiState.editOrderId != null) {
+                                    Icons.Rounded.Edit
+                                } else {
+                                    Icons.Rounded.AddShoppingCart
+                                },
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Text(
+                                text = if (uiState.editOrderId != null) {
+                                    "Ubah Jualan ${uiState.editOrderNumber}"
+                                } else {
+                                    "Catat Jualan"
+                                },
+                                style = MaterialTheme.typography.titleLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                         uiState.selectedChannel?.let { ch ->
                             val pctText = formatCommissionPct(uiState.activeCommissionPct)
+                            val feeLabel = if (uiState.activeCommissionPct > 0.0) {
+                                "Potongan aplikasi $pctText"
+                            } else {
+                                "Tanpa potongan"
+                            }
                             Text(
-                                text = "${ch.name} • Komisi $pctText",
+                                text = "${ch.name} • $feeLabel",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = ChannelColors.forChannel(ch.code, ch.colorHex)
                             )
@@ -182,14 +220,20 @@ fun QuickRecapScreen(
                 actions = {
                     if (uiState.cartLines.isNotEmpty() && uiState.editOrderId == null) {
                         TextButton(onClick = { viewModel.resetDraft() }) {
-                            Text("Reset")
+                            Icon(
+                                imageVector = Icons.Rounded.RestartAlt,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Kosongkan")
                         }
                     }
                     if (onOpenHistory != null) {
                         IconButton(onClick = onOpenHistory) {
                             Icon(
                                 imageVector = Icons.Rounded.History,
-                                contentDescription = "Riwayat Penjualan"
+                                contentDescription = "Riwayat Jualan"
                             )
                         }
                     }
@@ -389,10 +433,20 @@ fun QuickRecapScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Rincian & Pembayaran",
-                        style = MaterialTheme.typography.titleLarge
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "Rincian & Pembayaran",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    }
                     IconButton(onClick = { showCheckoutSheet = false }) {
                         Icon(Icons.Rounded.Close, contentDescription = "Tutup")
                     }
@@ -456,50 +510,70 @@ private fun ChannelChipBar(
     onSelectChannel: (SalesChannel) -> Unit,
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
-    LazyRow(
-        contentPadding = contentPadding,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items(channels, key = { it.id }) { channel ->
-            val selected = channel.id == selectedChannelId
-            val brandColor = ChannelColors.forChannel(channel.code, channel.colorHex)
-            val pctLabel = formatCommissionPct(channel.defaultCommissionPct)
-            FilterChip(
-                selected = selected,
-                onClick = { onSelectChannel(channel) },
-                label = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(if (selected) Color.White else brandColor)
-                        )
-                        Text(
-                            text = if (channel.defaultCommissionPct > 0.0) {
-                                "${channel.name} ($pctLabel)"
-                            } else {
-                                channel.name
-                            },
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = brandColor,
-                    selectedLabelColor = Color.White,
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                border = FilterChipDefaults.filterChipBorder(
-                    enabled = true,
-                    selected = selected,
-                    borderColor = if (selected) brandColor else MaterialTheme.colorScheme.outlineVariant
-                ),
-                shape = RoundedCornerShape(12.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier.padding(contentPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Storefront,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp)
             )
+            Text(
+                text = "Pilih Asal Pesanan",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        LazyRow(
+            contentPadding = contentPadding,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(channels, key = { it.id }) { channel ->
+                val selected = channel.id == selectedChannelId
+                val brandColor = ChannelColors.forChannel(channel.code, channel.colorHex)
+                val pctLabel = formatCommissionPct(channel.defaultCommissionPct)
+                FilterChip(
+                    selected = selected,
+                    onClick = { onSelectChannel(channel) },
+                    label = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(if (selected) Color.White else brandColor)
+                            )
+                            Text(
+                                text = if (channel.defaultCommissionPct > 0.0) {
+                                    "${channel.name} ($pctLabel)"
+                                } else {
+                                    channel.name
+                                },
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = brandColor,
+                        selectedLabelColor = Color.White,
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = selected,
+                        borderColor = if (selected) brandColor else MaterialTheme.colorScheme.outlineVariant
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                )
+            }
         }
     }
 }
@@ -520,7 +594,7 @@ private fun SearchAndCategorySection(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = horizontalPadding),
-            placeholder = { Text("Cari menu atau paket...") },
+            placeholder = { Text("Cari nama menu...") },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
@@ -570,11 +644,22 @@ private fun MenuGridPane(
 ) {
     if (items.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(
-                text = "Menu tidak ditemukan.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.SearchOff,
+                    contentDescription = null,
+                    modifier = Modifier.size(36.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                )
+                Text(
+                    text = "Menu belum ketemu. Coba kata kunci lain ya.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
         return
     }
@@ -675,13 +760,13 @@ private fun MenuQuickCard(
                     ) {
                         if (hasAddons) {
                             Icon(
-                                imageVector = Icons.Rounded.Tune,
+                                imageVector = Icons.Rounded.AddCircleOutline,
                                 contentDescription = null,
-                                modifier = Modifier.size(12.dp),
+                                modifier = Modifier.size(13.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = "Add-on / Catatan",
+                                text = "Tambahan & catatan",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -808,13 +893,13 @@ private fun StickyCheckoutBar(
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "${uiState.totalItemCount} item",
+                        text = "${uiState.totalItemCount} menu",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (commission.isNetManualOverride) {
                         Text(
-                            text = "• Override",
+                            text = "• Diubah manual",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.secondary
                         )
@@ -846,8 +931,14 @@ private fun StickyCheckoutBar(
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 } else {
+                    Icon(
+                        imageVector = Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = if (uiState.editOrderId != null) "Simpan Edit" else "Simpan Rekap",
+                        text = if (uiState.editOrderId != null) "Simpan Perubahan" else "Simpan Jualan",
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -882,20 +973,41 @@ private fun CheckoutFormContent(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
             )
         ) {
-            Text(
-                text = "Belum ada menu dipilih. Ketuk tombol + pada daftar menu untuk menambahkan item.",
+            Row(
                 modifier = Modifier.padding(16.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.ShoppingBag,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                )
+                Text(
+                    text = "Belum ada menu dipilih. Ketuk tombol + pada daftar menu untuk menambah.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = "Keranjang (${uiState.totalItemCount} item)",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.ShoppingBag,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = "Daftar Pesanan (${uiState.totalItemCount} menu)",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
             uiState.cartLines.forEach { line ->
                 CartLineRow(
                     line = line,
@@ -921,7 +1033,8 @@ private fun CheckoutFormContent(
             value = uiState.discountText,
             onValueChange = onDiscountChange,
             modifier = Modifier.weight(1f),
-            label = { Text("Diskon (Rp)") },
+            label = { Text("Potongan Harga") },
+            leadingIcon = { Icon(Icons.Rounded.LocalOffer, contentDescription = null, modifier = Modifier.size(18.dp)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             shape = RoundedCornerShape(12.dp)
@@ -930,7 +1043,8 @@ private fun CheckoutFormContent(
             value = uiState.deliveryFeeText,
             onValueChange = onDeliveryFeeChange,
             modifier = Modifier.weight(1f),
-            label = { Text("Ongkir (Rp)") },
+            label = { Text("Ongkos Kirim") },
+            leadingIcon = { Icon(Icons.Rounded.LocalShipping, contentDescription = null, modifier = Modifier.size(18.dp)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             shape = RoundedCornerShape(12.dp)
@@ -941,8 +1055,9 @@ private fun CheckoutFormContent(
         value = uiState.externalOrderRef,
         onValueChange = onExternalRefChange,
         modifier = Modifier.fillMaxWidth(),
-        label = { Text("Kode Order Ojol / Referensi (Opsional)") },
-        placeholder = { Text("Contoh: GF-12345") },
+        label = { Text("No. Pesanan di Aplikasi (opsional)") },
+        placeholder = { Text("Mis. GF-12345") },
+        leadingIcon = { Icon(Icons.Rounded.ConfirmationNumber, contentDescription = null, modifier = Modifier.size(20.dp)) },
         singleLine = true,
         shape = RoundedCornerShape(12.dp)
     )
@@ -951,25 +1066,51 @@ private fun CheckoutFormContent(
         value = uiState.customerName,
         onValueChange = onCustomerNameChange,
         modifier = Modifier.fillMaxWidth(),
-        label = { Text("Nama Pelanggan (Opsional)") },
+        label = { Text("Nama Pembeli (opsional)") },
+        leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null, modifier = Modifier.size(20.dp)) },
         singleLine = true,
         shape = RoundedCornerShape(12.dp)
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = "Metode Pembayaran",
-            style = MaterialTheme.typography.labelLarge
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Payments,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = "Cara Bayar",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             RECAP_PAYMENT_METHODS.forEach { method ->
+                val methodIcon = when (method) {
+                    "Transfer Bank" -> Icons.Rounded.AccountBalance
+                    "QRIS" -> Icons.Rounded.QrCode2
+                    "Saldo Platform" -> Icons.Rounded.AccountBalanceWallet
+                    else -> Icons.Rounded.Payments
+                }
                 FilterChip(
                     selected = uiState.paymentMethod == method,
                     onClick = { onPaymentMethodChange(method) },
-                    label = { Text(method) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = methodIcon,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
+                    label = { Text(friendlyRecapPaymentMethod(method)) },
                     shape = RoundedCornerShape(10.dp)
                 )
             }
@@ -985,69 +1126,121 @@ private fun CheckoutFormContent(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            SummaryRow("Subtotal Kotor", Formatters.formatRupiah(commission.grossSubtotal))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = "Hitungan Uang",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Spacer(modifier = Modifier.height(2.dp))
+            SummaryRow("Total Harga Menu", Formatters.formatRupiah(commission.grossSubtotal))
             if (commission.discountAmount > 0L) {
                 SummaryRow(
-                    "Diskon",
+                    "Potongan Harga",
                     "-${Formatters.formatRupiah(commission.discountAmount)}",
                     valueColor = if (isDark) Color(0xFFFFB4AB) else LossRed
                 )
             }
             if (commission.deliveryFee > 0L) {
-                SummaryRow("Ongkir", Formatters.formatRupiah(commission.deliveryFee))
+                SummaryRow("Ongkos Kirim", Formatters.formatRupiah(commission.deliveryFee))
             }
             SummaryRow(
-                label = "Total Tagihan Pelanggan",
+                label = "Total Dibayar Pembeli",
                 value = Formatters.formatRupiah(commission.customerTotalBill),
                 bold = true
             )
             val commPctLabel = formatCommissionPct(commission.commissionPct)
-            SummaryRow(
-                label = if (commission.isNetManualOverride) {
-                    "Potongan Platform Aktual (Est. $commPctLabel)"
-                } else {
-                    "Estimasi Potongan Platform ($commPctLabel)"
-                },
-                value = "-${Formatters.formatRupiah(commission.platformFeeAmount)}",
-                valueColor = if (commission.platformFeeAmount > 0L) {
-                    if (isDark) Color(0xFFFFB4AB) else LossRed
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Percent,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = if (commission.isNetManualOverride) {
+                            "Potongan Aplikasi (diubah manual)"
+                        } else {
+                            "Potongan Aplikasi ($commPctLabel)"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
-            )
+                Text(
+                    text = "-${Formatters.formatRupiah(commission.platformFeeAmount)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = if (commission.platformFeeAmount > 0L) {
+                        if (isDark) Color(0xFFFFB4AB) else LossRed
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+            }
 
             Spacer(modifier = Modifier.height(4.dp))
             OutlinedTextField(
                 value = uiState.manualNetOverrideText,
                 onValueChange = onManualNetChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Pendapatan Bersih Cair (Override Manual)") },
+                label = { Text("Uang Bersih yang Masuk") },
                 placeholder = {
                     Text("Otomatis: ${Formatters.formatRupiah(commission.calculatedNetPayout)}")
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.AccountBalanceWallet,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
-                trailingIcon = {
-                    if (commission.isNetManualOverride) {
-                        IconButton(onClick = onResetManualNet) {
-                            Icon(
-                                imageVector = Icons.Rounded.RestartAlt,
-                                contentDescription = "Reset ke hitung otomatis"
-                            )
-                        }
-                    }
-                },
                 supportingText = {
                     Text(
                         if (commission.isNetManualOverride) {
-                            "Override aktif. Estimasi otomatis: ${Formatters.formatRupiah(commission.calculatedNetPayout)}"
+                            "Jika uang masuk dari aplikasi berbeda, tinggal ubah angkanya di sini. Hitungan otomatis: ${Formatters.formatRupiah(commission.calculatedNetPayout)}"
                         } else {
-                            "Isi jika angka cair di aplikasi Ojol berbeda karena promo/biaya."
+                            "Jika uang masuk dari aplikasi berbeda, tinggal ubah angkanya di sini."
                         }
                     )
                 }
             )
+            if (commission.isNetManualOverride) {
+                TextButton(
+                    onClick = onResetManualNet,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.RestartAlt,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Hitung Otomatis")
+                }
+            }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             Row(
@@ -1055,11 +1248,22 @@ private fun CheckoutFormContent(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Bersih Cair",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AccountBalanceWallet,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = "Uang Bersih yang Masuk",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
                 Text(
                     text = Formatters.formatRupiah(commission.netPayoutAmount),
                     style = MaterialTheme.typography.titleLarge,
@@ -1073,11 +1277,35 @@ private fun CheckoutFormContent(
                 } else {
                     if (isDark) Color(0xFFFFB4AB) else LossRed
                 }
-                SummaryRow(
-                    label = "Estimasi Laba Kotor (setelah HPP)",
-                    value = Formatters.formatRupiah(uiState.estimatedGrossProfit),
-                    valueColor = profitColor
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Savings,
+                            contentDescription = null,
+                            tint = profitColor,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = "Perkiraan Untung (setelah modal)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(
+                        text = Formatters.formatRupiah(uiState.estimatedGrossProfit),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = profitColor
+                    )
+                }
             }
         }
     }
@@ -1086,7 +1314,8 @@ private fun CheckoutFormContent(
         value = uiState.notes,
         onValueChange = onNotesChange,
         modifier = Modifier.fillMaxWidth(),
-        label = { Text("Catatan Rekap (Opsional)") },
+        label = { Text("Catatan (mis. tidak pedas)") },
+        leadingIcon = { Icon(Icons.Rounded.EditNote, contentDescription = null, modifier = Modifier.size(20.dp)) },
         minLines = 2,
         shape = RoundedCornerShape(12.dp)
     )
@@ -1106,8 +1335,14 @@ private fun CheckoutFormContent(
                 color = MaterialTheme.colorScheme.onPrimary
             )
         } else {
+            Icon(
+                imageVector = Icons.Rounded.CheckCircle,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = if (uiState.editOrderId != null) "Simpan Perubahan Rekap" else "Simpan Rekap",
+                text = if (uiState.editOrderId != null) "Simpan Perubahan" else "Simpan Jualan",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -1221,7 +1456,7 @@ private fun LowStockWarningNotice(
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Peringatan Stok (tidak menghalangi simpan)",
+                    text = "Stok Hampir Habis (tetap bisa disimpan)",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = content
@@ -1229,9 +1464,9 @@ private fun LowStockWarningNotice(
                 val shown = if (compact) warnings.take(2) else warnings
                 shown.forEach { w ->
                     val status = if (w.isInsufficient) {
-                        "kurang (butuh ${Formatters.formatQuantity(w.neededQty)}, stok ${Formatters.formatQuantity(w.availableQty)} ${w.unit})"
+                        "kurang — butuh ${Formatters.formatQuantity(w.neededQty)}, sisa ${Formatters.formatQuantity(w.availableQty)} ${w.unit}"
                     } else {
-                        "menipis (stok ${Formatters.formatQuantity(w.availableQty)} ${w.unit})"
+                        "menipis — sisa ${Formatters.formatQuantity(w.availableQty)} ${w.unit}"
                     }
                     Text(
                         text = "• ${w.stockItemName}: $status",
@@ -1291,7 +1526,18 @@ private fun AddonNotesBottomSheet(
 
             if (availableAddons.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Pilih Add-on", style = MaterialTheme.typography.titleSmall)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AddCircleOutline,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text("Tambahan", style = MaterialTheme.typography.titleSmall)
+                    }
                     availableAddons.forEach { addon ->
                         val checked = selectedAddonIds[addon.id] == true
                         Row(
@@ -1325,8 +1571,9 @@ private fun AddonNotesBottomSheet(
                 value = notes,
                 onValueChange = { notes = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Catatan Menu (Opsional)") },
-                placeholder = { Text("Contoh: Pedas sedang, tanpa timun") },
+                label = { Text("Catatan (mis. tidak pedas)") },
+                placeholder = { Text("Mis. pedas sedang, tanpa timun") },
+                leadingIcon = { Icon(Icons.Rounded.EditNote, contentDescription = null, modifier = Modifier.size(20.dp)) },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp)
             )
@@ -1397,6 +1644,8 @@ private fun AddonNotesBottomSheet(
                     .height(50.dp),
                 shape = RoundedCornerShape(14.dp)
             ) {
+                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text("Tambah • ${Formatters.formatRupiah(previewTotal)}")
             }
         }
@@ -1428,55 +1677,72 @@ private fun SavedRecapConfirmationDialog(
         },
         title = {
             Text(
-                text = if (wasEdit) "Perubahan Tersimpan!" else "Rekap Tersimpan!"
+                text = if (wasEdit) "Perubahan Tersimpan!" else "Jualan Tersimpan!"
             )
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "${order.orderNumber} • ${order.channelName}\nBersih Cair: ${Formatters.formatRupiah(order.netPayoutAmount)}",
+                    text = "${order.orderNumber} • ${order.channelName}\nUang bersih masuk: ${Formatters.formatRupiah(order.netPayoutAmount)}",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 HorizontalDivider()
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedButton(onClick = onShareWhatsAppText, shape = RoundedCornerShape(10.dp)) {
-                        Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("WA Teks")
-                    }
-                    OutlinedButton(onClick = onSharePdf, shape = RoundedCornerShape(10.dp)) {
-                        Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("PDF")
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (onShareImage != null) {
-                        OutlinedButton(onClick = onShareImage, shape = RoundedCornerShape(10.dp)) {
-                            Icon(Icons.Rounded.Image, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("PNG")
+                        OutlinedButton(
+                            onClick = onShareImage,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Icon(Icons.Rounded.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Kirim Gambar Nota (WA)")
                         }
                     }
-                    OutlinedButton(onClick = onPrintThermal, shape = RoundedCornerShape(10.dp)) {
-                        Icon(Icons.Rounded.Print, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Cetak")
+                    OutlinedButton(
+                        onClick = onSharePdf,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Kirim Dokumen (PDF)")
+                    }
+                    OutlinedButton(
+                        onClick = onShareWhatsAppText,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Icon(Icons.AutoMirrored.Rounded.Chat, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Kirim Pesan WA")
+                    }
+                    OutlinedButton(
+                        onClick = onPrintThermal,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Icon(Icons.Rounded.Print, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Cetak Struk")
                     }
                 }
             }
         },
         confirmButton = {
             Button(onClick = onNewRecap) {
-                Text(if (wasEdit) "Selesai" else "Rekap Baru")
+                if (!wasEdit) {
+                    Icon(Icons.Rounded.AddShoppingCart, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                }
+                Text(if (wasEdit) "Selesai" else "Catat Lagi")
             }
         },
         dismissButton = {
             if (onOpenHistory != null) {
                 TextButton(onClick = onOpenHistory) {
+                    Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text("Lihat Riwayat")
                 }
             } else {
@@ -1500,14 +1766,22 @@ private fun EmptyMenuState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        Icon(
+            imageVector = if (hasSearch) Icons.Rounded.SearchOff else Icons.Rounded.RestaurantMenu,
+            contentDescription = null,
+            modifier = Modifier.size(44.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+        )
         Text(
-            text = if (hasSearch) "Tidak ada menu cocok dengan filter." else "Belum ada menu aktif.",
+            text = if (hasSearch) "Menu yang dicari belum ketemu." else "Belum ada menu yang bisa dipilih.",
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (hasSearch) {
             TextButton(onClick = onClearFilter) {
-                Text("Reset Filter")
+                Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Tampilkan Semua")
             }
         }
     }
@@ -1541,6 +1815,12 @@ private fun SummaryRow(
     }
 }
 
+internal fun friendlyRecapPaymentMethod(raw: String): String = when (raw.trim()) {
+    "Saldo Platform" -> "Saldo Aplikasi"
+    "" -> "Tunai"
+    else -> raw
+}
+
 internal fun formatCommissionPct(pct: Double): String {
     val df = DecimalFormat("0.##")
     return "${df.format(pct)}%"
@@ -1562,7 +1842,7 @@ internal fun sharePlainTextViaWhatsApp(context: Context, phone: String, message:
         putExtra(Intent.EXTRA_TEXT, message)
     }
     runCatching {
-        context.startActivity(Intent.createChooser(sendIntent, "Bagikan Nota via"))
+        context.startActivity(Intent.createChooser(sendIntent, "Kirim Nota via"))
     }.onFailure {
         Toast.makeText(context, "Tidak ada aplikasi untuk berbagi.", Toast.LENGTH_SHORT).show()
     }
@@ -1577,7 +1857,7 @@ internal fun sharePdfIntent(context: Context, uri: Uri, caption: String) {
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     runCatching {
-        context.startActivity(Intent.createChooser(sendIntent, "Kirim Invoice PDF"))
+        context.startActivity(Intent.createChooser(sendIntent, "Kirim Dokumen Nota (PDF)"))
     }.onFailure {
         Toast.makeText(context, "Gagal membuka aplikasi berbagi.", Toast.LENGTH_SHORT).show()
     }

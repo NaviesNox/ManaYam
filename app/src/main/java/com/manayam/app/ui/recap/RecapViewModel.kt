@@ -374,7 +374,7 @@ class RecapViewModel(
         viewModelScope.launch {
             val order = orderRepository.getOrderById(editOrderId)
             if (order == null) {
-                _recapState.update { it.copy(errorMessage = "Pesanan tidak ditemukan.") }
+                _recapState.update { it.copy(errorMessage = "Catatan jualan tidak ditemukan.") }
                 return@launch
             }
             val lines = order.items.map { item ->
@@ -615,11 +615,11 @@ class RecapViewModel(
         val snapshot = _recapState.value
         val channel = snapshot.selectedChannel
         if (channel == null) {
-            _recapState.update { it.copy(errorMessage = "Pilih kanal penjualan terlebih dahulu.") }
+            _recapState.update { it.copy(errorMessage = "Pilih asal pesanan terlebih dahulu.") }
             return
         }
         if (snapshot.cartLines.isEmpty()) {
-            _recapState.update { it.copy(errorMessage = "Tambahkan minimal 1 menu ke keranjang.") }
+            _recapState.update { it.copy(errorMessage = "Pilih minimal 1 menu dulu ya.") }
             return
         }
         if (snapshot.isSaving) return
@@ -654,9 +654,9 @@ class RecapViewModel(
                         isSaving = false,
                         savedConfirmationOrder = savedOrder,
                         feedbackMessage = if (snapshot.editOrderId != null) {
-                            "Perubahan rekap berhasil disimpan."
+                            "Perubahan jualan berhasil disimpan."
                         } else {
-                            "Rekap penjualan berhasil disimpan."
+                            "Jualan berhasil disimpan."
                         }
                     )
                 }
@@ -664,7 +664,7 @@ class RecapViewModel(
                 _recapState.update {
                     it.copy(
                         isSaving = false,
-                        errorMessage = err.message ?: "Gagal menyimpan rekap penjualan."
+                        errorMessage = err.message ?: "Belum berhasil menyimpan jualan. Coba lagi ya."
                     )
                 }
             }
@@ -712,11 +712,11 @@ class RecapViewModel(
                     if (historySelectedOrder.value?.id == orderId) {
                         historySelectedOrder.value = null
                     }
-                    historyFeedback.value = "Transaksi berhasil dihapus."
+                    historyFeedback.value = "Catatan jualan sudah dihapus."
                 }
             }.onFailure { err ->
                 if (fromHistory) {
-                    historyError.value = err.message ?: "Gagal menghapus transaksi."
+                    historyError.value = err.message ?: "Belum berhasil menghapus catatan. Coba lagi ya."
                 }
             }
         }
@@ -737,10 +737,10 @@ class RecapViewModel(
             val config = preferencesRepository.getPrinterConfig()
             val result = thermalPrinterService.printOrderReceipt(order, profile, config)
             result.onSuccess {
-                if (fromHistory) historyFeedback.value = "Nota berhasil dikirim ke printer."
-                else _recapState.update { it.copy(feedbackMessage = "Nota berhasil dikirim ke printer.") }
+                if (fromHistory) historyFeedback.value = "Struk sudah dikirim ke printer."
+                else _recapState.update { it.copy(feedbackMessage = "Struk sudah dikirim ke printer.") }
             }.onFailure { err ->
-                val msg = err.message ?: "Gagal mencetak nota. Cek pengaturan printer Bluetooth."
+                val msg = err.message ?: "Belum berhasil mencetak struk. Cek sambungan printer Bluetooth ya."
                 if (fromHistory) historyError.value = msg
                 else _recapState.update { it.copy(errorMessage = msg) }
             }
@@ -761,7 +761,7 @@ class RecapViewModel(
                 SharePdfPayload(uri = uri, caption = caption, customerPhone = order.customerPhone)
             }.onSuccess(onReady)
                 .onFailure { err ->
-                    val msg = err.message ?: "Gagal membuat PDF nota."
+                    val msg = err.message ?: "Belum berhasil membuat dokumen PDF nota."
                     if (fromHistory) historyError.value = msg
                     else _recapState.update { it.copy(errorMessage = msg) }
                 }

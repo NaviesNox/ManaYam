@@ -21,12 +21,20 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.EventNote
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Cancel
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Kitchen
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.HourglassTop
+import androidx.compose.material.icons.rounded.OutdoorGrill
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -76,11 +84,11 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 private enum class ScheduleBucket(val label: String) {
-    OVERDUE("Terlewat"),
+    OVERDUE("Lewat Jadwal"),
     TODAY("Hari Ini"),
     TOMORROW("Besok"),
-    UPCOMING("Mendatang"),
-    COMPLETED("Selesai"),
+    UPCOMING("Akan Datang"),
+    COMPLETED("Sudah Selesai"),
     CANCELLED("Dibatalkan")
 }
 
@@ -106,10 +114,22 @@ fun PreOrderListScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = "PO Catering",
-                        style = MaterialTheme.typography.titleLarge
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.EventAvailable,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "Pesanan Nanti (Katering)",
+                            style = MaterialTheme.typography.titleLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 },
                 navigationIcon = {
                     if (onNavigateBack != null) {
@@ -130,7 +150,7 @@ fun PreOrderListScreen(
             ExtendedFloatingActionButton(
                 onClick = onNewPreOrder,
                 icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                text = { Text("PO Catering") }
+                text = { Text("Pesanan Nanti") }
             )
         }
     ) { innerPadding ->
@@ -153,7 +173,13 @@ fun PreOrderListScreen(
                             } else {
                                 tab.label
                             }
-                            Text(label, fontWeight = if (uiState.selectedTab == tab) FontWeight.Bold else FontWeight.Medium)
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                fontWeight = if (uiState.selectedTab == tab) FontWeight.Bold else FontWeight.Medium
+                            )
                         }
                     )
                 }
@@ -169,7 +195,7 @@ fun PreOrderListScreen(
                     value = uiState.searchQuery,
                     onValueChange = viewModel::updateListSearch,
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Cari nama pemesan, WA, kode PO, menu...") },
+                    placeholder = { Text("Cari nama pemesan, WA, no. nota, menu...") },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     trailingIcon = {
                         if (uiState.searchQuery.isNotEmpty()) {
@@ -182,22 +208,38 @@ fun PreOrderListScreen(
                     shape = RoundedCornerShape(14.dp)
                 )
 
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Surface(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                     ) {
-                        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                            Text(
-                                text = "Sisa Piutang PO Aktif",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.HourglassTop,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = "Sisa Belum Lunas (Aktif)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                             Text(
                                 text = Formatters.formatCompactRupiah(uiState.activeTotalReceivable),
                                 style = MaterialTheme.typography.titleSmall,
@@ -209,11 +251,13 @@ fun PreOrderListScreen(
                     FilledTonalButton(
                         onClick = { showProductionSheet = true },
                         shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.height(52.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
                     ) {
-                        Icon(Icons.Rounded.Kitchen, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Rekap Produksi & Bahan", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Icon(Icons.Rounded.Checklist, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Daftar Masak & Belanja", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -239,16 +283,16 @@ fun PreOrderListScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.EventNote,
+                                imageVector = Icons.Rounded.EventAvailable,
                                 contentDescription = null,
                                 modifier = Modifier.size(48.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                             )
                             Text(
                                 text = when (uiState.selectedTab) {
-                                    PreOrderFilterTab.ACTIVE -> "Belum ada PO Catering aktif."
-                                    PreOrderFilterTab.COMPLETED -> "Belum ada riwayat PO selesai."
-                                    PreOrderFilterTab.ALL -> "Belum ada PO Catering tercatat."
+                                    PreOrderFilterTab.ACTIVE -> "Belum ada pesanan katering yang berjalan."
+                                    PreOrderFilterTab.COMPLETED -> "Belum ada pesanan katering yang sudah selesai."
+                                    PreOrderFilterTab.ALL -> "Belum ada pesanan nanti tercatat."
                                 },
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -340,6 +384,15 @@ private fun ScheduleSectionHeader(
             MaterialTheme.colorScheme.onSurfaceVariant
     }
 
+    val bucketIcon = when (bucket) {
+        ScheduleBucket.OVERDUE -> Icons.Rounded.WarningAmber
+        ScheduleBucket.TODAY -> Icons.Rounded.Today
+        ScheduleBucket.TOMORROW -> Icons.Rounded.CalendarMonth
+        ScheduleBucket.UPCOMING -> Icons.Rounded.EventAvailable
+        ScheduleBucket.COMPLETED -> Icons.Rounded.CheckCircle
+        ScheduleBucket.CANCELLED -> Icons.Rounded.Cancel
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -354,7 +407,7 @@ private fun ScheduleSectionHeader(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Schedule,
+                    imageVector = bucketIcon,
                     contentDescription = null,
                     tint = fg,
                     modifier = Modifier.size(14.dp)
@@ -403,6 +456,23 @@ private fun PreOrderCard(
             (if (isDark) Color(0xFFFFB4AB) else LossRed)
     }
 
+    val payIcon = when (order.paymentStatus) {
+        PaymentStatus.PAID -> Icons.Rounded.Verified
+        PaymentStatus.DP_PARTIAL -> Icons.Rounded.HourglassTop
+        PaymentStatus.UNPAID -> Icons.Rounded.WarningAmber
+    }
+    val payLabel = when (order.paymentStatus) {
+        PaymentStatus.PAID -> "SUDAH LUNAS"
+        PaymentStatus.DP_PARTIAL -> "BARU DP"
+        PaymentStatus.UNPAID -> "BELUM BAYAR"
+    }
+    val fulIcon = when (order.fulfillmentStatus) {
+        FulfillmentStatus.SCHEDULED -> Icons.Rounded.Schedule
+        FulfillmentStatus.IN_PROGRESS -> Icons.Rounded.OutdoorGrill
+        FulfillmentStatus.COMPLETED -> Icons.Rounded.CheckCircle
+        FulfillmentStatus.CANCELLED -> Icons.Rounded.Cancel
+    }
+
     val totalPortions = order.items.sumOf { it.quantity }
     val itemSummary = order.items.firstOrNull()?.let { first ->
         val extra = (order.items.size - 1).takeIf { it > 0 }?.let { " +$it menu" } ?: ""
@@ -432,22 +502,44 @@ private fun PreOrderCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(shape = RoundedCornerShape(6.dp), color = fulBg) {
-                        Text(
-                            text = order.fulfillmentStatus.label,
+                        Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = fulFg
-                        )
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = fulIcon,
+                                contentDescription = null,
+                                tint = fulFg,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Text(
+                                text = friendlyFulfillmentLabel(order.fulfillmentStatus),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = fulFg
+                            )
+                        }
                     }
                     Surface(shape = RoundedCornerShape(6.dp), color = payBg) {
-                        Text(
-                            text = order.paymentStatus.label.uppercase(),
+                        Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = payFg
-                        )
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = payIcon,
+                                contentDescription = null,
+                                tint = payFg,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Text(
+                                text = payLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = payFg
+                            )
+                        }
                     }
                 }
                 Text(
@@ -478,11 +570,22 @@ private fun PreOrderCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     order.scheduledDueMillis?.let { due ->
-                        Text(
-                            text = "Kirim: ${Formatters.formatDateTime(due)}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.CalendarMonth,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Text(
+                                text = "Antar / Ambil: ${Formatters.formatDateTime(due)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.width(8.dp))
@@ -501,7 +604,7 @@ private fun PreOrderCard(
                         )
                     } else if (order.paymentStatus == PaymentStatus.PAID) {
                         Text(
-                            text = "LUNAS",
+                            text = "SUDAH LUNAS",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = if (isDark) Color(0xFF96D5A3) else ProfitGreen
