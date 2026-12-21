@@ -31,15 +31,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.LunchDining
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.Print
+import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -84,6 +93,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.manayam.app.core.model.FulfillmentStatus
 import com.manayam.app.core.model.OrderDetail
 import com.manayam.app.core.model.OrderKind
+import com.manayam.app.core.model.PaymentStatus
 import com.manayam.app.core.util.Formatters
 import com.manayam.app.ui.theme.ChannelColors
 import com.manayam.app.ui.theme.LocalAdaptiveLayout
@@ -121,10 +131,20 @@ fun SalesHistoryScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = "Riwayat Penjualan",
-                        style = MaterialTheme.typography.titleLarge
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.History,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "Riwayat Jualan",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    }
                 },
                 navigationIcon = {
                     if (onNavigateBack != null) {
@@ -154,7 +174,7 @@ fun SalesHistoryScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = adaptive.horizontalPadding),
-                placeholder = { Text("Cari kode order, ojol, atau nama pelanggan...") },
+                placeholder = { Text("Cari no. nota, no. aplikasi, atau nama pembeli...") },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 trailingIcon = {
                     if (uiState.searchQuery.isNotEmpty()) {
@@ -195,7 +215,14 @@ fun SalesHistoryScreen(
                         FilterChip(
                             selected = uiState.selectedChannelId == null,
                             onClick = { viewModel.setHistoryChannelFilter(null) },
-                            label = { Text("Semua Kanal") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Storefront,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            label = { Text("Semua Asal") },
                             shape = RoundedCornerShape(10.dp)
                         )
                     }
@@ -268,7 +295,7 @@ fun SalesHistoryScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                             )
                             Text(
-                                text = "Belum ada transaksi untuk filter ini.",
+                                text = "Belum ada catatan jualan untuk pilihan ini.",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -345,10 +372,17 @@ fun SalesHistoryScreen(
     pendingDeleteOrder?.let { target ->
         AlertDialog(
             onDismissRequest = { pendingDeleteOrder = null },
-            title = { Text("Hapus Transaksi?") },
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.Delete,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
+                )
+            },
+            title = { Text("Hapus Catatan Jualan Ini?") },
             text = {
                 Text(
-                    "Transaksi ${target.orderNumber} (${Formatters.formatRupiah(target.netPayoutAmount)}) akan dihapus permanen."
+                    "Catatan ${target.orderNumber} sebesar ${Formatters.formatRupiah(target.netPayoutAmount)} akan dihapus. Data yang sudah dihapus tidak bisa dikembalikan ya."
                 )
             },
             confirmButton = {
@@ -359,7 +393,9 @@ fun SalesHistoryScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Hapus")
+                    Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Ya, Hapus")
                 }
             },
             dismissButton = {
@@ -390,24 +426,46 @@ private fun HistorySummaryStrip(
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column(modifier = Modifier.weight(0.7f)) {
-                Text(
-                    text = "Transaksi",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Column(modifier = Modifier.weight(0.75f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Text(
+                        text = "Jualan",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Text(
                     text = "$totalOrders",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
             }
-            Column(modifier = Modifier.weight(1.2f)) {
-                Text(
-                    text = "Total Bersih Cair",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Column(modifier = Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AccountBalanceWallet,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Text(
+                        text = "Uang Masuk",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Text(
                     text = Formatters.formatCompactRupiah(totalNetRevenue),
                     style = MaterialTheme.typography.titleMedium,
@@ -415,12 +473,31 @@ private fun HistorySummaryStrip(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            Column(modifier = Modifier.weight(1.1f), horizontalAlignment = Alignment.End) {
-                Text(
-                    text = "Est. Laba Kotor",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Column(
+                modifier = Modifier.weight(1.1f),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Savings,
+                        contentDescription = null,
+                        tint = if (totalProfit >= 0L) {
+                            if (isDark) Color(0xFF96D5A3) else ProfitGreen
+                        } else {
+                            if (isDark) Color(0xFFFFB4AB) else LossRed
+                        },
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Text(
+                        text = "Untung",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Text(
                     text = Formatters.formatCompactRupiah(totalProfit),
                     style = MaterialTheme.typography.titleMedium,
@@ -494,12 +571,23 @@ private fun SalesOrderHistoryCard(
                             shape = RoundedCornerShape(8.dp),
                             color = MaterialTheme.colorScheme.secondaryContainer
                         ) {
-                            Text(
-                                text = "PO Catering",
+                            Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Celebration,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(11.dp),
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                                Text(
+                                    text = "Katering",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                            }
                         }
                     }
                     if (order.isNetManualOverride) {
@@ -508,7 +596,7 @@ private fun SalesOrderHistoryCard(
                             color = MaterialTheme.colorScheme.tertiaryContainer
                         ) {
                             Text(
-                                text = "Manual",
+                                text = "Diubah Manual",
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
@@ -567,7 +655,7 @@ private fun SalesOrderHistoryCard(
                     )
                     if (order.totalEstimatedHpp > 0L) {
                         Text(
-                            text = "Laba ~${Formatters.formatCompactRupiah(profit)}",
+                            text = "Untung ~${Formatters.formatCompactRupiah(profit)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = profitColor
                         )
@@ -639,16 +727,37 @@ private fun OrderDetailBottomSheet(
                                 color = brandColor
                             )
                         }
+                        val payIcon = when (order.paymentStatus) {
+                            PaymentStatus.PAID -> Icons.Rounded.Verified
+                            PaymentStatus.DP_PARTIAL -> Icons.Rounded.HourglassTop
+                            PaymentStatus.UNPAID -> Icons.Rounded.WarningAmber
+                        }
+                        val payText = when (order.paymentStatus) {
+                            PaymentStatus.PAID -> "Sudah Lunas"
+                            PaymentStatus.DP_PARTIAL -> "Baru DP"
+                            PaymentStatus.UNPAID -> "Belum Bayar"
+                        }
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             color = if (isDark) Color(0xFF13522A) else ProfitGreenContainer
                         ) {
-                            Text(
-                                text = order.paymentStatus.label,
+                            Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (isDark) Color(0xFFB1F1BD) else ProfitGreen
-                            )
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = payIcon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(12.dp),
+                                    tint = if (isDark) Color(0xFFB1F1BD) else ProfitGreen
+                                )
+                                Text(
+                                    text = payText,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isDark) Color(0xFFB1F1BD) else ProfitGreen
+                                )
+                            }
                         }
                     }
                     Spacer(modifier = Modifier.height(6.dp))
@@ -664,7 +773,7 @@ private fun OrderDetailBottomSheet(
                     )
                     if (order.externalOrderRef.isNotBlank()) {
                         Text(
-                            text = "Kode Referensi: ${order.externalOrderRef}",
+                            text = "No. Pesanan Aplikasi: ${order.externalOrderRef}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -686,7 +795,18 @@ private fun OrderDetailBottomSheet(
             HorizontalDivider()
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Daftar Item", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.LunchDining,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text("Menu yang Dibeli", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                }
                 order.items.forEach { item ->
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Row(
@@ -714,7 +834,7 @@ private fun OrderDetailBottomSheet(
                         }
                         if (item.selectedAddons.isNotEmpty()) {
                             Text(
-                                text = "+ " + item.selectedAddons.joinToString(", ") {
+                                text = "Tambahan: " + item.selectedAddons.joinToString(", ") {
                                     if (it.quantity > 1) "${it.name} x${it.quantity}" else it.name
                                 },
                                 style = MaterialTheme.typography.labelSmall,
@@ -743,23 +863,23 @@ private fun OrderDetailBottomSheet(
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    DetailMoneyRow("Subtotal Kotor", Formatters.formatRupiah(order.grossSubtotal))
+                    DetailMoneyRow("Total Harga Menu", Formatters.formatRupiah(order.grossSubtotal))
                     if (order.discountAmount > 0L) {
                         DetailMoneyRow(
-                            "Diskon",
+                            "Potongan Harga",
                             "-${Formatters.formatRupiah(order.discountAmount)}",
                             if (isDark) Color(0xFFFFB4AB) else LossRed
                         )
                     }
                     if (order.deliveryFee > 0L) {
-                        DetailMoneyRow("Ongkir", Formatters.formatRupiah(order.deliveryFee))
+                        DetailMoneyRow("Ongkos Kirim", Formatters.formatRupiah(order.deliveryFee))
                     }
-                    DetailMoneyRow("Total Tagihan", Formatters.formatRupiah(order.totalCustomerBill))
+                    DetailMoneyRow("Total Dibayar Pembeli", Formatters.formatRupiah(order.totalCustomerBill))
                     if (order.platformFeeAmount > 0L || order.platformCommissionPct > 0.0) {
                         val label = if (order.isNetManualOverride) {
-                            "Potongan Platform (Override Manual)"
+                            "Potongan Aplikasi (diubah manual)"
                         } else {
-                            "Potongan Platform (${formatCommissionPct(order.platformCommissionPct)})"
+                            "Potongan Aplikasi (${formatCommissionPct(order.platformCommissionPct)})"
                         }
                         DetailMoneyRow(
                             label,
@@ -767,17 +887,29 @@ private fun OrderDetailBottomSheet(
                             if (isDark) Color(0xFFFFB4AB) else LossRed
                         )
                     }
-                    DetailMoneyRow("Metode Bayar", order.paymentMethod.ifBlank { "Tunai" })
+                    DetailMoneyRow("Cara Bayar", friendlyRecapPaymentMethod(order.paymentMethod))
                     HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "Bersih Cair",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AccountBalanceWallet,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = "Uang Bersih Masuk",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                         Text(
                             text = Formatters.formatRupiah(order.netPayoutAmount),
                             style = MaterialTheme.typography.titleMedium,
@@ -786,8 +918,8 @@ private fun OrderDetailBottomSheet(
                         )
                     }
                     if (order.totalEstimatedHpp > 0L) {
-                        DetailMoneyRow("Estimasi HPP", Formatters.formatRupiah(order.totalEstimatedHpp))
-                        DetailMoneyRow("Estimasi Laba Kotor", Formatters.formatRupiah(profit), profitColor)
+                        DetailMoneyRow("Perkiraan Modal Bahan", Formatters.formatRupiah(order.totalEstimatedHpp))
+                        DetailMoneyRow("Perkiraan Untung", Formatters.formatRupiah(profit), profitColor)
                     }
                 }
             }
@@ -806,22 +938,6 @@ private fun OrderDetailBottomSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedButton(
-                    onClick = onSharePdf,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Share WA PDF")
-                }
-                OutlinedButton(
-                    onClick = onShareWhatsAppText,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("WA Teks")
-                }
                 if (onShareInvoiceImage != null) {
                     OutlinedButton(
                         onClick = onShareInvoiceImage,
@@ -829,8 +945,24 @@ private fun OrderDetailBottomSheet(
                     ) {
                         Icon(Icons.Rounded.Image, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Gambar PNG")
+                        Text("Kirim Gambar Nota (WA)")
                     }
+                }
+                OutlinedButton(
+                    onClick = onSharePdf,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Kirim Dokumen (PDF)")
+                }
+                OutlinedButton(
+                    onClick = onShareWhatsAppText,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.Chat, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Kirim Pesan WA")
                 }
                 OutlinedButton(
                     onClick = onPrintThermal,
@@ -838,7 +970,7 @@ private fun OrderDetailBottomSheet(
                 ) {
                     Icon(Icons.Rounded.Print, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Cetak Thermal")
+                    Text("Cetak Struk")
                 }
             }
 
@@ -855,7 +987,7 @@ private fun OrderDetailBottomSheet(
                         contentColor = MaterialTheme.colorScheme.error
                     )
                 ) {
-                    Icon(Icons.Rounded.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Hapus")
                 }
@@ -866,7 +998,7 @@ private fun OrderDetailBottomSheet(
                 ) {
                     Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Edit")
+                    Text("Ubah")
                 }
             }
         }

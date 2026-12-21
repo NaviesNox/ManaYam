@@ -30,20 +30,32 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Chat
+import androidx.compose.material.icons.automirrored.rounded.Notes
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.EventBusy
 import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.Kitchen
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.LunchDining
+import androidx.compose.material.icons.rounded.OutdoorGrill
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.rounded.PictureAsPdf
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Print
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.RestaurantMenu
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -144,7 +156,7 @@ fun PreOrderDetailScreen(
                 title = {
                     Column {
                         Text(
-                            text = order?.orderNumber ?: "Detail PO Catering",
+                            text = order?.orderNumber ?: "Rincian Pesanan",
                             style = MaterialTheme.typography.titleLarge
                         )
                         order?.channelName?.takeIf { it.isNotBlank() }?.let { chName ->
@@ -164,12 +176,12 @@ fun PreOrderDetailScreen(
                 actions = {
                     if (order != null) {
                         IconButton(onClick = { onEditPreOrder(order.id) }) {
-                            Icon(Icons.Rounded.Edit, contentDescription = "Edit PO")
+                            Icon(Icons.Rounded.Edit, contentDescription = "Ubah Pesanan")
                         }
                         IconButton(onClick = { showDeleteConfirm = true }) {
                             Icon(
-                                Icons.Rounded.DeleteOutline,
-                                contentDescription = "Hapus PO",
+                                Icons.Rounded.Delete,
+                                contentDescription = "Hapus Pesanan",
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -205,6 +217,12 @@ fun PreOrderDetailScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        Icon(
+                            imageVector = Icons.Rounded.EventBusy,
+                            contentDescription = null,
+                            modifier = Modifier.size(44.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        )
                         Text(
                             text = "Pesanan tidak ditemukan atau sudah dihapus.",
                             style = MaterialTheme.typography.titleSmall,
@@ -335,14 +353,14 @@ fun PreOrderDetailScreen(
     pendingStatusChange?.let { targetStatus ->
         if (order != null) {
             val (title, body) = when (targetStatus) {
-                FulfillmentStatus.IN_PROGRESS -> "Mulai Proses Pesanan?" to
-                    "Status ${order.orderNumber} akan diubah menjadi Diproses."
-                FulfillmentStatus.COMPLETED -> "Tandai PO Selesai?" to
-                    "Pesanan akan masuk sebagai omzet terealisasi dan stok bahan resep akan dipotong otomatis (jika belum dipotong)."
-                FulfillmentStatus.CANCELLED -> "Batalkan PO Catering?" to
-                    "Pesanan akan ditandai Dibatalkan. Stok bahan yang sebelumnya terpotong akan dikembalikan."
-                FulfillmentStatus.SCHEDULED -> "Kembalikan ke Terjadwal?" to
-                    "Status pesanan akan diubah menjadi Terjadwal."
+                FulfillmentStatus.IN_PROGRESS -> "Mulai Siapkan Pesanan?" to
+                    "Status pesanan ${order.orderNumber} akan diubah menjadi Sedang Disiapkan."
+                FulfillmentStatus.COMPLETED -> "Tandai Sudah Selesai?" to
+                    "Pesanan ini akan masuk ke catatan jualan & untung bersih, dan stok bahan resep akan dikurangi otomatis (jika belum dikurangi)."
+                FulfillmentStatus.CANCELLED -> "Batalkan Pesanan Ini?" to
+                    "Pesanan akan ditandai Dibatalkan. Jika stok bahan sempat berkurang, stoknya akan dikembalikan otomatis."
+                FulfillmentStatus.SCHEDULED -> "Kembalikan ke Dijadwalkan?" to
+                    "Status pesanan akan diubah menjadi Dijadwalkan."
             }
             AlertDialog(
                 onDismissRequest = { pendingStatusChange = null },
@@ -373,9 +391,16 @@ fun PreOrderDetailScreen(
     if (showDeleteConfirm && order != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Hapus PO Catering?") },
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.Delete,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
+                )
+            },
+            title = { Text("Hapus Pesanan Nanti?") },
             text = {
-                Text("PO ${order.orderNumber} atas nama ${order.customerName.ifBlank { "-" }} akan dihapus permanen.")
+                Text("Pesanan ${order.orderNumber} atas nama ${order.customerName.ifBlank { "-" }} akan dihapus. Data yang sudah dihapus tidak bisa dikembalikan ya.")
             },
             confirmButton = {
                 Button(
@@ -385,7 +410,9 @@ fun PreOrderDetailScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Hapus")
+                    Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Ya, Hapus")
                 }
             },
             dismissButton = {
@@ -407,6 +434,13 @@ private fun ScheduleBannerCard(order: OrderDetail) {
             (if (isDark) Color(0xFFB1F1BD) else ProfitGreen)
         FulfillmentStatus.CANCELLED -> (if (isDark) Color(0xFF690005) else LossRedContainer) to
             (if (isDark) Color(0xFFFFB4AB) else LossRed)
+    }
+
+    val fulIcon = when (order.fulfillmentStatus) {
+        FulfillmentStatus.SCHEDULED -> Icons.Rounded.Schedule
+        FulfillmentStatus.IN_PROGRESS -> Icons.Rounded.OutdoorGrill
+        FulfillmentStatus.COMPLETED -> Icons.Rounded.CheckCircle
+        FulfillmentStatus.CANCELLED -> Icons.Rounded.Cancel
     }
 
     val dueLabel = order.scheduledDueMillis?.let { countdownTag(it) } ?: "Belum dijadwalkan"
@@ -457,13 +491,24 @@ private fun ScheduleBannerCard(order: OrderDetail) {
                 }
             }
             Surface(shape = RoundedCornerShape(8.dp), color = statusBg) {
-                Text(
-                    text = order.fulfillmentStatus.label,
+                Row(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = statusFg
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = fulIcon,
+                        contentDescription = null,
+                        tint = statusFg,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Text(
+                        text = friendlyFulfillmentLabel(order.fulfillmentStatus),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = statusFg
+                    )
+                }
             }
         }
     }
@@ -503,13 +548,13 @@ private fun BalanceStatusBanner(order: OrderDetail) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (isPaid) "PEMBAYARAN LUNAS" else "SISA TAGIHAN",
+                    text = if (isPaid) "SUDAH LUNAS" else "SISA YANG HARUS DIBAYAR",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = fg
                 )
                 Icon(
-                    imageVector = if (isPaid) Icons.Rounded.CheckCircle else Icons.Rounded.Payments,
+                    imageVector = if (isPaid) Icons.Rounded.Verified else Icons.Rounded.WarningAmber,
                     contentDescription = null,
                     tint = fg
                 )
@@ -544,7 +589,7 @@ private fun BalanceStatusBanner(order: OrderDetail) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Terbayar: ${Formatters.formatRupiah(order.paidAmount)}",
+                    text = "Sudah bayar: ${Formatters.formatRupiah(order.paidAmount)}",
                     style = MaterialTheme.typography.labelMedium,
                     color = fg.copy(alpha = 0.9f)
                 )
@@ -592,9 +637,9 @@ private fun PrimaryActionButtons(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.OutdoorGrill, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Mulai Proses")
+                    Text("Mulai Siapkan", maxLines = 1)
                 }
             }
             if (order.fulfillmentStatus == FulfillmentStatus.SCHEDULED ||
@@ -612,7 +657,7 @@ private fun PrimaryActionButtons(
                 ) {
                     Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Tandai Selesai")
+                    Text("Tandai Sudah Selesai", maxLines = 1)
                 }
             }
         }
@@ -627,7 +672,7 @@ private fun PrimaryActionButtons(
             ) {
                 Icon(Icons.Rounded.Cancel, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Batalkan PO")
+                Text("Batalkan Pesanan")
             }
         }
     }
@@ -653,12 +698,23 @@ private fun CustomerInfoCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    "Info Pemesan",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Person,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        "Info Pemesan",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
                 if (order.customerPhone.isNotBlank()) {
                     TextButton(onClick = onChatWhatsApp) {
                         Icon(Icons.AutoMirrored.Rounded.Chat, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -700,12 +756,23 @@ private fun ItemsAndPackagesCard(order: OrderDetail) {
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = "Rincian Paket & Menu ($totalPortions porsi)",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.RestaurantMenu,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = "Menu & Paket ($totalPortions porsi)",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             order.items.forEachIndexed { idx, item ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(
@@ -760,12 +827,23 @@ private fun ItemsAndPackagesCard(order: OrderDetail) {
                                 .padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            Text(
-                                text = "Isi Paket:",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.LunchDining,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = "Isi di Dalam Paket",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                             bullets.forEach { bullet ->
                                 Text(
                                     text = "• $bullet",
@@ -778,7 +856,7 @@ private fun ItemsAndPackagesCard(order: OrderDetail) {
 
                     if (item.selectedAddons.isNotEmpty()) {
                         Text(
-                            text = "Add-on: " + item.selectedAddons.joinToString(", ") {
+                            text = "Tambahan: " + item.selectedAddons.joinToString(", ") {
                                 if (it.quantity > 1) "${it.name} x${it.quantity}" else it.name
                             },
                             style = MaterialTheme.typography.labelSmall,
@@ -811,7 +889,18 @@ private fun OrderNotesCard(notes: String) {
         )
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Catatan Pesanan", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.Notes,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                Text("Catatan Acara", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            }
             Text(notes, style = MaterialTheme.typography.bodyMedium)
         }
     }
@@ -831,15 +920,26 @@ private fun PaymentTimelineCard(payments: List<OrderPaymentRecord>) {
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = "Riwayat Pembayaran",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Payments,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = "Catatan Pembayaran",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             if (payments.isEmpty()) {
                 Text(
-                    text = "Belum ada pembayaran yang tercatat.",
+                    text = "Belum ada pembayaran yang dicatat.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -909,28 +1009,39 @@ private fun FinancialDetailCard(order: OrderDetail) {
         )
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = "Ringkasan Biaya",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
-            )
-            PoMoneyRow("Subtotal Menu", Formatters.formatRupiah(order.grossSubtotal))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = "Ringkasan Biaya",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            PoMoneyRow("Total Harga Menu", Formatters.formatRupiah(order.grossSubtotal))
             if (order.discountAmount > 0L) {
-                PoMoneyRow("Diskon", "-${Formatters.formatRupiah(order.discountAmount)}", if (isDark) Color(0xFFFFB4AB) else LossRed)
+                PoMoneyRow("Potongan Harga", "-${Formatters.formatRupiah(order.discountAmount)}", if (isDark) Color(0xFFFFB4AB) else LossRed)
             }
             if (order.deliveryFee > 0L) {
-                PoMoneyRow("Ongkir", Formatters.formatRupiah(order.deliveryFee))
+                PoMoneyRow("Ongkos Kirim", Formatters.formatRupiah(order.deliveryFee))
             }
             PoMoneyRow("Total Tagihan", Formatters.formatRupiah(order.totalCustomerBill), bold = true)
             if (order.platformFeeAmount > 0L) {
-                PoMoneyRow("Komisi Platform", "-${Formatters.formatRupiah(order.platformFeeAmount)}", if (isDark) Color(0xFFFFB4AB) else LossRed)
-                PoMoneyRow("Bersih Cair", Formatters.formatRupiah(order.netPayoutAmount), MaterialTheme.colorScheme.primary)
+                PoMoneyRow("Potongan Aplikasi", "-${Formatters.formatRupiah(order.platformFeeAmount)}", if (isDark) Color(0xFFFFB4AB) else LossRed)
+                PoMoneyRow("Uang Bersih Masuk", Formatters.formatRupiah(order.netPayoutAmount), MaterialTheme.colorScheme.primary)
             }
             if (order.totalEstimatedHpp > 0L) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
-                PoMoneyRow("Estimasi HPP", Formatters.formatRupiah(order.totalEstimatedHpp))
+                PoMoneyRow("Perkiraan Modal Bahan", Formatters.formatRupiah(order.totalEstimatedHpp))
                 PoMoneyRow(
-                    "Estimasi Laba Kotor",
+                    "Perkiraan Untung",
                     Formatters.formatRupiah(order.estimatedGrossProfit),
                     if (order.estimatedGrossProfit >= 0L) {
                         if (isDark) Color(0xFF96D5A3) else ProfitGreen
@@ -961,20 +1072,22 @@ private fun ShareAndPrintCard(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = "Bagikan & Cetak",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            OutlinedButton(
-                onClick = onSharePdf,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Kirim Invoice WA (PDF)")
+                Icon(
+                    imageVector = Icons.Rounded.Share,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = "Kirim Nota & Cetak",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
             if (onShareInvoiceImage != null) {
                 OutlinedButton(
@@ -984,8 +1097,17 @@ private fun ShareAndPrintCard(
                 ) {
                     Icon(Icons.Rounded.Image, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Kirim Invoice Gambar (PNG)")
+                    Text("Kirim Gambar Nota (WA)")
                 }
+            }
+            OutlinedButton(
+                onClick = onSharePdf,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Kirim Nota PDF (WA)")
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -998,16 +1120,16 @@ private fun ShareAndPrintCard(
                 ) {
                     Icon(Icons.Rounded.Print, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Nota Thermal")
+                    Text("Cetak Struk", maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = onPrintKitchen,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Icon(Icons.Rounded.Kitchen, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.OutdoorGrill, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Tiket Dapur")
+                    Text("Cetak Daftar Masak", maxLines = 1)
                 }
             }
         }
@@ -1026,11 +1148,18 @@ private fun RecordPaymentDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        icon = {
+            Icon(
+                imageVector = Icons.Rounded.Payments,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
         title = { Text("Catat Pembayaran") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Sisa tagihan saat ini: ${Formatters.formatRupiah(remainingBalance)}",
+                    text = "Sisa yang harus dibayar: ${Formatters.formatRupiah(remainingBalance)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1038,7 +1167,8 @@ private fun RecordPaymentDialog(
                     value = amountText,
                     onValueChange = { amountText = it.filter(Char::isDigit) },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Nominal Bayar (Rp)") },
+                    label = { Text("Jumlah Bayar (Rp)") },
+                    leadingIcon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp)
@@ -1057,12 +1187,35 @@ private fun RecordPaymentDialog(
                         shape = RoundedCornerShape(50)
                     )
                 }
-                Text("Metode Pembayaran", style = MaterialTheme.typography.labelLarge)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.CreditCard,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text("Cara Bayar", style = MaterialTheme.typography.labelLarge)
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     PO_PAYMENT_METHODS.forEach { m ->
+                        val methodIcon = when (m) {
+                            "Transfer Bank" -> Icons.Rounded.AccountBalance
+                            "QRIS" -> Icons.Rounded.QrCode2
+                            else -> Icons.Rounded.Payments
+                        }
                         FilterChip(
                             selected = method == m,
                             onClick = { method = m },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = methodIcon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            },
                             label = { Text(m) },
                             shape = RoundedCornerShape(10.dp)
                         )
@@ -1072,8 +1225,9 @@ private fun RecordPaymentDialog(
                     value = notes,
                     onValueChange = { notes = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Catatan (Opsional)") },
-                    placeholder = { Text("Contoh: Transfer BCA a.n. Budi") },
+                    label = { Text("Catatan (opsional)") },
+                    placeholder = { Text("Mis. Transfer BCA a.n. Budi") },
+                    leadingIcon = { Icon(Icons.Rounded.EditNote, contentDescription = null) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp)
                 )
@@ -1130,10 +1284,10 @@ private fun countdownTag(dueMillis: Long, zoneId: ZoneId = ZoneId.systemDefault(
     val dueDate = Instant.ofEpochMilli(dueMillis).atZone(zoneId).toLocalDate()
     val diff = ChronoUnit.DAYS.between(today, dueDate)
     return when {
-        diff < 0 -> "Terlewat ${-diff} hari"
+        diff < 0 -> "Lewat ${-diff} hari"
         diff == 0L -> "Hari Ini"
         diff == 1L -> "Besok"
-        else -> "H+$diff"
+        else -> "$diff hari lagi"
     }
 }
 
@@ -1168,7 +1322,7 @@ private fun sharePoPdfIntent(context: Context, uri: Uri, caption: String) {
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     runCatching {
-        context.startActivity(Intent.createChooser(send, "Kirim Invoice PDF"))
+        context.startActivity(Intent.createChooser(send, "Kirim Nota PDF"))
     }.onFailure {
         Toast.makeText(context, "Gagal membuka aplikasi berbagi.", Toast.LENGTH_SHORT).show()
     }

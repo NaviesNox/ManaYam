@@ -22,14 +22,24 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.automirrored.rounded.EventNote
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
-import androidx.compose.material.icons.automirrored.rounded.TrendingUp
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Inventory2
-import androidx.compose.material.icons.rounded.PointOfSale
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.AddShoppingCart
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Celebration
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.HourglassTop
+import androidx.compose.material.icons.rounded.OutdoorGrill
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.ShoppingBag
+import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,6 +63,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -239,6 +250,30 @@ private fun DashboardHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            Spacer(modifier = Modifier.height(6.dp))
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PhoneAndroid,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Text(
+                        text = "Aman di HP • Tanpa Internet",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        maxLines = 1
+                    )
+                }
+            }
         }
         Spacer(modifier = Modifier.width(8.dp))
         Surface(
@@ -291,11 +326,23 @@ private fun TodayHeroKpiCard(report: FinancialReportSummary) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    text = "Pendapatan Bersih Cair",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = onHeroMuted
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Today,
+                        contentDescription = null,
+                        tint = onHero,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Ringkasan Hari Ini",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = onHero
+                    )
+                }
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = pillBg
@@ -320,7 +367,24 @@ private fun TodayHeroKpiCard(report: FinancialReportSummary) {
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.AccountBalanceWallet,
+                    contentDescription = null,
+                    tint = onHeroMuted,
+                    modifier = Modifier.size(15.dp)
+                )
+                Text(
+                    text = "Uang Bersih Masuk",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = onHeroMuted
+                )
+            }
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = Formatters.formatRupiah(report.netRevenue),
                 style = MaterialTheme.typography.displaySmall,
@@ -332,7 +396,7 @@ private fun TodayHeroKpiCard(report: FinancialReportSummary) {
             if (report.totalPlatformFees > 0L) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Sudah dipotong komisi platform ${Formatters.formatRupiah(report.totalPlatformFees)}",
+                    text = "Sudah dipotong biaya aplikasi ${Formatters.formatRupiah(report.totalPlatformFees)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = onHeroMuted.copy(alpha = 0.9f)
                 )
@@ -344,11 +408,12 @@ private fun TodayHeroKpiCard(report: FinancialReportSummary) {
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 HeroMetricCell(
                     modifier = Modifier.weight(1f),
-                    label = "Omzet Kotor",
+                    icon = Icons.Rounded.ShoppingBag,
+                    label = "Total Jualan",
                     value = Formatters.formatCompactRupiah(report.grossSales),
                     textColor = onHero,
                     labelColor = onHeroMuted,
@@ -356,7 +421,8 @@ private fun TodayHeroKpiCard(report: FinancialReportSummary) {
                 )
                 HeroMetricCell(
                     modifier = Modifier.weight(1f),
-                    label = "Pengeluaran",
+                    icon = Icons.Rounded.ShoppingCart,
+                    label = "Belanja & Keluar",
                     value = Formatters.formatCompactRupiah(report.totalExpenses),
                     textColor = onHero,
                     labelColor = onHeroMuted,
@@ -364,7 +430,8 @@ private fun TodayHeroKpiCard(report: FinancialReportSummary) {
                 )
                 HeroMetricCell(
                     modifier = Modifier.weight(1f),
-                    label = "Laba Bersih",
+                    icon = Icons.Rounded.Savings,
+                    label = "Untung Bersih",
                     value = Formatters.formatCompactRupiah(report.netProfit),
                     textColor = onHero,
                     labelColor = onHeroMuted,
@@ -378,6 +445,7 @@ private fun TodayHeroKpiCard(report: FinancialReportSummary) {
 @Composable
 private fun HeroMetricCell(
     modifier: Modifier = Modifier,
+    icon: ImageVector,
     label: String,
     value: String,
     textColor: Color,
@@ -388,9 +456,15 @@ private fun HeroMetricCell(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
             .background(background)
-            .padding(horizontal = 10.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+            .padding(horizontal = 9.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = labelColor,
+            modifier = Modifier.size(15.dp)
+        )
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
@@ -424,16 +498,16 @@ private fun QuickActionsRow(
                 .weight(1f)
                 .height(52.dp),
             shape = RoundedCornerShape(16.dp),
-            contentPadding = PaddingValues(horizontal = 14.dp)
+            contentPadding = PaddingValues(horizontal = 12.dp)
         ) {
             Icon(
-                imageVector = Icons.Rounded.PointOfSale,
+                imageVector = Icons.Rounded.AddShoppingCart,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp)
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "+ Rekap Penjualan",
+                text = "+ Catat Jualan",
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -449,16 +523,16 @@ private fun QuickActionsRow(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             ),
-            contentPadding = PaddingValues(horizontal = 14.dp)
+            contentPadding = PaddingValues(horizontal = 12.dp)
         ) {
             Icon(
-                imageVector = Icons.Rounded.Add,
+                imageVector = Icons.Rounded.EventAvailable,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "PO Catering",
+                text = "+ Pesanan Nanti",
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -510,25 +584,36 @@ private fun LowStockAlertBanner(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "${lowStockItems.size} Bahan Baku Menipis",
+                    text = "Stok Hampir Habis",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = content
                 )
                 Text(
-                    text = "$previewNames$suffix",
+                    text = "${lowStockItems.size} bahan: $previewNames$suffix",
                     style = MaterialTheme.typography.bodySmall,
                     color = content.copy(alpha = 0.85f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Icon(
-                imageVector = Icons.Rounded.Inventory2,
-                contentDescription = "Buka Stok",
-                tint = accent,
-                modifier = Modifier.size(20.dp)
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = "Lihat Stok",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = accent
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = "Lihat Stok",
+                    tint = accent,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
         }
     }
 }
@@ -561,27 +646,31 @@ private fun PreOrderReceivableCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(
+                    modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.EventNote,
+                        imageVector = Icons.Rounded.HourglassTop,
                         contentDescription = null,
                         tint = accent,
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
-                        text = "DP & Piutang PO Aktif",
+                        text = "Uang Muka (DP) & Belum Lunas",
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
+                Spacer(modifier = Modifier.width(8.dp))
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = MaterialTheme.colorScheme.secondaryContainer
                 ) {
                     Text(
-                        text = "${report.activePreOrderCount} PO",
+                        text = "${report.activePreOrderCount} Pesanan",
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -590,7 +679,7 @@ private fun PreOrderReceivableCard(
             }
 
             Text(
-                text = "Terpisah dari omzet hari ini hingga pesanan ditandai selesai.",
+                text = "Belum masuk untung bersih sampai pesanan selesai diantar.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -599,12 +688,23 @@ private fun PreOrderReceivableCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "DP Diterima",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Payments,
+                            contentDescription = null,
+                            tint = if (isDark) Color(0xFF96D5A3) else ProfitGreen,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = "Uang Muka Diterima",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     Text(
                         text = Formatters.formatRupiah(report.activePreOrderDpReceived),
                         style = MaterialTheme.typography.titleSmall,
@@ -612,12 +712,23 @@ private fun PreOrderReceivableCard(
                         color = if (isDark) Color(0xFF96D5A3) else ProfitGreen
                     )
                 }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Sisa Piutang",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.HourglassTop,
+                            contentDescription = null,
+                            tint = accent,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = "Sisa Belum Lunas",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     Text(
                         text = Formatters.formatRupiah(report.activePreOrderRemainingReceivable),
                         style = MaterialTheme.typography.titleSmall,
@@ -653,12 +764,12 @@ private fun PreOrderReceivableCard(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Total Nilai PO: ${Formatters.formatRupiah(report.activePreOrderTotalValue)}",
+                            text = "Total Pesanan: ${Formatters.formatRupiah(report.activePreOrderTotalValue)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "${(paidFraction * 100).roundToInt()}% masuk",
+                            text = "${(paidFraction * 100).roundToInt()}% sudah bayar",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.tertiary
                         )
@@ -689,24 +800,35 @@ private fun ChannelBreakdownCard(channels: List<ChannelBreakdownItem>) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.TrendingUp,
+                    imageVector = Icons.Rounded.Storefront,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)
                 )
                 Text(
-                    text = "Ringkasan Kanal Hari Ini",
+                    text = "Asal Pesanan Hari Ini",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
             if (channels.isEmpty() || channels.all { it.completedOrderCount == 0 }) {
-                Text(
-                    text = "Belum ada penjualan tercatat hari ini. Ketuk \"+ Rekap Penjualan\" untuk mulai mencatat.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Storefront,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Text(
+                        text = "Belum ada jualan hari ini. Ketuk \"+ Catat Jualan\" untuk mulai mencatat.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             } else {
                 val activeChannels = channels.filter { it.completedOrderCount > 0 }
                     .sortedByDescending { it.netRevenue }
@@ -817,19 +939,19 @@ private fun UpcomingPreOrdersSection(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Schedule,
+                    imageVector = Icons.Rounded.Celebration,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)
                 )
                 Text(
-                    text = "Jadwal PO Hari Ini & Besok",
+                    text = "Jadwal Pesanan Katering",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground
                 )
             }
             TextButton(onClick = onOpenPreOrders) {
-                Text("Semua")
+                Text("Lihat Semua")
                 Spacer(modifier = Modifier.width(2.dp))
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
@@ -847,12 +969,23 @@ private fun UpcomingPreOrdersSection(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
                 )
             ) {
-                Text(
-                    text = "Tidak ada jadwal pengiriman PO Catering untuk hari ini dan besok.",
+                Row(
                     modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.CalendarMonth,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Text(
+                        text = "Belum ada jadwal antar atau ambil pesanan katering untuk hari ini dan besok.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         } else {
             todayPreOrders.forEach { order ->
@@ -897,18 +1030,23 @@ private fun UpcomingPreOrderItemCard(
         PaymentStatus.PAID -> Triple(
             if (isDark) Color(0xFF13522A) else ProfitGreenContainer,
             if (isDark) Color(0xFFB1F1BD) else ProfitGreen,
-            "LUNAS"
+            "SUDAH LUNAS"
         )
         PaymentStatus.DP_PARTIAL -> Triple(
             if (isDark) Color(0xFF5A3900) else WarningAmberContainer,
             if (isDark) Color(0xFFFFDF9E) else WarningAmber,
-            "DP"
+            "BARU DP"
         )
         PaymentStatus.UNPAID -> Triple(
             if (isDark) Color(0xFF690005) else LossRedContainer,
             if (isDark) Color(0xFFFFB4AB) else LossRed,
             "BELUM BAYAR"
         )
+    }
+    val payIcon = when (order.paymentStatus) {
+        PaymentStatus.PAID -> Icons.Rounded.Verified
+        PaymentStatus.DP_PARTIAL -> Icons.Rounded.HourglassTop
+        PaymentStatus.UNPAID -> Icons.Rounded.WarningAmber
     }
     val totalPortions = order.items.sumOf { it.quantity }
     val dueTimeText = order.scheduledDueMillis?.let { Formatters.formatTime(it) } ?: "--:--"
@@ -936,36 +1074,69 @@ private fun UpcomingPreOrderItemCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(shape = RoundedCornerShape(6.dp), color = dayBg) {
-                        Text(
-                            text = "$dayBadge • $dueTimeText",
+                        Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = dayFg
-                        )
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Schedule,
+                                contentDescription = null,
+                                tint = dayFg,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Text(
+                                text = "$dayBadge • $dueTimeText",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = dayFg
+                            )
+                        }
                     }
                     if (order.fulfillmentStatus == FulfillmentStatus.IN_PROGRESS) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
                             color = MaterialTheme.colorScheme.tertiaryContainer
                         ) {
-                            Text(
-                                text = "DIPROSES",
+                            Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer
-                            )
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.OutdoorGrill,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                                Text(
+                                    text = "DISIAPKAN",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                                )
+                            }
                         }
                     }
                 }
                 Surface(shape = RoundedCornerShape(6.dp), color = payBg) {
-                    Text(
-                        text = payText,
+                    Row(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = payFg
-                    )
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = payIcon,
+                            contentDescription = null,
+                            tint = payFg,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            text = payText,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = payFg
+                        )
+                    }
                 }
             }
 

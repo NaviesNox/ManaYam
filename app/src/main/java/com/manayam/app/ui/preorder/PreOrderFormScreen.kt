@@ -30,14 +30,33 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Notes
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddCircleOutline
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LocalOffer
+import androidx.compose.material.icons.rounded.LocalShipping
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Phone
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.RestaurantMenu
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -80,6 +99,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -131,14 +151,30 @@ fun PreOrderFormScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = if (uiState.editOrderId != null) {
-                            "Edit PO ${uiState.editOrderNumber}"
-                        } else {
-                            "Buat PO Catering"
-                        },
-                        style = MaterialTheme.typography.titleLarge
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (uiState.editOrderId != null) {
+                                Icons.Rounded.Edit
+                            } else {
+                                Icons.Rounded.EventAvailable
+                            },
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = if (uiState.editOrderId != null) {
+                                "Ubah Pesanan ${uiState.editOrderNumber}"
+                            } else {
+                                "Catat Pesanan Nanti"
+                            },
+                            style = MaterialTheme.typography.titleLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
@@ -200,7 +236,9 @@ fun PreOrderFormScreen(
                                     color = MaterialTheme.colorScheme.onPrimary
                                 )
                             } else {
-                                Text(if (uiState.editOrderId != null) "Simpan Edit" else "Simpan PO")
+                                Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(if (uiState.editOrderId != null) "Simpan Perubahan" else "Simpan Pesanan")
                             }
                         }
                     }
@@ -299,8 +337,10 @@ fun PreOrderFormScreen(
                                 color = MaterialTheme.colorScheme.onPrimary
                             )
                         } else {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (uiState.editOrderId != null) "Simpan Perubahan PO" else "Simpan PO Catering",
+                                text = if (uiState.editOrderId != null) "Simpan Perubahan Pesanan" else "Simpan Pesanan Nanti",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
@@ -412,7 +452,7 @@ fun PreOrderFormScreen(
         )
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
-            title = { Text("Pilih Jam Pengiriman") },
+            title = { Text("Pilih Jam Antar / Ambil") },
             text = {
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     TimePicker(state = timePickerState)
@@ -461,7 +501,10 @@ private fun ScheduleAndChannelSection(
     onQuickDateSelect: (Int) -> Unit,
     onSelectChannel: (com.manayam.app.core.model.SalesChannel) -> Unit
 ) {
-    FormSectionCard(title = "Jadwal Pengiriman & Kanal") {
+    FormSectionCard(
+        title = "Jadwal & Asal Pesanan",
+        icon = Icons.Rounded.CalendarMonth
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -485,9 +528,11 @@ private fun ScheduleAndChannelSection(
                     )
                     Column {
                         Text(
-                            "Tanggal Kirim",
+                            "Tanggal Antar / Ambil",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             Formatters.formatDate(uiState.scheduledDueMillis),
@@ -516,9 +561,11 @@ private fun ScheduleAndChannelSection(
                     )
                     Column {
                         Text(
-                            "Jam",
+                            "Jam Antar / Ambil",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             Formatters.formatTime(uiState.scheduledDueMillis),
@@ -544,7 +591,18 @@ private fun ScheduleAndChannelSection(
             }
         }
 
-        Text("Kanal Pesanan", style = MaterialTheme.typography.labelLarge)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Storefront,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp)
+            )
+            Text("Asal Pesanan", style = MaterialTheme.typography.labelLarge)
+        }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(uiState.channels, key = { it.id }) { ch ->
                 val selected = uiState.selectedChannel?.id == ch.id
@@ -572,12 +630,17 @@ private fun CustomerInfoSection(
     onAddressChange: (String) -> Unit,
     onNotesChange: (String) -> Unit
 ) {
-    FormSectionCard(title = "Data Pemesan") {
+    FormSectionCard(
+        title = "Info Pemesan",
+        icon = Icons.Rounded.Person
+    ) {
         OutlinedTextField(
             value = uiState.customerName,
             onValueChange = onNameChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Nama Pemesan / Instansi *") },
+            label = { Text("Nama Pemesan *") },
+            supportingText = { Text("Nama orang atau kantor yang memesan.") },
+            leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
             singleLine = true,
             shape = RoundedCornerShape(12.dp)
         )
@@ -586,7 +649,8 @@ private fun CustomerInfoSection(
             onValueChange = onPhoneChange,
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Nomor WhatsApp") },
-            placeholder = { Text("Contoh: 0812-3456-7890") },
+            placeholder = { Text("Mis. 0812-3456-7890") },
+            leadingIcon = { Icon(Icons.Rounded.Phone, contentDescription = null) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
             singleLine = true,
             shape = RoundedCornerShape(12.dp)
@@ -595,7 +659,8 @@ private fun CustomerInfoSection(
             value = uiState.deliveryAddress,
             onValueChange = onAddressChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Alamat Pengiriman") },
+            label = { Text("Alamat Pengantaran") },
+            leadingIcon = { Icon(Icons.Rounded.LocationOn, contentDescription = null) },
             minLines = 2,
             shape = RoundedCornerShape(12.dp)
         )
@@ -603,8 +668,9 @@ private fun CustomerInfoSection(
             value = uiState.notes,
             onValueChange = onNotesChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Catatan Pesanan (Opsional)") },
-            placeholder = { Text("Contoh: Packing dus rapi, kirim tepat waktu") },
+            label = { Text("Catatan Acara") },
+            placeholder = { Text("Mis. packing dus rapi, kirim sebelum jam makan siang") },
+            leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Notes, contentDescription = null) },
             minLines = 2,
             shape = RoundedCornerShape(12.dp)
         )
@@ -622,7 +688,10 @@ private fun MenuPickerSection(
     onUpdateLineQty: (String, Int) -> Unit,
     onRemoveLine: (String) -> Unit
 ) {
-    FormSectionCard(title = "Paket & Menu (${uiState.totalPortions} porsi dipilih)") {
+    FormSectionCard(
+        title = "Pilih Paket & Menu (${uiState.totalPortions} porsi)",
+        icon = Icons.Rounded.RestaurantMenu
+    ) {
         if (uiState.cartLines.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 uiState.cartLines.forEach { line ->
@@ -654,7 +723,7 @@ private fun MenuPickerSection(
                                 }
                                 if (line.selectedAddons.isNotEmpty()) {
                                     Text(
-                                        text = "+ " + line.selectedAddons.joinToString(", ") { it.name },
+                                        text = "Tambahan: " + line.selectedAddons.joinToString(", ") { it.name },
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -715,7 +784,7 @@ private fun MenuPickerSection(
             value = uiState.menuSearchQuery,
             onValueChange = onSearchChange,
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Cari paket catering / menu...") },
+            placeholder = { Text("Cari nama menu atau paket...") },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             trailingIcon = {
                 if (uiState.menuSearchQuery.isNotEmpty()) {
@@ -816,13 +885,13 @@ private fun MenuPickerSection(
                                 )
                                 if (menu.addons.any { it.isAvailable }) {
                                     Icon(
-                                        Icons.Rounded.Tune,
+                                        Icons.Rounded.AddCircleOutline,
                                         contentDescription = null,
-                                        modifier = Modifier.size(12.dp),
+                                        modifier = Modifier.size(13.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
-                                        "Add-on",
+                                        "Tambahan",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -879,7 +948,10 @@ private fun PaymentSection(
     onApplyDpPct: (Double) -> Unit,
     onPaymentMethodChange: (String) -> Unit
 ) {
-    FormSectionCard(title = "Biaya & Pembayaran Awal") {
+    FormSectionCard(
+        title = "Biaya & Pembayaran Awal",
+        icon = Icons.Rounded.Payments
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -888,7 +960,8 @@ private fun PaymentSection(
                 value = uiState.deliveryFeeText,
                 onValueChange = onDeliveryFeeChange,
                 modifier = Modifier.weight(1f),
-                label = { Text("Ongkir (Rp)") },
+                label = { Text("Ongkos Kirim") },
+                leadingIcon = { Icon(Icons.Rounded.LocalShipping, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp)
@@ -897,7 +970,8 @@ private fun PaymentSection(
                 value = uiState.discountText,
                 onValueChange = onDiscountChange,
                 modifier = Modifier.weight(1f),
-                label = { Text("Diskon (Rp)") },
+                label = { Text("Potongan Harga") },
+                leadingIcon = { Icon(Icons.Rounded.LocalOffer, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp)
@@ -910,15 +984,37 @@ private fun PaymentSection(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
             ) {
-                Text(
-                    text = "Pembayaran tercatat saat ini: ${Formatters.formatRupiah(uiState.existingPaidAmount)}. Tambah cicilan atau pelunasan melalui halaman Detail PO.",
+                Row(
                     modifier = Modifier.padding(12.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = "Sudah tercatat dibayar: ${Formatters.formatRupiah(uiState.existingPaidAmount)}. Untuk tambah cicilan atau pelunasan, buka halaman rincian pesanan.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
             }
         } else {
-            Text("Status Pembayaran Awal", style = MaterialTheme.typography.labelLarge)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Payments,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text("Pembayaran Awal", style = MaterialTheme.typography.labelLarge)
+            }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -938,7 +1034,8 @@ private fun PaymentSection(
                     value = uiState.dpAmountText,
                     onValueChange = onDpAmountChange,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Nominal DP (Rp)") },
+                    label = { Text("Jumlah Uang Muka / DP (Rp)") },
+                    leadingIcon = { Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp)
@@ -962,12 +1059,35 @@ private fun PaymentSection(
             }
 
             if (uiState.initialPaymentOption != InitialPaymentOption.UNPAID) {
-                Text("Metode Pembayaran", style = MaterialTheme.typography.labelLarge)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.CreditCard,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text("Cara Bayar", style = MaterialTheme.typography.labelLarge)
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PO_PAYMENT_METHODS.forEach { method ->
+                        val methodIcon = when (method) {
+                            "Transfer Bank" -> Icons.Rounded.AccountBalance
+                            "QRIS" -> Icons.Rounded.QrCode2
+                            else -> Icons.Rounded.Payments
+                        }
                         FilterChip(
                             selected = uiState.paymentMethod == method,
                             onClick = { onPaymentMethodChange(method) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = methodIcon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
                             label = { Text(method) },
                             shape = RoundedCornerShape(10.dp)
                         )
@@ -993,27 +1113,37 @@ private fun LiveSummaryCard(uiState: PreOrderFormUiState) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text(
-                text = "Ringkasan Tagihan PO",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-            PoSummaryLine("Subtotal (${uiState.totalPortions} porsi)", Formatters.formatRupiah(comm.grossSubtotal))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "Ringkasan Tagihan",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            PoSummaryLine("Total Harga (${uiState.totalPortions} porsi)", Formatters.formatRupiah(comm.grossSubtotal))
             if (comm.discountAmount > 0L) {
-                PoSummaryLine("Diskon", "-${Formatters.formatRupiah(comm.discountAmount)}", if (isDark) Color(0xFFFFB4AB) else LossRed)
+                PoSummaryLine("Potongan Harga", "-${Formatters.formatRupiah(comm.discountAmount)}", if (isDark) Color(0xFFFFB4AB) else LossRed)
             }
             if (comm.deliveryFee > 0L) {
-                PoSummaryLine("Ongkir", Formatters.formatRupiah(comm.deliveryFee))
+                PoSummaryLine("Ongkos Kirim", Formatters.formatRupiah(comm.deliveryFee))
             }
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             PoSummaryLine("Total Tagihan", Formatters.formatRupiah(uiState.totalCustomerBill), bold = true)
             PoSummaryLine(
-                label = if (uiState.editOrderId != null && uiState.hasExistingPayments) "Sudah Dibayar" else "Dibayar Awal / DP",
+                label = if (uiState.editOrderId != null && uiState.hasExistingPayments) "Sudah Dibayar" else "Uang Muka / DP Awal",
                 value = Formatters.formatRupiah(uiState.resolvedInitialPaidAmount),
                 valueColor = if (isDark) Color(0xFF96D5A3) else ProfitGreen
             )
             PoSummaryLine(
-                label = "Sisa Tagihan",
+                label = "Sisa yang Harus Dibayar",
                 value = Formatters.formatRupiah(uiState.remainingBalance),
                 valueColor = if (uiState.remainingBalance > 0L) {
                     if (isDark) Color(0xFFF9BD48) else WarningAmber
@@ -1024,12 +1154,12 @@ private fun LiveSummaryCard(uiState: PreOrderFormUiState) {
             )
             if (comm.platformFeeAmount > 0L) {
                 PoSummaryLine(
-                    "Est. Potongan Platform",
+                    "Potongan Aplikasi",
                     "-${Formatters.formatRupiah(comm.platformFeeAmount)}",
                     if (isDark) Color(0xFFFFB4AB) else LossRed
                 )
                 PoSummaryLine(
-                    "Est. Bersih Cair",
+                    "Perkiraan Uang Masuk",
                     Formatters.formatRupiah(comm.netPayoutAmount),
                     MaterialTheme.colorScheme.primary
                 )
@@ -1041,6 +1171,7 @@ private fun LiveSummaryCard(uiState: PreOrderFormUiState) {
 @Composable
 private fun FormSectionCard(
     title: String,
+    icon: ImageVector? = null,
     content: @Composable () -> Unit
 ) {
     Card(
@@ -1053,12 +1184,25 @@ private fun FormSectionCard(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (icon != null) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             content()
         }
     }
@@ -1127,7 +1271,18 @@ private fun PreOrderAddonSheet(
                 )
             }
             if (availableAddons.isNotEmpty()) {
-                Text("Add-on Tambahan", style = MaterialTheme.typography.titleSmall)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AddCircleOutline,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text("Tambahan", style = MaterialTheme.typography.titleSmall)
+                }
                 availableAddons.forEach { addon ->
                     val checked = selectedIds[addon.id] == true
                     Row(
@@ -1148,8 +1303,9 @@ private fun PreOrderAddonSheet(
                 value = notes,
                 onValueChange = { notes = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Catatan Khusus (Opsional)") },
-                placeholder = { Text("Contoh: Tanpa sambal 5 kotak") },
+                label = { Text("Catatan (mis. tidak pedas)") },
+                placeholder = { Text("Mis. tanpa sambal 5 kotak") },
+                leadingIcon = { Icon(Icons.Rounded.EditNote, contentDescription = null) },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp)
             )
@@ -1192,6 +1348,8 @@ private fun PreOrderAddonSheet(
                     .height(50.dp),
                 shape = RoundedCornerShape(14.dp)
             ) {
+                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text("Tambahkan • ${Formatters.formatRupiah(total)}")
             }
         }

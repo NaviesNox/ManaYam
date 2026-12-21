@@ -22,12 +22,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Kitchen
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.RestaurantMenu
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.ShoppingBasket
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -102,14 +105,29 @@ fun ProductionPlanSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Rekap Produksi & Bahan",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Checklist,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "Daftar Masak & Belanja",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     Text(
                         text = "${Formatters.formatDate(state.fromMillis)} – ${Formatters.formatDate(state.toMillis)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "Total porsi dan bahan yang perlu disiapkan dari pesanan aktif.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -173,12 +191,22 @@ fun ProductionPlanSheet(
                             shape = RoundedCornerShape(16.dp),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                         ) {
-                            Text(
-                                text = "Tidak ada PO Catering aktif pada rentang tanggal ini.",
+                            Row(
                                 modifier = Modifier.padding(20.dp),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.EventAvailable,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                )
+                                Text(
+                                    text = "Belum ada pesanan aktif pada rentang tanggal ini.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     } else {
                         // Menu Totals
@@ -188,13 +216,13 @@ fun ProductionPlanSheet(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
-                                    Icons.Rounded.Kitchen,
+                                    Icons.Rounded.RestaurantMenu,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
-                                    text = "Total Menu & Paket Diproduksi",
+                                    text = "Yang Perlu Dimasak",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -218,13 +246,13 @@ fun ProductionPlanSheet(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Icon(
-                                        Icons.Rounded.ShoppingCart,
+                                        Icons.Rounded.ShoppingBasket,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.secondary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                     Text(
-                                        text = "Kebutuhan Bahan Baku",
+                                        text = "Kebutuhan Bahan & Kemasan",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -233,7 +261,7 @@ fun ProductionPlanSheet(
 
                             if (summary.ingredientProjections.isEmpty()) {
                                 Text(
-                                    text = "Belum ada resep bahan baku yang ditautkan ke menu PO ini.",
+                                    text = "Belum ada resep bahan yang terhubung ke menu pesanan ini.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -257,7 +285,7 @@ fun ProductionPlanSheet(
                                             putExtra(Intent.EXTRA_TEXT, text)
                                         }
                                         context.startActivity(
-                                            Intent.createChooser(send, "Bagikan Daftar Produksi & Belanja")
+                                            Intent.createChooser(send, "Kirim Daftar Masak & Belanja")
                                         )
                                     },
                                     modifier = Modifier.fillMaxWidth(),
@@ -269,7 +297,7 @@ fun ProductionPlanSheet(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Bagikan Daftar Belanja ke WA")
+                                    Text("Kirim Daftar Belanja ke WA")
                                 }
                             }
                         }
@@ -326,7 +354,7 @@ fun ProductionPlanSheet(
                 modifier = Modifier.height(440.dp),
                 title = {
                     Text(
-                        text = "Pilih Rentang Tanggal PO",
+                        text = "Pilih Rentang Tanggal Pesanan",
                         modifier = Modifier.padding(16.dp),
                         style = MaterialTheme.typography.titleMedium
                     )
@@ -355,12 +383,23 @@ private fun ProductionOverviewStrip(summary: CateringProductionSummary) {
             shape = RoundedCornerShape(14.dp),
             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
         ) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Text(
-                    "PO Aktif",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.EventAvailable,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Text(
+                        "Pesanan",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
                 Text(
                     "${summary.scheduledOrderCount}",
                     style = MaterialTheme.typography.titleLarge,
@@ -374,12 +413,25 @@ private fun ProductionOverviewStrip(summary: CateringProductionSummary) {
             shape = RoundedCornerShape(14.dp),
             color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
         ) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Text(
-                    "Total Porsi",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.RestaurantMenu,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Text(
+                        "Total Porsi",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
                 Text(
                     "${summary.totalPortions}",
                     style = MaterialTheme.typography.titleLarge,
@@ -393,12 +445,25 @@ private fun ProductionOverviewStrip(summary: CateringProductionSummary) {
             shape = RoundedCornerShape(14.dp),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
         ) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Text(
-                    "Est. Belanja",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AccountBalanceWallet,
+                        contentDescription = null,
+                        tint = costColor,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Text(
+                        "Belanja Kurang",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
                 Text(
                     Formatters.formatCompactRupiah(shortageCost),
                     style = MaterialTheme.typography.titleMedium,
@@ -461,7 +526,7 @@ private fun ProductionMenuRow(item: CateringMenuTotal) {
                 }
                 if (item.addonSummary.isNotBlank()) {
                     Text(
-                        text = "Add-on: ${item.addonSummary}",
+                        text = "Tambahan: ${item.addonSummary}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.secondary
                     )
@@ -484,7 +549,7 @@ private fun ProductionMenuRow(item: CateringMenuTotal) {
                 if (item.orderCount > 0) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${item.orderCount} PO",
+                        text = "${item.orderCount} pesanan",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -510,25 +575,25 @@ private fun IngredientHeaderRow() {
             "Bahan",
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(1.4f)
+            modifier = Modifier.weight(1.25f)
         )
         Text(
             "Butuh",
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(0.75f)
+            modifier = Modifier.weight(0.65f)
         )
         Text(
             "Stok",
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(0.75f)
+            modifier = Modifier.weight(0.65f)
         )
         Text(
             "Status",
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(1.05f)
+            modifier = Modifier.weight(1.3f)
         )
     }
 }
@@ -562,7 +627,7 @@ private fun IngredientProjectionRow(projection: RequiredIngredientProjection) {
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1.4f)) {
+                Column(modifier = Modifier.weight(1.25f)) {
                     Text(
                         text = projection.stockItemName,
                         style = MaterialTheme.typography.bodySmall,
@@ -580,15 +645,15 @@ private fun IngredientProjectionRow(projection: RequiredIngredientProjection) {
                     text = Formatters.formatQuantity(projection.requiredQty),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(0.75f)
+                    modifier = Modifier.weight(0.65f)
                 )
                 Text(
                     text = Formatters.formatQuantity(projection.availableQty),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (projection.isShortage) badgeFg else MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(0.75f)
+                    modifier = Modifier.weight(0.65f)
                 )
-                Box(modifier = Modifier.weight(1.05f), contentAlignment = Alignment.CenterEnd) {
+                Box(modifier = Modifier.weight(1.3f), contentAlignment = Alignment.CenterEnd) {
                     Surface(shape = RoundedCornerShape(6.dp), color = badgeBg) {
                         Row(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
@@ -607,13 +672,15 @@ private fun IngredientProjectionRow(projection: RequiredIngredientProjection) {
                             )
                             Text(
                                 text = if (projection.isShortage) {
-                                    "-${Formatters.formatQuantity(projection.shortageQty)}"
+                                    "Kurang ${Formatters.formatQuantity(projection.shortageQty)}"
                                 } else {
                                     "Cukup"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = badgeFg
+                                color = badgeFg,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -622,7 +689,7 @@ private fun IngredientProjectionRow(projection: RequiredIngredientProjection) {
             if (projection.isShortage && projection.estimatedPurchaseCost > 0L) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Est. belanja kurang: ${Formatters.formatRupiah(projection.estimatedPurchaseCost)}",
+                    text = "Perkiraan biaya beli: ${Formatters.formatRupiah(projection.estimatedPurchaseCost)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = badgeFg
                 )
@@ -658,14 +725,24 @@ private fun ShortageTotalCard(
                 .fillMaxWidth()
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            Icon(
+                imageVector = if (shortageCount > 0) {
+                    Icons.Rounded.AccountBalanceWallet
+                } else {
+                    Icons.Rounded.CheckCircle
+                },
+                contentDescription = null,
+                tint = fg,
+                modifier = Modifier.size(22.dp)
+            )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = if (shortageCount > 0) {
-                        "Total Est. Belanja ($shortageCount bahan kurang)"
+                        "Perkiraan Biaya Belanja Kekurangan"
                     } else {
-                        "Semua Stok Bahan Cukup"
+                        "Semua Bahan & Kemasan Cukup"
                     },
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
@@ -673,9 +750,9 @@ private fun ShortageTotalCard(
                 )
                 Text(
                     text = if (shortageCount > 0) {
-                        "Dihitung berdasarkan selisih kebutuhan dan stok saat ini."
+                        "$shortageCount bahan perlu dibeli dari selisih stok saat ini."
                     } else {
-                        "Siap untuk produksi PO pada rentang tanggal ini."
+                        "Siap dimasak untuk pesanan pada rentang tanggal ini."
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = fg.copy(alpha = 0.85f)
@@ -694,11 +771,11 @@ private fun ShortageTotalCard(
 }
 
 private fun buildShoppingListShareText(summary: CateringProductionSummary): String = buildString {
-    appendLine("REKAP PRODUKSI & BELANJA - ManaYam")
-    appendLine("Periode: ${Formatters.formatDate(summary.fromMillis)} - ${Formatters.formatDate(summary.toMillis)}")
-    appendLine("Total PO: ${summary.scheduledOrderCount} | Total Porsi: ${summary.totalPortions}")
+    appendLine("DAFTAR MASAK & BELANJA - ManaYam")
+    appendLine("Tanggal: ${Formatters.formatDate(summary.fromMillis)} - ${Formatters.formatDate(summary.toMillis)}")
+    appendLine("Total Pesanan: ${summary.scheduledOrderCount} | Total Porsi: ${summary.totalPortions}")
     appendLine()
-    appendLine("MENU & PAKET:")
+    appendLine("YANG PERLU DIMASAK:")
     summary.menuTotals.forEach { m ->
         appendLine("- ${m.totalPortions} porsi ${m.menuName}")
         if (m.packageContents.isNotBlank()) appendLine("  Isi: ${m.packageContents}")
@@ -706,13 +783,13 @@ private fun buildShoppingListShareText(summary: CateringProductionSummary): Stri
     val shortages = summary.ingredientProjections.filter { it.isShortage }
     appendLine()
     if (shortages.isEmpty()) {
-        appendLine("BAHAN BAKU: Semua stok bahan cukup.")
+        appendLine("BAHAN & KEMASAN: Semua stok sudah cukup.")
     } else {
         appendLine("DAFTAR BELANJA (KURANG):")
         shortages.forEach { s ->
             val est = if (s.estimatedPurchaseCost > 0L) " (${Formatters.formatRupiah(s.estimatedPurchaseCost)})" else ""
-            appendLine("- ${s.stockItemName}: ${Formatters.formatQuantity(s.shortageQty)} ${s.unit}$est")
+            appendLine("- ${s.stockItemName}: Kurang ${Formatters.formatQuantity(s.shortageQty)} ${s.unit}$est")
         }
-        appendLine("Total Est. Belanja: ${Formatters.formatRupiah(summary.totalEstimatedShortageCost)}")
+        appendLine("Perkiraan Biaya Belanja Kekurangan: ${Formatters.formatRupiah(summary.totalEstimatedShortageCost)}")
     }
 }
