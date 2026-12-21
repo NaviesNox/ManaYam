@@ -23,12 +23,26 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddCircleOutline
 import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.DeliveryDining
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Fastfood
 import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.Kitchen
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.LunchDining
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.Scale
+import androidx.compose.material.icons.rounded.Sell
+import androidx.compose.material.icons.rounded.Tag
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -66,6 +80,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -175,13 +190,13 @@ fun MenuEditorScreen(
     fun triggerSave() {
         var valid = true
         if (name.trim().isEmpty()) {
-            nameError = "Nama menu wajib diisi"
+            nameError = "Nama menu wajib diisi ya."
             valid = false
         } else {
             nameError = null
         }
         if (basePrice <= 0L) {
-            priceError = "Masukkan harga jual dasar"
+            priceError = "Masukkan harga jual lebih dari Rp 0."
             valid = false
         } else {
             priceError = null
@@ -222,11 +237,21 @@ fun MenuEditorScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = if (isEditMode) "Edit Menu" else "Tambah Menu Baru",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Fastfood,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = if (isEditMode) "Ubah Menu" else "Tambah Menu Baru",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
@@ -300,8 +325,11 @@ fun MenuEditorScreen(
         }
 
         val leftContent: @Composable () -> Unit = {
-            // Section 1: Informasi Dasar & Paket Catering
-            EditorSectionCard(title = "Informasi Dasar") {
+            // Section 1: Info Menu & Paket Katering
+            EditorSectionCard(
+                icon = Icons.Rounded.Fastfood,
+                title = "Info Menu"
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = {
@@ -310,6 +338,7 @@ fun MenuEditorScreen(
                     },
                     label = { Text("Nama Menu *") },
                     placeholder = { Text("Contoh: Paket Nasi Box Ayam Bakar Madu") },
+                    leadingIcon = { Icon(Icons.Rounded.Fastfood, contentDescription = null) },
                     isError = nameError != null,
                     supportingText = nameError?.let { msg -> { Text(msg) } },
                     singleLine = true,
@@ -317,7 +346,7 @@ fun MenuEditorScreen(
                 )
 
                 val selectedCategoryName = uiState.categories
-                    .firstOrNull { it.id == selectedCategoryId }?.name ?: "Tanpa Kategori"
+                    .firstOrNull { it.id == selectedCategoryId }?.name ?: "Tanpa Kelompok"
 
                 ExposedDropdownMenuBox(
                     expanded = categoryDropdownExpanded,
@@ -327,7 +356,8 @@ fun MenuEditorScreen(
                         value = selectedCategoryName,
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("Kategori") },
+                        label = { Text("Kelompok Menu") },
+                        leadingIcon = { Icon(Icons.Rounded.Category, contentDescription = null) },
                         trailingIcon = {
                             ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryDropdownExpanded)
                         },
@@ -340,7 +370,7 @@ fun MenuEditorScreen(
                         onDismissRequest = { categoryDropdownExpanded = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Tanpa Kategori") },
+                            text = { Text("Tanpa Kelompok") },
                             onClick = {
                                 selectedCategoryId = null
                                 categoryDropdownExpanded = false
@@ -361,8 +391,9 @@ fun MenuEditorScreen(
                 OutlinedTextField(
                     value = sku,
                     onValueChange = { sku = it },
-                    label = { Text("Kode SKU (Opsional)") },
+                    label = { Text("Kode Menu (boleh dikosongkan)") },
                     placeholder = { Text("Contoh: PKT-ABM-01") },
+                    leadingIcon = { Icon(Icons.Rounded.Tag, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -370,14 +401,15 @@ fun MenuEditorScreen(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Deskripsi Singkat (Opsional)") },
-                    placeholder = { Text("Catatan rasa, porsi, atau tingkat pedas") },
+                    label = { Text("Keterangan Singkat") },
+                    placeholder = { Text("Misal: rasa gurih manis, pedas sedang, atau porsi jumbo") },
+                    leadingIcon = { Icon(Icons.Rounded.Description, contentDescription = null) },
                     minLines = 2,
                     maxLines = 4,
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Paket Catering Toggle
+                // Paket Katering Toggle
                 Surface(
                     color = if (isPackage) {
                         MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
@@ -408,18 +440,18 @@ fun MenuEditorScreen(
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Inventory2,
+                                    imageVector = Icons.Rounded.LunchDining,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.secondary
                                 )
                                 Column {
                                     Text(
-                                        text = "Paket Catering",
+                                        text = "Ini Paket Katering / Nasi Box",
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = "Tampilkan rincian isi paket di invoice & dapur",
+                                        text = "Rincian isi paket tampil di nota tagihan & daftar masak dapur.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -435,7 +467,11 @@ fun MenuEditorScreen(
                             OutlinedTextField(
                                 value = packageContents,
                                 onValueChange = { packageContents = it },
-                                label = { Text("Isi Paket (dicetak di invoice katering)") },
+                                label = { Text("Isi di Dalam Paket") },
+                                leadingIcon = { Icon(Icons.Rounded.Inventory2, contentDescription = null) },
+                                supportingText = {
+                                    Text("Tulis rincian lauk, nasi, & minum agar muncul di nota pelanggan.")
+                                },
                                 placeholder = {
                                     Text("• 1 Nasi Putih Pulen\n• 1 Ayam Bakar Madu\n• Sambal Korek & Lalapan\n• Air Mineral 220ml")
                                 },
@@ -453,17 +489,29 @@ fun MenuEditorScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Status Menu Aktif",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = if (isActive) Icons.Rounded.CheckCircle else Icons.Rounded.VisibilityOff,
+                            contentDescription = null,
+                            tint = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
                         )
-                        Text(
-                            text = "Menu nonaktif disembunyikan dari layar Rekap Cepat",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Column {
+                            Text(
+                                text = "Tampilkan di Daftar Jualan",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "Jika dimatikan, menu disembunyikan sementara saat mencatat jualan.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                     Switch(
                         checked = isActive,
@@ -472,45 +520,43 @@ fun MenuEditorScreen(
                 }
             }
 
-            // Section 2: Harga Dasar & HPP
-            EditorSectionCard(title = "Harga Dasar & Modal (HPP)") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    OutlinedTextField(
-                        value = basePriceDigits,
-                        onValueChange = {
-                            basePriceDigits = it.filter { ch -> ch.isDigit() }.take(12)
-                            if (priceError != null) priceError = null
-                        },
-                        label = { Text("Harga Dasar *") },
-                        prefix = { Text("Rp ") },
-                        visualTransformation = rupiahTransformation,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        isError = priceError != null,
-                        supportingText = priceError?.let { msg -> { Text(msg) } },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedTextField(
-                        value = hppCostDigits,
-                        onValueChange = {
-                            hppCostDigits = it.filter { ch -> ch.isDigit() }.take(12)
-                        },
-                        label = { Text("Modal / HPP") },
-                        prefix = { Text("Rp ") },
-                        visualTransformation = rupiahTransformation,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Text(
-                    text = "Harga dasar dipakai untuk kanal Direct / Catering / WhatsApp bila tidak ada override kanal.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+            // Section 2: Harga Jual Langsung & Modal Bahan
+            EditorSectionCard(
+                icon = Icons.Rounded.Sell,
+                title = "Harga Jual & Modal"
+            ) {
+                OutlinedTextField(
+                    value = basePriceDigits,
+                    onValueChange = {
+                        basePriceDigits = it.filter { ch -> ch.isDigit() }.take(12)
+                        if (priceError != null) priceError = null
+                    },
+                    label = { Text("Harga Jual Langsung *") },
+                    leadingIcon = { Icon(Icons.Rounded.Sell, contentDescription = null) },
+                    prefix = { Text("Rp ") },
+                    visualTransformation = rupiahTransformation,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    isError = priceError != null,
+                    supportingText = priceError?.let { msg -> { Text(msg) } }
+                        ?: { Text("Dipakai untuk pesan langsung, katering, & WhatsApp.") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = hppCostDigits,
+                    onValueChange = {
+                        hppCostDigits = it.filter { ch -> ch.isDigit() }.take(12)
+                    },
+                    label = { Text("Modal Bahan per Porsi") },
+                    leadingIcon = { Icon(Icons.Rounded.Kitchen, contentDescription = null) },
+                    prefix = { Text("Rp ") },
+                    visualTransformation = rupiahTransformation,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    supportingText = {
+                        Text("Biaya bahan masak untuk 1 porsi agar untung bisa dihitung otomatis.")
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 Row(
@@ -518,14 +564,27 @@ fun MenuEditorScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    MarginBadge(sellingPrice = basePrice, hppCost = hppCost)
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "Untung per Porsi",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        MarginBadge(sellingPrice = basePrice, hppCost = hppCost)
+                    }
                     if (recipeEstimatedHpp > 0L) {
                         TextButton(
                             onClick = { hppCostDigits = recipeEstimatedHpp.toString() },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                         ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoFixHigh,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "Pakai HPP Resep (${Formatters.formatRupiah(recipeEstimatedHpp)})",
+                                text = "Pakai hitungan bahan (${Formatters.formatRupiah(recipeEstimatedHpp)})",
                                 style = MaterialTheme.typography.labelSmall
                             )
                         }
@@ -535,44 +594,44 @@ fun MenuEditorScreen(
         }
 
         val rightContent: @Composable () -> Unit = {
-            // Section 3: Harga per Kanal Penjualan
+            // Section 3: Harga Khusus Aplikasi Ojol
             EditorSectionCard(
-                title = "Harga per Kanal (Override)",
-                action = {
-                    if (basePrice > 0L && sortedChannels.any { it.type == ChannelType.ONLINE_PLATFORM }) {
-                        TextButton(
-                            onClick = {
-                                sortedChannels
-                                    .filter { it.type == ChannelType.ONLINE_PLATFORM && it.defaultCommissionPct > 0.0 }
-                                    .forEach { channel ->
-                                        val suggested = viewModel.suggestChannelPrice(
-                                            basePrice = basePrice,
-                                            commissionPct = channel.defaultCommissionPct
-                                        )
-                                        channelPriceDigitsMap[channel.code.uppercase()] = suggested.toString()
-                                    }
-                            },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.AutoFixHigh,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "Markup Semua",
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                    }
-                }
+                icon = Icons.Rounded.DeliveryDining,
+                title = "Harga Khusus Aplikasi Ojol"
             ) {
                 Text(
-                    text = "Kosongkan bila ingin mengikuti Harga Dasar. Untuk kanal ojol, gunakan tombol markup agar pendapatan bersih tetap utuh.",
+                    text = "Biarkan kosong jika harganya sama dengan Harga Jual Langsung. Pakai tombol otomatis agar untung tidak habis terpotong aplikasi.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+
+                if (basePrice > 0L && sortedChannels.any { it.type == ChannelType.ONLINE_PLATFORM && it.defaultCommissionPct > 0.0 }) {
+                    FilledTonalButton(
+                        onClick = {
+                            sortedChannels
+                                .filter { it.type == ChannelType.ONLINE_PLATFORM && it.defaultCommissionPct > 0.0 }
+                                .forEach { channel ->
+                                    val suggested = viewModel.suggestChannelPrice(
+                                        basePrice = basePrice,
+                                        commissionPct = channel.defaultCommissionPct
+                                    )
+                                    channelPriceDigitsMap[channel.code.uppercase()] = suggested.toString()
+                                }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoFixHigh,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Naikkan Harga Otomatis (Biar Tidak Rugi Potongan)",
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
 
                 sortedChannels.forEach { channel ->
                     val key = channel.code.uppercase()
@@ -625,7 +684,7 @@ fun MenuEditorScreen(
                                             shape = RoundedCornerShape(6.dp)
                                         ) {
                                             Text(
-                                                text = "Komisi ${formatPlainDecimal(channel.defaultCommissionPct)}%",
+                                                text = "Potongan ${formatPlainDecimal(channel.defaultCommissionPct)}%",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurface,
                                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -642,7 +701,13 @@ fun MenuEditorScreen(
                                         },
                                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                                     ) {
-                                        Text("Reset", style = MaterialTheme.typography.labelSmall)
+                                        Icon(
+                                            imageVector = Icons.Rounded.RestartAlt,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(3.dp))
+                                        Text("Samakan", style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
                             }
@@ -663,11 +728,11 @@ fun MenuEditorScreen(
                                             channelPriceDigitsMap[key] = cleaned
                                         }
                                     },
-                                    label = { Text("Harga ${channel.name}") },
+                                    label = { Text("Harga di ${channel.name}") },
                                     placeholder = {
                                         Text(
                                             if (basePrice > 0L) Formatters.formatRupiah(basePrice, withPrefix = false)
-                                            else "Ikuti dasar"
+                                            else "Sama dgn harga langsung"
                                         )
                                     },
                                     prefix = { Text("Rp ") },
@@ -693,7 +758,7 @@ fun MenuEditorScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.AutoFixHigh,
-                                            contentDescription = "Hitung Harga Markup Otomatis",
+                                            contentDescription = "Naikkan harga otomatis agar tidak rugi potongan",
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
@@ -709,13 +774,13 @@ fun MenuEditorScreen(
                                 ) {
                                     Text(
                                         text = commissionPreview?.let {
-                                            "Cair bersih ~ ${Formatters.formatRupiah(it.netPayoutAmount)}"
+                                            "Uang masuk ~ ${Formatters.formatRupiah(it.netPayoutAmount)}"
                                         } ?: "",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
-                                        text = "Saran markup: ${Formatters.formatRupiah(suggested)}",
+                                        text = "Saran harga: ${Formatters.formatRupiah(suggested)}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -726,9 +791,10 @@ fun MenuEditorScreen(
                 }
             }
 
-            // Section 4: Add-on / Varian
+            // Section 4: Pilihan Tambahan
             EditorSectionCard(
-                title = "Add-on / Varian (Opsional)",
+                icon = Icons.Rounded.AddCircleOutline,
+                title = "Pilihan Tambahan",
                 action = {
                     TextButton(
                         onClick = {
@@ -745,7 +811,7 @@ fun MenuEditorScreen(
             ) {
                 if (addons.isEmpty()) {
                     Text(
-                        text = "Belum ada add-on. Contoh: Ekstra Sambal Korek, Telur Balado, upgrade porsi jumbo.",
+                        text = "Opsional — misal: Ekstra Sambal, Telur Balado, atau tambah porsi jumbo.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -776,7 +842,7 @@ fun MenuEditorScreen(
                                         )
                                         if (!addon.isAvailable) {
                                             Text(
-                                                text = "(Habis)",
+                                                text = "(Sedang Habis)",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.error
                                             )
@@ -817,9 +883,10 @@ fun MenuEditorScreen(
                 }
             }
 
-            // Section 5: Resep Bahan / Kemasan (Opsional)
+            // Section 5: Hubungkan ke Stok Bahan (Opsional)
             EditorSectionCard(
-                title = "Resep Bahan & Kemasan (Opsional)",
+                icon = Icons.Rounded.Link,
+                title = "Hubungkan ke Stok Bahan (Opsional)",
                 action = {
                     TextButton(
                         onClick = { showRecipeDialog = true },
@@ -828,19 +895,19 @@ fun MenuEditorScreen(
                     ) {
                         Icon(Icons.Rounded.Link, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Tautkan Bahan")
+                        Text("Pilih Bahan")
                     }
                 }
             ) {
                 if (uiState.stockItems.isEmpty()) {
                     Text(
-                        text = "Belum ada data stok bahan/kemasan. Tambahkan dulu di tab Keuangan → Stok untuk menghubungkan resep.",
+                        text = "Belum ada stok bahan/kemasan. Tambahkan dulu di menu Uang → Stok agar bisa dihubungkan.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else if (recipeLinks.isEmpty()) {
                     Text(
-                        text = "Opsional: tautkan ayam, box nasi, atau sambal agar stok otomatis terpotong saat penjualan & diproyeksikan di Rekap Produksi Catering.",
+                        text = "Jika diisi, stok otomatis berkurang saat menu ini terjual.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -894,7 +961,7 @@ fun MenuEditorScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Estimasi modal dari resep",
+                            text = "Perkiraan modal dari stok bahan",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -996,9 +1063,16 @@ fun MenuEditorScreen(
     if (showDeleteDialog && menuItemId != null) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.WarningAmber,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
+                )
+            },
             title = { Text("Hapus Menu?") },
             text = {
-                Text("Menu \"${name.ifBlank { "ini" }}\" akan dihapus permanen dari katalog. Riwayat transaksi lama tetap tersimpan.")
+                Text("Menu \"${name.ifBlank { "ini" }}\" akan dihapus dari daftar menu. Catatan jualan lama tetap aman.")
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) { Text("Batal") }
@@ -1023,6 +1097,7 @@ fun MenuEditorScreen(
 
 @Composable
 private fun EditorSectionCard(
+    icon: ImageVector,
     title: String,
     action: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
@@ -1044,11 +1119,23 @@ private fun EditorSectionCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
                 action?.invoke()
             }
             content()
@@ -1074,14 +1161,22 @@ private fun AddonEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Tambah Add-on / Varian" else "Ubah Add-on / Varian") },
+        icon = {
+            Icon(
+                imageVector = Icons.Rounded.AddCircleOutline,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        title = { Text(if (initial == null) "Tambah Pilihan Tambahan" else "Ubah Pilihan Tambahan") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = addonName,
                     onValueChange = { addonName = it },
-                    label = { Text("Nama Add-on / Varian *") },
-                    placeholder = { Text("Contoh: Sambal Korek Ekstra") },
+                    label = { Text("Nama Tambahan *") },
+                    placeholder = { Text("Contoh: Ekstra Sambal Korek") },
+                    leadingIcon = { Icon(Icons.Rounded.AddCircleOutline, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1089,7 +1184,7 @@ private fun AddonEditorDialog(
                     OutlinedTextField(
                         value = extraPriceDigits,
                         onValueChange = { extraPriceDigits = it.filter(Char::isDigit).take(10) },
-                        label = { Text("Harga Tambahan") },
+                        label = { Text("Harga Tambah") },
                         prefix = { Text("Rp ") },
                         visualTransformation = rupiahTransformation,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -1099,7 +1194,7 @@ private fun AddonEditorDialog(
                     OutlinedTextField(
                         value = extraHppDigits,
                         onValueChange = { extraHppDigits = it.filter(Char::isDigit).take(10) },
-                        label = { Text("Modal (HPP)") },
+                        label = { Text("Modal Bahan") },
                         prefix = { Text("Rp ") },
                         visualTransformation = rupiahTransformation,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -1112,7 +1207,7 @@ private fun AddonEditorDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Tersedia", style = MaterialTheme.typography.bodyMedium)
+                    Text("Masih Tersedia", style = MaterialTheme.typography.bodyMedium)
                     Switch(checked = isAvailable, onCheckedChange = { isAvailable = it })
                 }
             }
@@ -1161,7 +1256,14 @@ private fun RecipeLinkPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Tautkan Bahan / Kemasan") },
+        icon = {
+            Icon(
+                imageVector = Icons.Rounded.Link,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        title = { Text("Hubungkan ke Stok Bahan") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ExposedDropdownMenuBox(
@@ -1172,7 +1274,8 @@ private fun RecipeLinkPickerDialog(
                         value = selectedStock?.let { "${it.name} (${it.unit})" } ?: "Pilih bahan",
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("Pilih Stok Bahan / Kemasan") },
+                        label = { Text("Pilih Bahan atau Kemasan") },
+                        leadingIcon = { Icon(Icons.Rounded.Inventory2, contentDescription = null) },
                         trailingIcon = {
                             ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                         },
@@ -1191,7 +1294,7 @@ private fun RecipeLinkPickerDialog(
                                     Text(
                                         text = buildString {
                                             append("${stock.name} (${stock.unit})")
-                                            if (alreadyLinked) append(" • sudah ditautkan")
+                                            if (alreadyLinked) append(" • sudah dihubungkan")
                                         }
                                     )
                                 },
@@ -1210,9 +1313,10 @@ private fun RecipeLinkPickerDialog(
                         qtyInput = raw.filter { it.isDigit() || it == '.' || it == ',' }
                     },
                     label = {
-                        Text("Takaran per 1 porsi (${selectedStock?.unit ?: "unit"})")
+                        Text("Dipakai untuk 1 porsi (${selectedStock?.unit ?: "satuan"})")
                     },
                     placeholder = { Text("Contoh: 0,25 atau 1") },
+                    leadingIcon = { Icon(Icons.Rounded.Scale, contentDescription = null) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -1222,7 +1326,7 @@ private fun RecipeLinkPickerDialog(
                     if (parsedQty != null && parsedQty > 0.0 && stock.costPerUnit > 0L) {
                         val est = (parsedQty * stock.costPerUnit).roundToLong()
                         Text(
-                            text = "Estimasi biaya per porsi: ${Formatters.formatRupiah(est)}",
+                            text = "Perkiraan modal per porsi: ${Formatters.formatRupiah(est)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.tertiary
                         )
@@ -1244,7 +1348,7 @@ private fun RecipeLinkPickerDialog(
                 },
                 enabled = selectedStock != null && (parsedQty ?: 0.0) > 0.0
             ) {
-                Text("Tautkan")
+                Text("Hubungkan")
             }
         }
     )

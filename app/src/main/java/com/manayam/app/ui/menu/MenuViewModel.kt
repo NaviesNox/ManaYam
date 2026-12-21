@@ -90,7 +90,7 @@ class MenuViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = throwable.message ?: "Gagal memuat katalog menu."
+                            errorMessage = throwable.message ?: "Gagal memuat daftar menu."
                         )
                     }
                 }
@@ -154,9 +154,9 @@ class MenuViewModel(
                     )
                 )
             }.onSuccess {
-                _events.emit(MenuUiEvent.ShowMessage("Kategori \"$trimmed\" ditambahkan."))
+                _events.emit(MenuUiEvent.ShowMessage("Kelompok \"$trimmed\" ditambahkan."))
             }.onFailure { err ->
-                _events.emit(MenuUiEvent.ShowMessage(err.message ?: "Gagal menambah kategori."))
+                _events.emit(MenuUiEvent.ShowMessage(err.message ?: "Gagal menambah kelompok menu."))
             }
         }
     }
@@ -168,9 +168,9 @@ class MenuViewModel(
             runCatching {
                 menuRepository.upsertCategory(category.copy(name = trimmed))
             }.onSuccess {
-                _events.emit(MenuUiEvent.ShowMessage("Kategori diubah menjadi \"$trimmed\"."))
+                _events.emit(MenuUiEvent.ShowMessage("Kelompok diubah menjadi \"$trimmed\"."))
             }.onFailure { err ->
-                _events.emit(MenuUiEvent.ShowMessage(err.message ?: "Gagal mengubah kategori."))
+                _events.emit(MenuUiEvent.ShowMessage(err.message ?: "Gagal mengubah kelompok menu."))
             }
         }
     }
@@ -183,9 +183,9 @@ class MenuViewModel(
                 if (_uiState.value.selectedCategoryId == categoryId) {
                     _uiState.update { it.copy(selectedCategoryId = null) }
                 }
-                _events.emit(MenuUiEvent.ShowMessage("Kategori dihapus."))
+                _events.emit(MenuUiEvent.ShowMessage("Kelompok menu dihapus."))
             }.onFailure { err ->
-                _events.emit(MenuUiEvent.ShowMessage(err.message ?: "Gagal menghapus kategori."))
+                _events.emit(MenuUiEvent.ShowMessage(err.message ?: "Gagal menghapus kelompok menu."))
             }
         }
     }
@@ -195,10 +195,10 @@ class MenuViewModel(
             runCatching {
                 menuRepository.setMenuItemActive(item.id, isActive)
             }.onSuccess {
-                val statusLabel = if (isActive) "diaktifkan" else "dinonaktifkan"
-                _events.emit(MenuUiEvent.ShowMessage("\"${item.name}\" $statusLabel."))
+                val statusLabel = if (isActive) "ditampilkan lagi" else "disembunyikan sementara"
+                _events.emit(MenuUiEvent.ShowMessage("Menu \"${item.name}\" $statusLabel."))
             }.onFailure { err ->
-                _events.emit(MenuUiEvent.ShowMessage(err.message ?: "Gagal mengubah status menu."))
+                _events.emit(MenuUiEvent.ShowMessage(err.message ?: "Gagal mengubah tampilan menu."))
             }
         }
     }
@@ -221,7 +221,7 @@ class MenuViewModel(
         val trimmedName = name.trim()
         if (trimmedName.isEmpty()) {
             viewModelScope.launch {
-                _events.emit(MenuUiEvent.ShowMessage("Nama menu wajib diisi."))
+                _events.emit(MenuUiEvent.ShowMessage("Nama menu wajib diisi dulu."))
             }
             return
         }
@@ -267,13 +267,13 @@ class MenuViewModel(
                         if (existingId == null || existingId == 0L) {
                             "Menu \"$trimmedName\" berhasil ditambahkan."
                         } else {
-                            "Perubahan \"$trimmedName\" disimpan."
+                            "Perubahan \"$trimmedName\" berhasil disimpan."
                         }
                     )
                 )
                 _events.emit(MenuUiEvent.MenuSaved(savedId))
             }.onFailure { err ->
-                _events.emit(MenuUiEvent.ShowMessage(err.message ?: "Gagal menyimpan menu."))
+                _events.emit(MenuUiEvent.ShowMessage(err.message ?: "Gagal menyimpan menu. Silakan coba lagi."))
             }
         }
     }
@@ -286,7 +286,7 @@ class MenuViewModel(
                 _events.emit(MenuUiEvent.ShowMessage("Menu berhasil dihapus."))
                 _events.emit(MenuUiEvent.MenuDeleted)
             }.onFailure { err ->
-                _events.emit(MenuUiEvent.ShowMessage(err.message ?: "Gagal menghapus menu."))
+                _events.emit(MenuUiEvent.ShowMessage(err.message ?: "Gagal menghapus menu. Silakan coba lagi."))
             }
         }
     }

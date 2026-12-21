@@ -24,12 +24,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Notes
+import androidx.compose.material.icons.automirrored.rounded.TrendingDown
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddBox
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Inventory2
-import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.ShoppingBag
+import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -170,11 +177,26 @@ fun ExpensesTab(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "Total Pengeluaran",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.ShoppingCart,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = "Catatan Belanja & Uang Keluar",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                             Surface(
                                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
                                 shape = RoundedCornerShape(8.dp)
@@ -187,6 +209,23 @@ fun ExpensesTab(
                                 )
                             }
                         }
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.TrendingDown,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = "Total Uang Keluar",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                            )
+                        }
                         Text(
                             text = Formatters.formatRupiah(uiState.totalExpensesAmount),
                             style = MaterialTheme.typography.headlineMedium,
@@ -198,13 +237,13 @@ fun ExpensesTab(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "${uiState.expenses.size} catatan transaksi",
+                                text = "${uiState.expenses.size} catatan belanja",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                             )
                             topCategory?.let { (cat, list) ->
                                 Text(
-                                    text = "Terbesar: ${cat.label} (${Formatters.formatCompactRupiah(list.sumOf { it.amount })})",
+                                    text = "Paling besar: ${cat.label} (${Formatters.formatCompactRupiah(list.sumOf { it.amount })})",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     fontWeight = FontWeight.Medium
@@ -223,7 +262,7 @@ fun ExpensesTab(
                         FilterChip(
                             selected = uiState.selectedExpenseCategory == null,
                             onClick = { onCategorySelected(null) },
-                            label = { Text("Semua Kategori") }
+                            label = { Text("Semua") }
                         )
                     }
                     items(ExpenseCategory.entries) { category ->
@@ -287,7 +326,7 @@ fun ExpensesTab(
                 showExpenseSheet = true
             },
             icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-            text = { Text("Catat Pengeluaran") },
+            text = { Text("Catat Belanja") },
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier
@@ -361,7 +400,7 @@ private fun ExpenseItemCard(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = if (record.linkedStockItemId != null) Icons.Rounded.Inventory2 else Icons.AutoMirrored.Rounded.ReceiptLong,
+                        imageVector = if (record.linkedStockItemId != null) Icons.Rounded.AddBox else Icons.Rounded.ShoppingCart,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(20.dp)
@@ -405,7 +444,7 @@ private fun ExpenseItemCard(
                 }
                 if (record.vendorName.isNotBlank()) {
                     Text(
-                        text = "Toko/Supplier: ${record.vendorName}",
+                        text = "Beli di: ${record.vendorName}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -417,13 +456,24 @@ private fun ExpenseItemCard(
                         color = semantic.profitBg,
                         shape = RoundedCornerShape(6.dp)
                     ) {
-                        Text(
-                            text = "+${Formatters.formatQuantity(record.restockQty!!)} ${linkedStockUnit.orEmpty()} ${linkedStockName ?: "Stok"}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = semantic.profitFg,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AddBox,
+                                contentDescription = null,
+                                tint = semantic.profitFg,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Text(
+                                text = "+${Formatters.formatQuantity(record.restockQty!!)} ${linkedStockUnit.orEmpty()} ${linkedStockName ?: "Stok"}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = semantic.profitFg,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                 }
             }
@@ -454,7 +504,7 @@ private fun EmptyExpensesPlaceholder(onAddClick: () -> Unit) {
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
+                    imageVector = Icons.Rounded.ShoppingCart,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(30.dp)
@@ -462,12 +512,12 @@ private fun EmptyExpensesPlaceholder(onAddClick: () -> Unit) {
             }
         }
         Text(
-            text = "Belum ada catatan pengeluaran",
+            text = "Belum ada catatan belanja",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = "Catat belanja ayam, gas, kemasan, atau ongkos kirim agar laba bersih akurat.",
+            text = "Catat belanja ayam, beras, gas, kemasan, atau ongkos kirim agar untung bersih bisa dihitung tepat.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -475,7 +525,7 @@ private fun EmptyExpensesPlaceholder(onAddClick: () -> Unit) {
         OutlinedButton(onClick = onAddClick) {
             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Catat Pengeluaran")
+            Text("Catat Belanja")
         }
     }
 }
@@ -544,16 +594,26 @@ private fun ExpenseEditorSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = if (initial == null) "Catat Pengeluaran" else "Edit Pengeluaran",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ShoppingCart,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = if (initial == null) "Catat Belanja" else "Ubah Belanja",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
                 if (onDelete != null) {
                     IconButton(onClick = { showDeleteConfirm = true }) {
                         Icon(
                             imageVector = Icons.Rounded.DeleteOutline,
-                            contentDescription = "Hapus pengeluaran",
+                            contentDescription = "Hapus catatan belanja",
                             tint = MaterialTheme.colorScheme.error
                         )
                     }
@@ -562,7 +622,7 @@ private fun ExpenseEditorSheet(
 
             // Category chips
             Text(
-                text = "Kategori",
+                text = "Jenis Belanja",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -582,8 +642,9 @@ private fun ExpenseEditorSheet(
                     title = it
                     if (titleError != null) titleError = null
                 },
-                label = { Text("Keterangan / Nama Belanja *") },
-                placeholder = { Text("Contoh: Belanja ayam boiler 10 kg") },
+                label = { Text("Nama Belanja / Keperluan *") },
+                placeholder = { Text("Contoh: Beli ayam potong 10 kg") },
+                leadingIcon = { Icon(Icons.Rounded.ShoppingBag, contentDescription = null) },
                 isError = titleError != null,
                 supportingText = titleError?.let { msg -> { Text(msg) } },
                 singleLine = true,
@@ -600,7 +661,8 @@ private fun ExpenseEditorSheet(
                         amountDigits = it.filter(Char::isDigit).take(12)
                         if (amountError != null) amountError = null
                     },
-                    label = { Text("Nominal *") },
+                    label = { Text("Jumlah Uang *") },
+                    leadingIcon = { Icon(Icons.Rounded.Payments, contentDescription = null) },
                     prefix = { Text("Rp ") },
                     visualTransformation = rupiahTransformation,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -628,12 +690,17 @@ private fun ExpenseEditorSheet(
             }
 
             // Payment method chips
+            Text(
+                text = "Dibayar Pakai",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(paymentMethods) { method ->
                     FilterChip(
                         selected = paymentMethod == method,
                         onClick = { paymentMethod = method },
-                        label = { Text(method) }
+                        label = { Text(if (method == "E-Wallet") "Dompet Digital" else method) }
                     )
                 }
             }
@@ -641,7 +708,8 @@ private fun ExpenseEditorSheet(
             OutlinedTextField(
                 value = vendorName,
                 onValueChange = { vendorName = it },
-                label = { Text("Toko / Supplier (Opsional)") },
+                label = { Text("Nama Toko / Penjual (Opsional)") },
+                leadingIcon = { Icon(Icons.Rounded.Storefront, contentDescription = null) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -659,11 +727,29 @@ private fun ExpenseEditorSheet(
                             .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = "Tautkan ke Stok Bahan/Kemasan (Opsional)",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AddBox,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Column {
+                                Text(
+                                    text = "Sekaligus tambah ke stok bahan/kemasan",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = "Cocok saat belanja ayam, beras, box nasi, dll.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
 
                         ExposedDropdownMenuBox(
                             expanded = stockDropdownExpanded,
@@ -671,9 +757,10 @@ private fun ExpenseEditorSheet(
                         ) {
                             OutlinedTextField(
                                 value = linkedStock?.let { "${it.name} (${it.unit})" }
-                                    ?: "Tidak ditautkan",
+                                    ?: "Tidak usah ditambahkan",
                                 onValueChange = {},
                                 readOnly = true,
+                                leadingIcon = { Icon(Icons.Rounded.Inventory2, contentDescription = null) },
                                 trailingIcon = {
                                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = stockDropdownExpanded)
                                 },
@@ -686,7 +773,7 @@ private fun ExpenseEditorSheet(
                                 onDismissRequest = { stockDropdownExpanded = false }
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text("Tidak ditautkan") },
+                                    text = { Text("Tidak usah ditambahkan") },
                                     onClick = {
                                         linkedStock = null
                                         addToStockEnabled = false
@@ -716,7 +803,7 @@ private fun ExpenseEditorSheet(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Sekaligus tambahkan ke jumlah stok",
+                                    text = "Tambahkan langsung ke angka stok",
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -732,7 +819,8 @@ private fun ExpenseEditorSheet(
                                     onValueChange = { raw ->
                                         restockQtyText = raw.filter { it.isDigit() || it == '.' || it == ',' }
                                     },
-                                    label = { Text("Jumlah stok masuk (${linkedStock!!.unit})") },
+                                    label = { Text("Jumlah masuk (${linkedStock!!.unit})") },
+                                    leadingIcon = { Icon(Icons.Rounded.AddBox, contentDescription = null) },
                                     placeholder = { Text("Contoh: 5 atau 2,5") },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                     singleLine = true,
@@ -742,7 +830,7 @@ private fun ExpenseEditorSheet(
                                 if ((parsedRestockQty ?: 0.0) > 0.0 && amount > 0L) {
                                     val impliedUnitCost = (amount / parsedRestockQty!!).roundToLong()
                                     Text(
-                                        text = "Harga satuan otomatis: ${Formatters.formatRupiah(impliedUnitCost)} / ${linkedStock!!.unit}",
+                                        text = "Harga per ${linkedStock!!.unit} otomatis: ${Formatters.formatRupiah(impliedUnitCost)}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.tertiary
                                     )
@@ -756,7 +844,8 @@ private fun ExpenseEditorSheet(
             OutlinedTextField(
                 value = notes,
                 onValueChange = { notes = it },
-                label = { Text("Catatan (Opsional)") },
+                label = { Text("Catatan Tambahan (Opsional)") },
+                leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Notes, contentDescription = null) },
                 minLines = 2,
                 maxLines = 3,
                 modifier = Modifier.fillMaxWidth()
@@ -778,11 +867,11 @@ private fun ExpenseEditorSheet(
                     onClick = {
                         var valid = true
                         if (title.trim().isEmpty()) {
-                            titleError = "Isi keterangan belanja"
+                            titleError = "Tulis nama belanja dulu ya"
                             valid = false
                         }
                         if (amount <= 0L) {
-                            amountError = "Nominal harus > 0"
+                            amountError = "Masukkan jumlah lebih dari Rp 0"
                             valid = false
                         }
                         if (!valid) return@Button
@@ -807,7 +896,7 @@ private fun ExpenseEditorSheet(
                 ) {
                     Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Simpan Pengeluaran")
+                    Text("Simpan Belanja")
                 }
             }
         }
@@ -842,10 +931,17 @@ private fun ExpenseEditorSheet(
     if (showDeleteConfirm && onDelete != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Hapus Pengeluaran?") },
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.WarningAmber,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
+                )
+            },
+            title = { Text("Hapus Catatan Belanja?") },
             text = {
                 Text(
-                    "Catatan \"${initial?.title.orEmpty()}\" akan dihapus. Jika terhubung dengan restock bahan, stok akan disesuaikan otomatis."
+                    "Catatan \"${initial?.title.orEmpty()}\" akan dihapus. Jika tadi ikut menambah stok, jumlah stok akan dikembalikan otomatis."
                 )
             },
             dismissButton = {

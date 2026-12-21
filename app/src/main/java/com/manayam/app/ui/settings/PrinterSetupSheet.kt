@@ -25,6 +25,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Notes
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BluetoothDisabled
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -157,17 +159,28 @@ fun PrinterSetupSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Text(
-                        text = "Setup Printer Thermal Bluetooth",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Print,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
                     )
-                    Text(
-                        text = "Mendukung printer ESC/POS ukuran 58mm & 80mm",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Column {
+                        Text(
+                            text = "Atur Alat Cetak Struk",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Sambungkan alat cetak struk tanpa kabel.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
                 IconButton(
                     onClick = {
@@ -181,15 +194,78 @@ fun PrinterSetupSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
-                        contentDescription = "Muat ulang daftar printer"
+                        contentDescription = "Cari ulang alat cetak"
                     )
+                }
+            }
+
+            // Friendly step-by-step guide
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Bluetooth,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "1. Nyalakan Bluetooth & alat cetak struk",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Print,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "2. Pilih nama alat cetak di bawah",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ReceiptLong,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "3. Pilih ukuran kertas",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
                 }
             }
 
             // Bluetooth Status / Permission Banners
             if (!isBluetoothSupported) {
                 StatusBanner(
-                    text = "Perangkat ini tidak mendukung Bluetooth.",
+                    text = "HP ini tidak mendukung Bluetooth, jadi alat cetak tanpa kabel belum bisa dipakai.",
                     bgColor = if (isDark) Color(0xFF641515) else LossRedContainer,
                     fgColor = if (isDark) Color(0xFFFFDAD6) else LossRed,
                     isWarning = true
@@ -217,13 +293,13 @@ fun PrinterSetupSheet(
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Izin Bluetooth Diperlukan",
+                                text = "Perlu Izin Bluetooth",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isDark) Color(0xFFFFDF9E) else WarningAmber
                             )
                             Text(
-                                text = "Izinkan akses perangkat di sekitar untuk menampilkan printer yang terpasang.",
+                                text = "Izinkan aplikasi melihat alat cetak struk di sekitar HP Anda.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (isDark) Color(0xFFFFDF9E) else WarningAmber
                             )
@@ -251,7 +327,7 @@ fun PrinterSetupSheet(
                             tint = if (isDark) Color(0xFFFFDF9E) else WarningAmber
                         )
                         Text(
-                            text = "Bluetooth sedang nonaktif. Nyalakan untuk memilih printer.",
+                            text = "Bluetooth belum menyala. Nyalakan dulu untuk memilih alat cetak.",
                             style = MaterialTheme.typography.bodySmall,
                             color = if (isDark) Color(0xFFFFDF9E) else WarningAmber,
                             modifier = Modifier.weight(1f)
@@ -271,7 +347,7 @@ fun PrinterSetupSheet(
 
             // Bonded Devices List
             Text(
-                text = "Perangkat Printer Terpasang (Paired)",
+                text = "Pilih Nama Alat Cetak",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -286,7 +362,7 @@ fun PrinterSetupSheet(
                 ) {
                     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text("Mencari perangkat Bluetooth...", style = MaterialTheme.typography.bodySmall)
+                    Text("Mencari alat cetak di sekitar...", style = MaterialTheme.typography.bodySmall)
                 }
             } else if (bondedPrinters.isEmpty()) {
                 Surface(
@@ -296,9 +372,9 @@ fun PrinterSetupSheet(
                 ) {
                     Text(
                         text = if (selectedAddress.isNotBlank()) {
-                            "Printer tersimpan: ${selectedName.ifBlank { selectedAddress }}. Pasangkan printer melalui Pengaturan Bluetooth HP jika ingin mengganti."
+                            "Alat cetak tersimpan: ${selectedName.ifBlank { selectedAddress }}. Jika ingin ganti, sambungkan alat cetak baru lewat Pengaturan Bluetooth HP."
                         } else {
-                            "Belum ada printer paired ditemukan. Pasangkan printer thermal Anda dulu di Pengaturan Bluetooth HP lalu tekan tombol muat ulang."
+                            "Belum ada alat cetak yang tersambung. Sambungkan dulu di Pengaturan Bluetooth HP, lalu tekan tombol muat ulang di kanan atas."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -348,7 +424,7 @@ fun PrinterSetupSheet(
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = device.name.ifBlank { "Printer Bluetooth" },
+                                        text = device.name.ifBlank { "Alat Cetak Struk" },
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
@@ -377,16 +453,20 @@ fun PrinterSetupSheet(
 
             // Paper Width Toggle
             Text(
-                text = "Lebar Kertas Thermal",
+                text = "Pilih Ukuran Kertas",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PaperWidth.entries.forEach { width ->
+                    val labelText = when (width) {
+                        PaperWidth.MM_58 -> "Kertas Kecil (58mm)"
+                        PaperWidth.MM_80 -> "Kertas Lebar (80mm)"
+                    }
                     FilterChip(
                         selected = paperWidth == width,
                         onClick = { paperWidth = width },
-                        label = { Text("${width.label} (${width.charsPerLine} kolom)") },
+                        label = { Text(labelText, maxLines = 1) },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -400,12 +480,12 @@ fun PrinterSetupSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Cetak Header Toko",
+                        text = "Tulis nama toko di atas struk",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "Sertakan nama, alamat, dan telepon ManaYam",
+                        text = "Menampilkan nama, alamat, dan nomor HP usaha.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -423,12 +503,12 @@ fun PrinterSetupSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Cetak Otomatis Saat Simpan",
+                        text = "Cetak otomatis setelah simpan",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "Tawarkan / kirim nota otomatis setelah simpan transaksi",
+                        text = "Langsung tawarkan cetak struk setiap selesai mencatat jualan.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -442,8 +522,9 @@ fun PrinterSetupSheet(
             OutlinedTextField(
                 value = footerNote,
                 onValueChange = { footerNote = it },
-                label = { Text("Catatan Footer Struk (Opsional)") },
-                placeholder = { Text("Terima kasih atas pesanan Anda!") },
+                label = { Text("Pesan di Bawah Struk (Opsional)") },
+                placeholder = { Text("Terima kasih sudah memesan!") },
+                leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Notes, contentDescription = null) },
                 minLines = 2,
                 maxLines = 3,
                 modifier = Modifier.fillMaxWidth()
@@ -485,7 +566,7 @@ fun PrinterSetupSheet(
                         Icon(Icons.Rounded.Print, contentDescription = null, modifier = Modifier.size(18.dp))
                     }
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Tes Cetak")
+                    Text("Coba Cetak")
                 }
 
                 Button(
@@ -494,7 +575,7 @@ fun PrinterSetupSheet(
                 ) {
                     Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Simpan Printer")
+                    Text("Simpan Alat Cetak")
                 }
             }
             Spacer(modifier = Modifier.height(4.dp))

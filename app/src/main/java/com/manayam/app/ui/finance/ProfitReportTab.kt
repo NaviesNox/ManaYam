@@ -21,10 +21,22 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.TrendingDown
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.HourglassTop
+import androidx.compose.material.icons.rounded.Kitchen
+import androidx.compose.material.icons.rounded.LocalOffer
+import androidx.compose.material.icons.rounded.LocalShipping
+import androidx.compose.material.icons.rounded.Percent
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.Print
-import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Savings
+import androidx.compose.material.icons.rounded.ShoppingBag
+import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -49,7 +61,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.manayam.app.core.model.ChannelBreakdownItem
@@ -120,7 +134,7 @@ fun ProfitReportTab(
                     }
                 }
                 Text(
-                    text = "Periode aktif: ${uiState.reportActiveRange.formattedLabel()} (hanya pesanan Selesai dihitung ke laba)",
+                    text = "Periode: ${uiState.reportActiveRange.formattedLabel()} (hanya pesanan Sudah Selesai yang dihitung)",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -144,44 +158,55 @@ fun ProfitReportTab(
                 endMillis = uiState.reportActiveRange.endMillis
             )
 
-            // Action Buttons (CSV, PDF, Thermal)
+            // Action Buttons (Excel CSV, PDF, Cetak Ringkasan)
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onExportCsv,
-                        enabled = !uiState.isExporting,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                        modifier = Modifier.weight(1f)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Rounded.TableChart, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(5.dp))
-                        Text("CSV", maxLines = 1, style = MaterialTheme.typography.labelMedium)
-                    }
-                    FilledTonalButton(
-                        onClick = onExportPdf,
-                        enabled = !uiState.isExporting,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(5.dp))
-                        Text("Export PDF", maxLines = 1, style = MaterialTheme.typography.labelMedium)
+                        OutlinedButton(
+                            onClick = onExportCsv,
+                            enabled = !uiState.isExporting,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Rounded.TableChart, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Simpan ke Excel (CSV)",
+                                maxLines = 2,
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                        FilledTonalButton(
+                            onClick = onExportPdf,
+                            enabled = !uiState.isExporting,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Simpan Laporan (PDF)",
+                                maxLines = 2,
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
                     }
                     Button(
                         onClick = onPrintThermal,
                         enabled = !uiState.isPrinting,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Rounded.Print, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(5.dp))
+                        Icon(Icons.Rounded.Print, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            if (uiState.isPrinting) "Mencetak..." else "Thermal",
+                            text = if (uiState.isPrinting) "Mencetak Ringkasan..." else "Cetak Ringkasan",
                             maxLines = 1,
-                            style = MaterialTheme.typography.labelMedium
+                            style = MaterialTheme.typography.labelLarge
                         )
                     }
                 }
@@ -267,24 +292,35 @@ private fun ProfitWaterfallCard(report: FinancialReportSummary) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Text(
-                        text = "Laporan Laba Rugi",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Savings,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
                     )
-                    Text(
-                        text = "${report.completedOrderCount} pesanan selesai • ${report.cancelledOrderCount} batal",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Column {
+                        Text(
+                            text = "Laporan Untung & Rugi",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "${report.completedOrderCount} selesai • ${report.cancelledOrderCount} dibatalkan",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
                 Surface(
                     color = if (isProfit) semantic.profitBg else semantic.lossBg,
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     Text(
-                        text = "Margin ${String.format(Formatters.INDONESIAN_LOCALE, "%.1f%%", profitMarginPct)}",
+                        text = "${if (isProfit) "Untung" else "Rugi"} ${String.format(Formatters.INDONESIAN_LOCALE, "%.1f%%", profitMarginPct)}",
                         style = MaterialTheme.typography.labelSmall,
                         color = if (isProfit) semantic.profitFg else semantic.lossFg,
                         fontWeight = FontWeight.Bold,
@@ -295,10 +331,31 @@ private fun ProfitWaterfallCard(report: FinancialReportSummary) {
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-            WaterfallRow(label = "Omzet Kotor", amount = report.grossSales, isEmphasized = true)
-            WaterfallRow(label = "Diskon", amount = -report.totalDiscounts, amountColor = semantic.lossFg)
-            WaterfallRow(label = "Ongkir", amount = report.totalDeliveryFees, amountColor = semantic.infoFg, showPlusSign = true)
-            WaterfallRow(label = "Potongan Komisi Ojol", amount = -report.totalPlatformFees, amountColor = semantic.lossFg)
+            WaterfallRow(
+                icon = Icons.Rounded.ShoppingBag,
+                label = "Total Jualan (Sudah Selesai)",
+                amount = report.grossSales,
+                isEmphasized = true
+            )
+            WaterfallRow(
+                icon = Icons.Rounded.LocalOffer,
+                label = "Potongan Harga",
+                amount = -report.totalDiscounts,
+                amountColor = semantic.lossFg
+            )
+            WaterfallRow(
+                icon = Icons.Rounded.LocalShipping,
+                label = "Ongkos Kirim",
+                amount = report.totalDeliveryFees,
+                amountColor = semantic.infoFg,
+                showPlusSign = true
+            )
+            WaterfallRow(
+                icon = Icons.Rounded.Percent,
+                label = "Potongan Aplikasi Ojol",
+                amount = -report.totalPlatformFees,
+                amountColor = semantic.lossFg
+            )
 
             Surface(
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
@@ -306,7 +363,8 @@ private fun ProfitWaterfallCard(report: FinancialReportSummary) {
             ) {
                 Box(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
                     WaterfallRow(
-                        label = "Pendapatan Bersih Cair",
+                        icon = Icons.Rounded.AccountBalanceWallet,
+                        label = "Uang Bersih Masuk",
                         amount = report.netRevenue,
                         isEmphasized = true,
                         amountColor = MaterialTheme.colorScheme.primary
@@ -314,9 +372,24 @@ private fun ProfitWaterfallCard(report: FinancialReportSummary) {
                 }
             }
 
-            WaterfallRow(label = "HPP (Modal Terjual)", amount = -report.totalEstimatedHpp, amountColor = semantic.lossFg)
-            WaterfallRow(label = "Laba Kotor", amount = report.grossProfit, isEmphasized = true)
-            WaterfallRow(label = "Pengeluaran Operasional", amount = -report.totalExpenses, amountColor = semantic.lossFg)
+            WaterfallRow(
+                icon = Icons.Rounded.Kitchen,
+                label = "Modal Bahan",
+                amount = -report.totalEstimatedHpp,
+                amountColor = semantic.lossFg
+            )
+            WaterfallRow(
+                icon = Icons.AutoMirrored.Rounded.TrendingUp,
+                label = "Sisa Setelah Modal",
+                amount = report.grossProfit,
+                isEmphasized = true
+            )
+            WaterfallRow(
+                icon = Icons.Rounded.ShoppingCart,
+                label = "Belanja & Uang Keluar",
+                amount = -report.totalExpenses,
+                amountColor = semantic.lossFg
+            )
 
             // Final Net Profit Highlight
             Surface(
@@ -330,12 +403,23 @@ private fun ProfitWaterfallCard(report: FinancialReportSummary) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Laba Bersih",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isProfit) semantic.profitFg else semantic.lossFg
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isProfit) Icons.Rounded.Savings else Icons.AutoMirrored.Rounded.TrendingDown,
+                            contentDescription = null,
+                            tint = if (isProfit) semantic.profitFg else semantic.lossFg,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Text(
+                            text = if (isProfit) "UNTUNG BERSIH" else "RUGI BERSIH",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isProfit) semantic.profitFg else semantic.lossFg
+                        )
+                    }
                     Text(
                         text = Formatters.formatRupiah(report.netProfit),
                         style = MaterialTheme.typography.titleLarge,
@@ -350,6 +434,7 @@ private fun ProfitWaterfallCard(report: FinancialReportSummary) {
 
 @Composable
 private fun WaterfallRow(
+    icon: ImageVector,
     label: String,
     amount: Long,
     isEmphasized: Boolean = false,
@@ -366,12 +451,27 @@ private fun WaterfallRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = label,
-            style = if (isEmphasized) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
-            fontWeight = if (isEmphasized) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (isEmphasized) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (isEmphasized) amountColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = label,
+                style = if (isEmphasized) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+                fontWeight = if (isEmphasized) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (isEmphasized) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = formatted,
             style = if (isEmphasized) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
@@ -401,20 +501,20 @@ private fun ActivePreOrderCashCard(report: FinancialReportSummary) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Schedule,
+                    imageVector = Icons.Rounded.HourglassTop,
                     contentDescription = null,
                     tint = semantic.infoFg,
                     modifier = Modifier.size(20.dp)
                 )
                 Column {
                     Text(
-                        text = "Kas Masuk DP & Piutang PO Aktif",
+                        text = "Uang Muka (DP) & Belum Lunas",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = semantic.infoFg
                     )
                     Text(
-                        text = "Dipisahkan dari Laba Bersih sampai pesanan ditandai Selesai",
+                        text = "Uang dari pesanan katering yang belum selesai diantar — dihitung terpisah agar untung harian akurat.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -426,22 +526,22 @@ private fun ActivePreOrderCashCard(report: FinancialReportSummary) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 MiniMetricTile(
-                    label = "PO Aktif",
-                    value = "${report.activePreOrderCount} PO",
+                    label = "Pesanan Aktif",
+                    value = "${report.activePreOrderCount} pesanan",
                     subValue = Formatters.formatCompactRupiah(report.activePreOrderTotalValue),
                     modifier = Modifier.weight(1f)
                 )
                 MiniMetricTile(
-                    label = "DP Diterima",
+                    label = "DP Masuk",
                     value = Formatters.formatCompactRupiah(report.activePreOrderDpReceived),
-                    subValue = "Kas masuk",
+                    subValue = "Sudah diterima",
                     valueColor = semantic.profitFg,
                     modifier = Modifier.weight(1f)
                 )
                 MiniMetricTile(
-                    label = "Sisa Piutang",
+                    label = "Belum Dibayar",
                     value = Formatters.formatCompactRupiah(report.activePreOrderRemainingReceivable),
-                    subValue = "Belum lunas",
+                    subValue = "Sisa tagihan",
                     valueColor = semantic.warningFg,
                     modifier = Modifier.weight(1f)
                 )
@@ -508,15 +608,25 @@ private fun ChannelPerformanceCard(items: List<ChannelBreakdownItem>) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = "Performa per Kanal",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.BarChart,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "Jualan per Asal Pesanan",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
             if (items.isEmpty()) {
                 Text(
-                    text = "Belum ada penjualan selesai pada periode ini.",
+                    text = "Belum ada jualan selesai di periode ini.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -549,7 +659,7 @@ private fun ChannelPerformanceCard(items: List<ChannelBreakdownItem>) {
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = "(${ch.completedOrderCount} order)",
+                                    text = "(${ch.completedOrderCount} pesanan)",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -584,7 +694,7 @@ private fun ChannelPerformanceCard(items: List<ChannelBreakdownItem>) {
 
                         if (ch.platformFeeTotal > 0L) {
                             Text(
-                                text = "Omzet ${Formatters.formatCompactRupiah(ch.grossRevenue)} • Potongan komisi ${Formatters.formatCompactRupiah(ch.platformFeeTotal)}",
+                                text = "Total jualan ${Formatters.formatCompactRupiah(ch.grossRevenue)} • Potongan aplikasi ${Formatters.formatCompactRupiah(ch.platformFeeTotal)}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -611,15 +721,25 @@ private fun TopMenusCard(topMenus: List<TopMenuStat>) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = "Menu Terlaris",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Star,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "Menu Paling Laku",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
             if (topMenus.isEmpty()) {
                 Text(
-                    text = "Belum ada data menu terjual pada periode ini.",
+                    text = "Belum ada menu terjual di periode ini.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -667,7 +787,7 @@ private fun TopMenusCard(topMenus: List<TopMenuStat>) {
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Est. untung ${Formatters.formatCompactRupiah(stat.estimatedGrossProfit)}",
+                                text = "Perkiraan untung ${Formatters.formatCompactRupiah(stat.estimatedGrossProfit)}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (stat.estimatedGrossProfit >= 0L) semantic.profitFg else semantic.lossFg
                             )
@@ -702,11 +822,21 @@ private fun ExpenseBreakdownCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = "Pengeluaran per Kategori",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.ShoppingCart,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.secondary
+                )
+                Text(
+                    text = "Rincian Uang Keluar",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
             byCategory.entries.sortedByDescending { it.value }.forEach { (category, amount) ->
                 val pct = if (total > 0L) (amount.toFloat() / total.toFloat()).coerceIn(0f, 1f) else 0f

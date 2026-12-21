@@ -20,14 +20,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.FactCheck
+import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddBox
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.IndeterminateCheckBox
 import androidx.compose.material.icons.rounded.Inventory2
-import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Straighten
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -96,7 +102,7 @@ fun InventoryTab(
     var editingStockItem by remember { mutableStateOf<StockItem?>(null) }
     var quickActionTarget by remember { mutableStateOf<Pair<StockItem, QuickStockDialogMode>?>(null) }
     var showMovementsSheet by remember { mutableStateOf(false) }
-    var movementsHeaderTitle by remember { mutableStateOf("Semua Riwayat Mutasi Stok") }
+    var movementsHeaderTitle by remember { mutableStateOf("Catatan Keluar-Masuk") }
 
     val totalStockValue = remember(uiState.stockItems) {
         uiState.stockItems.filter { it.isActive }.sumOf { (it.currentQty * it.costPerUnit).roundToLong() }
@@ -150,18 +156,18 @@ fun InventoryTab(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = if (uiState.lowStockCount > 0) {
-                                        "${uiState.lowStockCount} bahan stok menipis"
-                                    } else {
-                                        "Semua stok aman"
-                                    },
+                                    text = "Stok Bahan & Kemasan",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = if (uiState.lowStockCount > 0) semantic.warningFg else MaterialTheme.colorScheme.onTertiaryContainer
                                 )
                             }
                             Text(
-                                text = "Nilai aset stok ~ ${Formatters.formatRupiah(totalStockValue)}",
+                                text = if (uiState.lowStockCount > 0) {
+                                    "${uiState.lowStockCount} Stok Hampir Habis • nilai ~${Formatters.formatRupiah(totalStockValue)}"
+                                } else {
+                                    "Semua Aman • nilai stok ~${Formatters.formatRupiah(totalStockValue)}"
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (uiState.lowStockCount > 0) semantic.warningFg.copy(alpha = 0.9f)
                                 else MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
@@ -171,14 +177,14 @@ fun InventoryTab(
                         FilledTonalButton(
                             onClick = {
                                 onFilterMovements(null)
-                                movementsHeaderTitle = "Semua Riwayat Mutasi Stok"
+                                movementsHeaderTitle = "Catatan Keluar-Masuk"
                                 showMovementsSheet = true
                             },
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                         ) {
-                            Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.SwapVert, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Mutasi", style = MaterialTheme.typography.labelMedium)
+                            Text("Catatan", style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -190,7 +196,7 @@ fun InventoryTab(
                     OutlinedTextField(
                         value = uiState.stockSearchQuery,
                         onValueChange = onSearchChanged,
-                        placeholder = { Text("Cari bahan atau kemasan...") },
+                        placeholder = { Text("Cari nama bahan atau kemasan...") },
                         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                         trailingIcon = {
                             if (uiState.stockSearchQuery.isNotEmpty()) {
@@ -221,7 +227,7 @@ fun InventoryTab(
                         FilterChip(
                             selected = uiState.lowStockOnly,
                             onClick = { onToggleLowStockOnly(!uiState.lowStockOnly) },
-                            label = { Text("Stok Menipis (${uiState.lowStockCount})") },
+                            label = { Text("Stok Hampir Habis (${uiState.lowStockCount})") },
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Rounded.WarningAmber,
@@ -273,7 +279,7 @@ fun InventoryTab(
                             onOpname = { quickActionTarget = item to QuickStockDialogMode.OPNAME_ACTUAL },
                             onHistory = {
                                 onFilterMovements(item.id)
-                                movementsHeaderTitle = "Mutasi: ${item.name}"
+                                movementsHeaderTitle = "Keluar-Masuk: ${item.name}"
                                 showMovementsSheet = true
                             }
                         )
@@ -402,20 +408,58 @@ private fun StockItemCard(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                         if (item.isLowStock) {
                             Surface(
                                 color = semantic.warningBg,
                                 shape = RoundedCornerShape(6.dp)
                             ) {
-                                Text(
-                                    text = "Menipis",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = semantic.warningFg,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.WarningAmber,
+                                        contentDescription = null,
+                                        tint = semantic.warningFg,
+                                        modifier = Modifier.size(11.dp)
+                                    )
+                                    Text(
+                                        text = "Stok Hampir Habis",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = semantic.warningFg,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        } else if (item.isActive) {
+                            Surface(
+                                color = semantic.profitBg,
+                                shape = RoundedCornerShape(6.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.CheckCircle,
+                                        contentDescription = null,
+                                        tint = semantic.profitFg,
+                                        modifier = Modifier.size(11.dp)
+                                    )
+                                    Text(
+                                        text = "Aman",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = semantic.profitFg,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         }
                         if (!item.isActive) {
@@ -423,18 +467,30 @@ private fun StockItemCard(
                                 color = MaterialTheme.colorScheme.surfaceVariant,
                                 shape = RoundedCornerShape(6.dp)
                             ) {
-                                Text(
-                                    text = "Nonaktif",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.VisibilityOff,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(11.dp)
+                                    )
+                                    Text(
+                                        text = "Nonaktif",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         }
                     }
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Batas min: ${Formatters.formatQuantity(item.minThresholdQty)} ${item.unit} • Harga satuan: ${Formatters.formatRupiah(item.costPerUnit)}",
+                        text = "Diingatkan jika ≤ ${Formatters.formatQuantity(item.minThresholdQty)} ${item.unit} • Harga ~${Formatters.formatRupiah(item.costPerUnit)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -457,38 +513,38 @@ private fun StockItemCard(
             ) {
                 FilledTonalButton(
                     onClick = onRestock,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                    modifier = Modifier.weight(1f)
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                    modifier = Modifier.weight(0.92f)
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Restock", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    Icon(Icons.Rounded.AddBox, contentDescription = null, modifier = Modifier.size(14.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Text("Tambah", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = onUse,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                    modifier = Modifier.weight(1f)
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                    modifier = Modifier.weight(0.84f)
                 ) {
-                    Icon(Icons.Rounded.Remove, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(Icons.Rounded.IndeterminateCheckBox, contentDescription = null, modifier = Modifier.size(14.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
                     Text("Pakai", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = onOpname,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                    modifier = Modifier.weight(1f)
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                    modifier = Modifier.weight(1.24f)
                 ) {
-                    Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Opname", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    Icon(Icons.AutoMirrored.Rounded.FactCheck, contentDescription = null, modifier = Modifier.size(14.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Text("Hitung Ulang", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 }
                 IconButton(
                     onClick = onHistory,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(34.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.History,
-                        contentDescription = "Riwayat mutasi ${item.name}",
+                        imageVector = Icons.Rounded.SwapVert,
+                        contentDescription = "Catatan keluar-masuk ${item.name}",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
@@ -522,13 +578,13 @@ private fun EmptyStockState(filtered: Boolean, onAddClick: () -> Unit) {
             }
         }
         Text(
-            text = if (filtered) "Tidak ada bahan yang cocok" else "Belum ada item stok",
+            text = if (filtered) "Bahan tidak ditemukan" else "Belum ada stok bahan",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = if (filtered) "Ubah filter atau kata kunci pencarian."
-            else "Stok bersifat opsional. Tambahkan bahan utama atau kemasan untuk pengingat stok menipis & hitungan belanja catering.",
+            text = if (filtered) "Coba ubah kata kunci pencarian atau tekan tombol Semua di atas."
+            else "Stok boleh diisi sesuai kebutuhan. Tambahkan bahan masak atau kemasan agar diingatkan saat hampir habis.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -574,7 +630,18 @@ private fun StockItemEditorDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(if (initial == null) "Tambah Bahan / Kemasan" else "Edit Bahan / Kemasan")
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Inventory2,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(if (initial == null) "Tambah Bahan / Kemasan" else "Ubah Bahan / Kemasan")
+                }
                 if (onDelete != null) {
                     IconButton(onClick = { showDeleteConfirm = true }) {
                         Icon(
@@ -592,15 +659,17 @@ private fun StockItemEditorDialog(
                     value = name,
                     onValueChange = { name = it },
                     label = { Text("Nama Bahan / Kemasan *") },
-                    placeholder = { Text("Contoh: Box Nasi Bento") },
+                    placeholder = { Text("Contoh: Box Nasi Katering") },
+                    leadingIcon = { Icon(Icons.Rounded.Inventory2, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = unit,
                     onValueChange = { unit = it },
-                    label = { Text("Satuan *") },
+                    label = { Text("Satuan Hitung *") },
                     placeholder = { Text("kg / pcs / box / liter") },
+                    leadingIcon = { Icon(Icons.Rounded.Straighten, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -620,7 +689,7 @@ private fun StockItemEditorDialog(
                     OutlinedTextField(
                         value = currentQtyText,
                         onValueChange = { raw -> currentQtyText = raw.filter { it.isDigit() || it == '.' || it == ',' } },
-                        label = { Text("Stok Saat Ini") },
+                        label = { Text("Jumlah Sekarang") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -628,7 +697,7 @@ private fun StockItemEditorDialog(
                     OutlinedTextField(
                         value = minThresholdText,
                         onValueChange = { raw -> minThresholdText = raw.filter { it.isDigit() || it == '.' || it == ',' } },
-                        label = { Text("Batas Minimum") },
+                        label = { Text("Ingatkan Jika ≤") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -637,7 +706,8 @@ private fun StockItemEditorDialog(
                 OutlinedTextField(
                     value = unitCostDigits,
                     onValueChange = { unitCostDigits = it.filter(Char::isDigit).take(12) },
-                    label = { Text("Harga Beli Terakhir / ${unit.ifBlank { "unit" }}") },
+                    label = { Text("Harga Beli / ${unit.ifBlank { "satuan" }}") },
+                    leadingIcon = { Icon(Icons.Rounded.Payments, contentDescription = null) },
                     prefix = { Text("Rp ") },
                     visualTransformation = rupiahTransformation,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -649,7 +719,7 @@ private fun StockItemEditorDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Aktif dipantau", style = MaterialTheme.typography.bodyMedium)
+                    Text("Pantau stok bahan ini", style = MaterialTheme.typography.bodyMedium)
                     Switch(checked = isActive, onCheckedChange = { isActive = it })
                 }
             }
@@ -680,8 +750,15 @@ private fun StockItemEditorDialog(
     if (showDeleteConfirm && onDelete != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Hapus Item Stok?") },
-            text = { Text("Item \"${initial?.name.orEmpty()}\" dan riwayat terkait akan dihapus.") },
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.WarningAmber,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
+                )
+            },
+            title = { Text("Hapus Bahan?") },
+            text = { Text("Bahan \"${initial?.name.orEmpty()}\" dan catatan keluar-masuknya akan dihapus.") },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) { Text("Batal") }
             },
@@ -721,21 +798,40 @@ private fun QuickStockMovementDialog(
     val parsedQty = parseFinanceDecimal(qtyText)
 
     val title = when (mode) {
-        QuickStockDialogMode.RESTOCK_IN -> "Restock (+): ${item.name}"
-        QuickStockDialogMode.USE_OUT -> "Pakai / Kurang (-): ${item.name}"
-        QuickStockDialogMode.OPNAME_ACTUAL -> "Stok Opname: ${item.name}"
+        QuickStockDialogMode.RESTOCK_IN -> "Tambah Stok: ${item.name}"
+        QuickStockDialogMode.USE_OUT -> "Pakai Stok: ${item.name}"
+        QuickStockDialogMode.OPNAME_ACTUAL -> "Hitung Ulang: ${item.name}"
+    }
+    val modeIcon = when (mode) {
+        QuickStockDialogMode.RESTOCK_IN -> Icons.Rounded.AddBox
+        QuickStockDialogMode.USE_OUT -> Icons.Rounded.IndeterminateCheckBox
+        QuickStockDialogMode.OPNAME_ACTUAL -> Icons.AutoMirrored.Rounded.FactCheck
     }
     val qtyLabel = when (mode) {
         QuickStockDialogMode.RESTOCK_IN -> "Jumlah Masuk (${item.unit})"
-        QuickStockDialogMode.USE_OUT -> "Jumlah Terpakai (${item.unit})"
-        QuickStockDialogMode.OPNAME_ACTUAL -> "Jumlah Aktual Fisik (${item.unit})"
+        QuickStockDialogMode.USE_OUT -> "Jumlah Dipakai (${item.unit})"
+        QuickStockDialogMode.OPNAME_ACTUAL -> "Jumlah Nyata di Dapur (${item.unit})"
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        icon = {
+            Icon(
+                imageVector = modeIcon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
         title = { Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (mode == QuickStockDialogMode.OPNAME_ACTUAL) {
+                    Text(
+                        text = "Samakan angka dengan barang nyata di dapur.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
                 Text(
                     text = "Stok tercatat saat ini: ${Formatters.formatQuantity(item.currentQty)} ${item.unit}",
                     style = MaterialTheme.typography.bodySmall,
@@ -746,6 +842,7 @@ private fun QuickStockMovementDialog(
                     onValueChange = { raw -> qtyText = raw.filter { it.isDigit() || it == '.' || it == ',' } },
                     label = { Text(qtyLabel) },
                     placeholder = { Text("Contoh: 5 atau 2,5") },
+                    leadingIcon = { Icon(modeIcon, contentDescription = null) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -755,6 +852,7 @@ private fun QuickStockMovementDialog(
                         value = unitCostDigits,
                         onValueChange = { unitCostDigits = it.filter(Char::isDigit).take(12) },
                         label = { Text("Harga Beli / ${item.unit} (Opsional)") },
+                        leadingIcon = { Icon(Icons.Rounded.Payments, contentDescription = null) },
                         prefix = { Text("Rp ") },
                         visualTransformation = rupiahTransformation,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -766,12 +864,13 @@ private fun QuickStockMovementDialog(
                     value = notes,
                     onValueChange = { notes = it },
                     label = { Text("Catatan (Opsional)") },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Notes, contentDescription = null) },
                     placeholder = {
                         Text(
                             when (mode) {
                                 QuickStockDialogMode.RESTOCK_IN -> "Misal: Belanja pasar pagi"
-                                QuickStockDialogMode.USE_OUT -> "Misal: Bahan rusak / pemakaian dapur"
-                                QuickStockDialogMode.OPNAME_ACTUAL -> "Misal: Cek gudang malam"
+                                QuickStockDialogMode.USE_OUT -> "Misal: Rusak / dipakai masak"
+                                QuickStockDialogMode.OPNAME_ACTUAL -> "Misal: Habis cek rak malam"
                             }
                         )
                     },
@@ -834,15 +933,25 @@ private fun StockMovementsBottomSheet(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.SwapVert,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
             if (movements.isEmpty()) {
                 Text(
-                    text = "Belum ada riwayat mutasi stok tercatat.",
+                    text = "Belum ada catatan keluar-masuk stok.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 24.dp)
@@ -895,7 +1004,7 @@ private fun StockMovementsBottomSheet(
                                         )
                                     }
                                     Text(
-                                        text = "Saldo akhir: ${Formatters.formatQuantity(mv.balanceAfter)} ${mv.unit}",
+                                        text = "Sisa stok: ${Formatters.formatQuantity(mv.balanceAfter)} ${mv.unit}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

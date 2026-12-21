@@ -131,7 +131,7 @@ class FinanceViewModel(
                     _uiState.update {
                         it.copy(
                             isExpensesLoading = false,
-                            errorMessage = err.message ?: "Gagal memuat data pengeluaran."
+                            errorMessage = err.message ?: "Gagal memuat catatan belanja."
                         )
                     }
                 }
@@ -156,7 +156,7 @@ class FinanceViewModel(
                     _uiState.update {
                         it.copy(
                             isStockLoading = false,
-                            errorMessage = err.message ?: "Gagal memuat data stok."
+                            errorMessage = err.message ?: "Gagal memuat daftar stok."
                         )
                     }
                 }
@@ -184,7 +184,7 @@ class FinanceViewModel(
                 }
                 .catch { err ->
                     _uiState.update {
-                        it.copy(errorMessage = err.message ?: "Gagal memuat riwayat mutasi stok.")
+                        it.copy(errorMessage = err.message ?: "Gagal memuat catatan keluar-masuk stok.")
                     }
                 }
                 .collect { movements ->
@@ -208,7 +208,7 @@ class FinanceViewModel(
                     _uiState.update {
                         it.copy(
                             isReportLoading = false,
-                            errorMessage = err.message ?: "Gagal memuat laporan laba rugi."
+                            errorMessage = err.message ?: "Gagal memuat laporan untung & rugi."
                         )
                     }
                 }
@@ -269,18 +269,18 @@ class FinanceViewModel(
                 expenseRepository.saveExpense(draft)
             }.onSuccess {
                 val stockHint = if (draft.linkedStockItemId != null && (draft.restockQty ?: 0.0) > 0.0) {
-                    " & stok diperbarui."
+                    " & stok ikut bertambah."
                 } else {
                     "."
                 }
                 _events.emit(
                     FinanceUiEvent.ShowMessage(
-                        if (draft.id == null) "Pengeluaran disimpan$stockHint"
-                        else "Pengeluaran diperbarui$stockHint"
+                        if (draft.id == null) "Catatan belanja disimpan$stockHint"
+                        else "Catatan belanja diperbarui$stockHint"
                     )
                 )
             }.onFailure { err ->
-                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal menyimpan pengeluaran."))
+                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal menyimpan catatan belanja. Silakan coba lagi."))
             }
         }
     }
@@ -290,9 +290,9 @@ class FinanceViewModel(
             runCatching {
                 expenseRepository.deleteExpense(expenseId)
             }.onSuccess {
-                _events.emit(FinanceUiEvent.ShowMessage("Pengeluaran dihapus."))
+                _events.emit(FinanceUiEvent.ShowMessage("Catatan belanja dihapus."))
             }.onFailure { err ->
-                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal menghapus pengeluaran."))
+                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal menghapus catatan belanja."))
             }
         }
     }
@@ -321,12 +321,12 @@ class FinanceViewModel(
             }.onSuccess {
                 _events.emit(
                     FinanceUiEvent.ShowMessage(
-                        if (item.id == 0L) "Item stok \"${item.name}\" ditambahkan."
-                        else "Item stok \"${item.name}\" diperbarui."
+                        if (item.id == 0L) "Bahan \"${item.name}\" ditambahkan."
+                        else "Bahan \"${item.name}\" diperbarui."
                     )
                 )
             }.onFailure { err ->
-                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal menyimpan item stok."))
+                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal menyimpan data bahan."))
             }
         }
     }
@@ -355,14 +355,14 @@ class FinanceViewModel(
                 )
             }.onSuccess {
                 val verb = when (type) {
-                    StockMovementType.IN_PURCHASE -> "Stok masuk"
-                    StockMovementType.OUT_SALE -> "Pemakaian stok"
-                    StockMovementType.ADJUSTMENT -> "Penyesuaian stok"
-                    StockMovementType.RESTORE_VOID -> "Pengembalian stok"
+                    StockMovementType.IN_PURCHASE -> "Tambah stok"
+                    StockMovementType.OUT_SALE -> "Pemakaian"
+                    StockMovementType.ADJUSTMENT -> "Hitung ulang stok"
+                    StockMovementType.RESTORE_VOID -> "Stok kembali (batal)"
                 }
                 _events.emit(FinanceUiEvent.ShowMessage("$verb \"${stockItem.name}\" tercatat."))
             }.onFailure { err ->
-                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal mencatat mutasi stok."))
+                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal mencatat perubahan stok."))
             }
         }
     }
@@ -373,12 +373,12 @@ class FinanceViewModel(
                 inventoryRepository.adjustStockToActual(
                     stockItemId = stockItem.id,
                     actualQty = actualQty.coerceAtLeast(0.0),
-                    notes = notes.trim().ifBlank { "Stok opname manual" }
+                    notes = notes.trim().ifBlank { "Hitung ulang manual" }
                 )
             }.onSuccess {
-                _events.emit(FinanceUiEvent.ShowMessage("Stok opname \"${stockItem.name}\" disimpan."))
+                _events.emit(FinanceUiEvent.ShowMessage("Hasil hitung ulang \"${stockItem.name}\" disimpan."))
             }.onFailure { err ->
-                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal melakukan stok opname."))
+                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal menyimpan hasil hitung ulang stok."))
             }
         }
     }
@@ -388,9 +388,9 @@ class FinanceViewModel(
             runCatching {
                 inventoryRepository.deleteStockItem(stockItemId)
             }.onSuccess {
-                _events.emit(FinanceUiEvent.ShowMessage("Item stok dihapus."))
+                _events.emit(FinanceUiEvent.ShowMessage("Bahan berhasil dihapus dari daftar stok."))
             }.onFailure { err ->
-                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal menghapus item stok."))
+                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal menghapus bahan."))
             }
         }
     }
@@ -447,11 +447,11 @@ class FinanceViewModel(
                     FinanceUiEvent.ShareFile(
                         uri = uri,
                         mimeType = "text/csv",
-                        title = "Bagikan Laporan CSV (Excel)"
+                        title = "Simpan / Kirim ke Excel (CSV)"
                     )
                 )
             }.onFailure { err ->
-                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal mengekspor CSV."))
+                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal membuat file Excel (CSV)."))
             }
             _uiState.update { it.copy(isExporting = false) }
         }
@@ -473,11 +473,11 @@ class FinanceViewModel(
                     FinanceUiEvent.ShareFile(
                         uri = uri,
                         mimeType = "application/pdf",
-                        title = "Bagikan Laporan Laba Rugi PDF"
+                        title = "Simpan / Kirim Laporan (PDF)"
                     )
                 )
             }.onFailure { err ->
-                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal mengekspor PDF."))
+                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal membuat laporan PDF."))
             }
             _uiState.update { it.copy(isExporting = false) }
         }
@@ -491,7 +491,7 @@ class FinanceViewModel(
                 val storeProfile = preferencesRepository.getStoreProfile()
                 val printerConfig = preferencesRepository.getPrinterConfig()
                 if (!printerConfig.isConfigured) {
-                    throw IllegalStateException("Printer Bluetooth belum diatur. Silakan atur di menu Pengaturan.")
+                    throw IllegalStateException("Alat cetak struk belum dipilih. Silakan sambungkan dulu di Pengaturan.")
                 }
                 thermalPrinterService.printDailySummary(
                     report = report,
@@ -500,9 +500,9 @@ class FinanceViewModel(
                 ).getOrThrow()
             }
             result.onSuccess {
-                _events.emit(FinanceUiEvent.ShowMessage("Ringkasan laba rugi berhasil dikirim ke printer."))
+                _events.emit(FinanceUiEvent.ShowMessage("Ringkasan untung berhasil dikirim ke alat cetak."))
             }.onFailure { err ->
-                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal mencetak ringkasan thermal."))
+                _events.emit(FinanceUiEvent.ShowMessage(err.message ?: "Gagal mencetak ringkasan. Pastikan alat cetak menyala."))
             }
             _uiState.update { it.copy(isPrinting = false) }
         }

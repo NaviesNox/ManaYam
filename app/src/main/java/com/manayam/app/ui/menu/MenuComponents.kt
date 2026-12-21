@@ -15,10 +15,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.TrendingDown
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.LunchDining
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -153,7 +157,7 @@ internal data class MenuStatusColors(
 @Composable
 internal fun PackageBadge(
     modifier: Modifier = Modifier,
-    text: String = "Paket Catering"
+    text: String = "Paket Katering"
 ) {
     val statusColors = rememberMenuStatusColors()
     Surface(
@@ -167,7 +171,7 @@ internal fun PackageBadge(
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Icon(
-                imageVector = Icons.Rounded.Inventory2,
+                imageVector = Icons.Rounded.LunchDining,
                 contentDescription = null,
                 tint = statusColors.packageFg,
                 modifier = Modifier.size(12.dp)
@@ -192,10 +196,16 @@ internal fun MarginBadge(
     val statusColors = rememberMenuStatusColors()
     val marginAmount = sellingPrice - hppCost
     val marginPct = if (sellingPrice > 0L) (marginAmount * 100.0) / sellingPrice else 0.0
+    val isLoss = marginAmount < 0L
     val (bg, fg) = when {
-        marginAmount < 0L -> statusColors.lossBg to statusColors.lossFg
+        isLoss -> statusColors.lossBg to statusColors.lossFg
         marginPct < 25.0 -> statusColors.warningBg to statusColors.warningFg
         else -> statusColors.profitBg to statusColors.profitFg
+    }
+    val label = if (isLoss) {
+        "Rugi ${Formatters.formatRupiah(-marginAmount)}"
+    } else {
+        "Untung ${Formatters.formatRupiah(marginAmount)}"
     }
     val pctText = String.format(Formatters.INDONESIAN_LOCALE, "%.1f%%", marginPct)
     Surface(
@@ -203,15 +213,26 @@ internal fun MarginBadge(
         color = bg,
         shape = RoundedCornerShape(8.dp)
     ) {
-        Text(
-            text = "Margin ${Formatters.formatRupiah(marginAmount)} ($pctText)",
-            style = MaterialTheme.typography.labelSmall,
-            color = fg,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(
+                imageVector = if (isLoss) Icons.AutoMirrored.Rounded.TrendingDown else Icons.AutoMirrored.Rounded.TrendingUp,
+                contentDescription = null,
+                tint = fg,
+                modifier = Modifier.size(14.dp)
+            )
+            Text(
+                text = "$label ($pctText)",
+                style = MaterialTheme.typography.labelSmall,
+                color = fg,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -231,13 +252,29 @@ internal fun ManageCategoriesDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(
-                text = "Kelola Kategori Menu",
-                style = MaterialTheme.typography.titleLarge
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Category,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "Atur Kelompok Menu",
+                    style = MaterialTheme.typography.titleLarge
+                )
+            }
         },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Kelompokkan menu supaya lebih cepat dicari saat mencatat jualan.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -246,8 +283,14 @@ internal fun ManageCategoriesDialog(
                     OutlinedTextField(
                         value = newCategoryName,
                         onValueChange = { newCategoryName = it },
-                        label = { Text("Kategori baru") },
-                        placeholder = { Text("Misal: Paket Bento") },
+                        label = { Text("Kelompok baru") },
+                        placeholder = { Text("Misal: Paket Nasi Box") },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Category,
+                                contentDescription = null
+                            )
+                        },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -276,7 +319,7 @@ internal fun ManageCategoriesDialog(
 
                 if (categories.isEmpty()) {
                     Text(
-                        text = "Belum ada kategori menu.",
+                        text = "Belum ada kelompok menu.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(vertical = 12.dp)
@@ -306,7 +349,13 @@ internal fun ManageCategoriesDialog(
                                             value = editingName,
                                             onValueChange = { editingName = it },
                                             singleLine = true,
-                                            label = { Text("Ubah nama kategori") },
+                                            label = { Text("Ubah nama kelompok") },
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Edit,
+                                                    contentDescription = null
+                                                )
+                                            },
                                             modifier = Modifier.fillMaxWidth()
                                         )
                                         Row(
@@ -385,10 +434,17 @@ internal fun ManageCategoriesDialog(
     deleteConfirmCategory?.let { target ->
         AlertDialog(
             onDismissRequest = { deleteConfirmCategory = null },
-            title = { Text("Hapus Kategori?") },
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.WarningAmber,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
+                )
+            },
+            title = { Text("Hapus Kelompok?") },
             text = {
                 Text(
-                    "Kategori \"${target.name}\" akan dihapus. Menu di dalam kategori ini tetap aman, namun menjadi Tanpa Kategori."
+                    "Kelompok \"${target.name}\" akan dihapus. Semua menu di dalamnya tetap aman, hanya berubah menjadi Tanpa Kelompok."
                 )
             },
             dismissButton = {
