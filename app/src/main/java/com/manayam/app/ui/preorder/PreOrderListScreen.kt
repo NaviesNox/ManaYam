@@ -82,6 +82,7 @@ import com.manayam.app.ui.theme.WarningAmberContainer
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import com.manayam.app.ui.theme.LocalStatusColors
 
 private enum class ScheduleBucket(val label: String) {
     OVERDUE("Lewat Jadwal"),
@@ -370,16 +371,13 @@ private fun ScheduleSectionHeader(
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val (bg, fg) = when (bucket) {
-        ScheduleBucket.OVERDUE -> (if (isDark) Color(0xFF690005) else LossRedContainer) to
-            (if (isDark) Color(0xFFFFB4AB) else LossRed)
+        ScheduleBucket.OVERDUE -> LocalStatusColors.current.dangerBg to LocalStatusColors.current.dangerText
         ScheduleBucket.TODAY -> MaterialTheme.colorScheme.primaryContainer to
             MaterialTheme.colorScheme.onPrimaryContainer
         ScheduleBucket.TOMORROW -> MaterialTheme.colorScheme.secondaryContainer to
             MaterialTheme.colorScheme.onSecondaryContainer
-        ScheduleBucket.UPCOMING -> (if (isDark) Color(0xFF1A3A64) else InfoBlueContainer) to
-            (if (isDark) Color(0xFFADC9FF) else InfoBlue)
-        ScheduleBucket.COMPLETED -> (if (isDark) Color(0xFF13522A) else ProfitGreenContainer) to
-            (if (isDark) Color(0xFFB1F1BD) else ProfitGreen)
+        ScheduleBucket.UPCOMING -> LocalStatusColors.current.infoBg to LocalStatusColors.current.infoText
+        ScheduleBucket.COMPLETED -> LocalStatusColors.current.successBg to LocalStatusColors.current.successText
         ScheduleBucket.CANCELLED -> MaterialTheme.colorScheme.surfaceVariant to
             MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -431,29 +429,23 @@ private fun PreOrderCard(
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val borderColor = when (bucket) {
-        ScheduleBucket.OVERDUE -> (if (isDark) Color(0xFFFFB4AB) else LossRed).copy(alpha = 0.6f)
+        ScheduleBucket.OVERDUE -> LocalStatusColors.current.danger.copy(alpha = 0.6f)
         ScheduleBucket.TODAY -> MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
         else -> MaterialTheme.colorScheme.outlineVariant
     }
 
     val (payBg, payFg) = when (order.paymentStatus) {
-        PaymentStatus.PAID -> (if (isDark) Color(0xFF13522A) else ProfitGreenContainer) to
-            (if (isDark) Color(0xFFB1F1BD) else ProfitGreen)
-        PaymentStatus.DP_PARTIAL -> (if (isDark) Color(0xFF5A3900) else WarningAmberContainer) to
-            (if (isDark) Color(0xFFFFDF9E) else WarningAmber)
-        PaymentStatus.UNPAID -> (if (isDark) Color(0xFF690005) else LossRedContainer) to
-            (if (isDark) Color(0xFFFFB4AB) else LossRed)
+        PaymentStatus.PAID -> LocalStatusColors.current.successBg to LocalStatusColors.current.successText
+        PaymentStatus.DP_PARTIAL -> LocalStatusColors.current.warningBg to LocalStatusColors.current.warningText
+        PaymentStatus.UNPAID -> LocalStatusColors.current.dangerBg to LocalStatusColors.current.dangerText
     }
 
     val (fulBg, fulFg) = when (order.fulfillmentStatus) {
         FulfillmentStatus.SCHEDULED -> MaterialTheme.colorScheme.surfaceVariant to
             MaterialTheme.colorScheme.onSurfaceVariant
-        FulfillmentStatus.IN_PROGRESS -> (if (isDark) Color(0xFF1A3A64) else InfoBlueContainer) to
-            (if (isDark) Color(0xFFADC9FF) else InfoBlue)
-        FulfillmentStatus.COMPLETED -> (if (isDark) Color(0xFF13522A) else ProfitGreenContainer) to
-            (if (isDark) Color(0xFFB1F1BD) else ProfitGreen)
-        FulfillmentStatus.CANCELLED -> (if (isDark) Color(0xFF690005) else LossRedContainer) to
-            (if (isDark) Color(0xFFFFB4AB) else LossRed)
+        FulfillmentStatus.IN_PROGRESS -> LocalStatusColors.current.infoBg to LocalStatusColors.current.infoText
+        FulfillmentStatus.COMPLETED -> LocalStatusColors.current.successBg to LocalStatusColors.current.successText
+        FulfillmentStatus.CANCELLED -> LocalStatusColors.current.dangerBg to LocalStatusColors.current.dangerText
     }
 
     val payIcon = when (order.paymentStatus) {
@@ -607,7 +599,7 @@ private fun PreOrderCard(
                             text = "SUDAH LUNAS",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (isDark) Color(0xFF96D5A3) else ProfitGreen
+                            color = LocalStatusColors.current.successText
                         )
                     }
                 }

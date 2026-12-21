@@ -805,29 +805,29 @@ class InvoiceImageRenderer(private val context: Context) {
         const val INNER_PADDING = 40f
         const val CARD_RADIUS = 28f
 
-        // ManaYam warm palette
-        val COLOR_WARM_BG = Color.parseColor("#FFF8F4")
-        val COLOR_TERRACOTTA = Color.parseColor("#C84B11")
-        val COLOR_TERRACOTTA_DARK = Color.parseColor("#8C3408")
-        val COLOR_TERRACOTTA_CONTAINER = Color.parseColor("#FFDBCE")
-        val COLOR_TURMERIC_ACCENT = Color.parseColor("#E08B00")
-        val COLOR_SURFACE_VARIANT = Color.parseColor("#F5DED4")
-        val COLOR_OUTLINE_VARIANT = Color.parseColor("#D8C2B8")
-        val COLOR_BORDER_SOFT = Color.parseColor("#EADAD1")
-        val COLOR_DIVIDER_LIGHT = Color.parseColor("#F0E4DC")
-        val COLOR_INFO_SOFT = Color.parseColor("#FFF2EA")
-        val COLOR_META_BG = Color.parseColor("#FFF7F2")
-        val COLOR_PANEL_SOFT = Color.parseColor("#FBF8F6")
-        val COLOR_TEXT_PRIMARY = Color.parseColor("#221A16")
-        val COLOR_TEXT_SECONDARY = Color.parseColor("#3E312B")
-        val COLOR_TEXT_MUTED = Color.parseColor("#6E5C53")
+        // Crisp Operational Light palette (Color System spec)
+        val COLOR_WARM_BG = Color.parseColor("#F8FAFC")             // Cool Alabaster
+        val COLOR_TERRACOTTA = Color.parseColor("#059669")          // Deep Emerald (accent-primary)
+        val COLOR_TERRACOTTA_DARK = Color.parseColor("#047857")     // Forest Green (accent-primary-hover)
+        val COLOR_TERRACOTTA_CONTAINER = Color.parseColor("#ECFDF5")// Soft Emerald tint
+        val COLOR_TURMERIC_ACCENT = Color.parseColor("#F59E0B")     // Amber accent
+        val COLOR_SURFACE_VARIANT = Color.parseColor("#F1F5F9")     // Slate 100
+        val COLOR_OUTLINE_VARIANT = Color.parseColor("#E2E8F0")     // Slate Mist
+        val COLOR_BORDER_SOFT = Color.parseColor("#E2E8F0")         // Slate Mist
+        val COLOR_DIVIDER_LIGHT = Color.parseColor("#F1F5F9")       // Slate 100
+        val COLOR_INFO_SOFT = Color.parseColor("#EFF6FF")           // Info soft tint
+        val COLOR_META_BG = Color.parseColor("#F8FAFC")             // Cool Alabaster
+        val COLOR_PANEL_SOFT = Color.parseColor("#F8FAFC")          // Cool Alabaster
+        val COLOR_TEXT_PRIMARY = Color.parseColor("#0F172A")        // Slate 900
+        val COLOR_TEXT_SECONDARY = Color.parseColor("#334155")      // Slate 700
+        val COLOR_TEXT_MUTED = Color.parseColor("#64748B")          // Slate 500
 
-        val COLOR_PROFIT_GREEN = Color.parseColor("#1E7E3E")
-        val COLOR_PROFIT_BG = Color.parseColor("#D7F5DF")
-        val COLOR_WARNING_AMBER = Color.parseColor("#B26A00")
-        val COLOR_WARNING_DARK = Color.parseColor("#7A4700")
-        val COLOR_WARNING_BG = Color.parseColor("#FFE7BA")
-        val COLOR_LOSS_RED = Color.parseColor("#BA1A1A")
-        val COLOR_LOSS_BG = Color.parseColor("#FFDAD6")
+        val COLOR_PROFIT_GREEN = Color.parseColor("#10B981")        // status-success
+        val COLOR_PROFIT_BG = Color.parseColor("#ECFDF5")           // status-success-bg
+        val COLOR_WARNING_AMBER = Color.parseColor("#F59E0B")       // status-warning
+        val COLOR_WARNING_DARK = Color.parseColor("#B45309")        // high-contrast amber text
+        val COLOR_WARNING_BG = Color.parseColor("#FFFBEB")          // status-warning-bg
+        val COLOR_LOSS_RED = Color.parseColor("#EF4444")            // status-danger
+        val COLOR_LOSS_BG = Color.parseColor("#FEF2F2")             // status-danger-bg
     }
 }

@@ -52,12 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.manayam.app.core.model.MenuCategory
 import com.manayam.app.core.util.Formatters
-import com.manayam.app.ui.theme.LossRed
-import com.manayam.app.ui.theme.LossRedContainer
-import com.manayam.app.ui.theme.ProfitGreen
-import com.manayam.app.ui.theme.ProfitGreenContainer
-import com.manayam.app.ui.theme.WarningAmber
-import com.manayam.app.ui.theme.WarningAmberContainer
+import com.manayam.app.ui.theme.LocalStatusColors
 import java.util.Locale
 
 internal fun parseMenuDecimal(raw: String): Double? {
@@ -117,30 +112,17 @@ internal class MenuRupiahVisualTransformation : VisualTransformation {
 
 @Composable
 internal fun rememberMenuStatusColors(): MenuStatusColors {
-    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    return if (isDark) {
-        MenuStatusColors(
-            profitBg = Color(0xFF144224),
-            profitFg = Color(0xFFA7F0BA),
-            warningBg = Color(0xFF4D3400),
-            warningFg = Color(0xFFFFDF9E),
-            lossBg = Color(0xFF641515),
-            lossFg = Color(0xFFFFDAD6),
-            packageBg = Color(0xFF5A3800),
-            packageFg = Color(0xFFFFDF9E)
-        )
-    } else {
-        MenuStatusColors(
-            profitBg = ProfitGreenContainer,
-            profitFg = ProfitGreen,
-            warningBg = WarningAmberContainer,
-            warningFg = WarningAmber,
-            lossBg = LossRedContainer,
-            lossFg = LossRed,
-            packageBg = WarningAmberContainer,
-            packageFg = Color(0xFF6D4000)
-        )
-    }
+    val sc = LocalStatusColors.current
+    return MenuStatusColors(
+        profitBg = sc.successBg,
+        profitFg = sc.successText,
+        warningBg = sc.warningBg,
+        warningFg = sc.warningText,
+        lossBg = sc.dangerBg,
+        lossFg = sc.dangerText,
+        packageBg = sc.warningBg,
+        packageFg = sc.warningText
+    )
 }
 
 internal data class MenuStatusColors(

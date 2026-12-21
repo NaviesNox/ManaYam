@@ -100,6 +100,7 @@ import com.manayam.app.ui.theme.LocalAdaptiveLayout
 import com.manayam.app.ui.theme.LossRed
 import com.manayam.app.ui.theme.ProfitGreen
 import com.manayam.app.ui.theme.ProfitGreenContainer
+import com.manayam.app.ui.theme.LocalStatusColors
 
 @Composable
 fun SalesHistoryScreen(
@@ -486,9 +487,9 @@ private fun HistorySummaryStrip(
                         imageVector = Icons.Rounded.Savings,
                         contentDescription = null,
                         tint = if (totalProfit >= 0L) {
-                            if (isDark) Color(0xFF96D5A3) else ProfitGreen
+                            LocalStatusColors.current.successText
                         } else {
-                            if (isDark) Color(0xFFFFB4AB) else LossRed
+                            LocalStatusColors.current.dangerText
                         },
                         modifier = Modifier.size(13.dp)
                     )
@@ -503,9 +504,9 @@ private fun HistorySummaryStrip(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = if (totalProfit >= 0L) {
-                        if (isDark) Color(0xFF96D5A3) else ProfitGreen
+                        LocalStatusColors.current.successText
                     } else {
-                        if (isDark) Color(0xFFFFB4AB) else LossRed
+                        LocalStatusColors.current.dangerText
                     }
                 )
             }
@@ -522,9 +523,9 @@ private fun SalesOrderHistoryCard(
     val brandColor = ChannelColors.forChannel(order.channelCode, null)
     val profit = order.estimatedGrossProfit
     val profitColor = if (profit >= 0L) {
-        if (isDark) Color(0xFF96D5A3) else ProfitGreen
+        LocalStatusColors.current.successText
     } else {
-        if (isDark) Color(0xFFFFB4AB) else LossRed
+        LocalStatusColors.current.dangerText
     }
     val totalPortions = order.items.sumOf { it.quantity }
     val itemsSummary = order.items.firstOrNull()?.let { first ->
@@ -688,9 +689,9 @@ private fun OrderDetailBottomSheet(
     val brandColor = ChannelColors.forChannel(order.channelCode, null)
     val profit = order.estimatedGrossProfit
     val profitColor = if (profit >= 0L) {
-        if (isDark) Color(0xFF96D5A3) else ProfitGreen
+        LocalStatusColors.current.successText
     } else {
-        if (isDark) Color(0xFFFFB4AB) else LossRed
+        LocalStatusColors.current.dangerText
     }
 
     ModalBottomSheet(
@@ -739,7 +740,7 @@ private fun OrderDetailBottomSheet(
                         }
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (isDark) Color(0xFF13522A) else ProfitGreenContainer
+                            color = LocalStatusColors.current.successBg
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -750,12 +751,12 @@ private fun OrderDetailBottomSheet(
                                     imageVector = payIcon,
                                     contentDescription = null,
                                     modifier = Modifier.size(12.dp),
-                                    tint = if (isDark) Color(0xFFB1F1BD) else ProfitGreen
+                                    tint = LocalStatusColors.current.successText
                                 )
                                 Text(
                                     text = payText,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (isDark) Color(0xFFB1F1BD) else ProfitGreen
+                                    color = LocalStatusColors.current.successText
                                 )
                             }
                         }
@@ -868,7 +869,7 @@ private fun OrderDetailBottomSheet(
                         DetailMoneyRow(
                             "Potongan Harga",
                             "-${Formatters.formatRupiah(order.discountAmount)}",
-                            if (isDark) Color(0xFFFFB4AB) else LossRed
+                            LocalStatusColors.current.dangerText
                         )
                     }
                     if (order.deliveryFee > 0L) {
@@ -884,7 +885,7 @@ private fun OrderDetailBottomSheet(
                         DetailMoneyRow(
                             label,
                             "-${Formatters.formatRupiah(order.platformFeeAmount)}",
-                            if (isDark) Color(0xFFFFB4AB) else LossRed
+                            LocalStatusColors.current.dangerText
                         )
                     }
                     DetailMoneyRow("Cara Bayar", friendlyRecapPaymentMethod(order.paymentMethod))

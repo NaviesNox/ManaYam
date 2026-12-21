@@ -8,64 +8,77 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.manayam.app.core.model.AppThemeMode
 
+val LocalStatusColors = staticCompositionLocalOf { LightStatusColors }
+
 private val LightColorScheme = lightColorScheme(
-    primary = TerracottaPrimaryLight,
-    onPrimary = OnTerracottaPrimaryLight,
-    primaryContainer = TerracottaContainerLight,
-    onPrimaryContainer = OnTerracottaContainerLight,
-    secondary = TurmericSecondaryLight,
-    onSecondary = OnTurmericSecondaryLight,
-    secondaryContainer = TurmericContainerLight,
-    onSecondaryContainer = OnTurmericContainerLight,
-    tertiary = KemangiTertiaryLight,
-    onTertiary = OnKemangiTertiaryLight,
-    tertiaryContainer = KemangiContainerLight,
-    onTertiaryContainer = OnKemangiContainerLight,
-    background = WarmBackgroundLight,
-    onBackground = OnWarmBackgroundLight,
-    surface = WarmSurfaceLight,
-    onSurface = OnWarmSurfaceLight,
-    surfaceVariant = WarmSurfaceVariantLight,
-    onSurfaceVariant = OnWarmSurfaceVariantLight,
-    outline = WarmOutlineLight,
-    outlineVariant = WarmOutlineVariantLight,
-    error = LossRed,
+    primary = AccentPrimaryLight,
+    onPrimary = TextOnAccentLight,
+    primaryContainer = StatusSuccessBgLight,
+    onPrimaryContainer = AccentPrimaryHoverLight,
+    secondary = StatusInfo,
+    onSecondary = Color.White,
+    secondaryContainer = StatusInfoBgLight,
+    onSecondaryContainer = StatusInfoTextLight,
+    tertiary = AccentPrimaryHoverLight,
+    onTertiary = Color.White,
+    tertiaryContainer = StatusSuccessBgLight,
+    onTertiaryContainer = StatusSuccessTextLight,
+    background = BgBaseLight,
+    onBackground = TextPrimaryLight,
+    surface = BgSurfaceLight,
+    onSurface = TextPrimaryLight,
+    surfaceVariant = BgSubtleLight,
+    onSurfaceVariant = TextSecondaryLight,
+    surfaceContainerLowest = BgSurfaceLight,
+    surfaceContainerLow = BgSurfaceLight,
+    surfaceContainer = BgBaseLight,
+    surfaceContainerHigh = BgSubtleLight,
+    surfaceContainerHighest = BorderDefaultLight,
+    outline = OutlineStrongLight,
+    outlineVariant = BorderDefaultLight,
+    error = StatusDanger,
     onError = Color.White,
-    errorContainer = LossRedContainer,
-    onErrorContainer = Color(0xFF410002)
+    errorContainer = StatusDangerBgLight,
+    onErrorContainer = StatusDangerTextLight
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = TerracottaPrimaryDark,
-    onPrimary = OnTerracottaPrimaryDark,
-    primaryContainer = TerracottaContainerDark,
-    onPrimaryContainer = OnTerracottaContainerDark,
-    secondary = TurmericSecondaryDark,
-    onSecondary = OnTurmericSecondaryDark,
-    secondaryContainer = TurmericContainerDark,
-    onSecondaryContainer = OnTurmericContainerDark,
-    tertiary = KemangiTertiaryDark,
-    onTertiary = OnKemangiTertiaryDark,
-    tertiaryContainer = KemangiContainerDark,
-    onTertiaryContainer = OnKemangiContainerDark,
-    background = WarmBackgroundDark,
-    onBackground = OnWarmBackgroundDark,
-    surface = WarmSurfaceDark,
-    onSurface = OnWarmSurfaceDark,
-    surfaceVariant = WarmSurfaceVariantDark,
-    onSurfaceVariant = OnWarmSurfaceVariantDark,
-    outline = WarmOutlineDark,
-    outlineVariant = WarmOutlineVariantDark,
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6)
+    primary = AccentPrimaryDark,
+    onPrimary = TextOnAccentDark,
+    primaryContainer = StatusWarningBgDark,
+    onPrimaryContainer = AccentPrimaryDark,
+    secondary = StatusInfo,
+    onSecondary = Color.White,
+    secondaryContainer = StatusInfoBgDark,
+    onSecondaryContainer = StatusInfo,
+    tertiary = StatusSuccess,
+    onTertiary = TextOnAccentDark,
+    tertiaryContainer = StatusSuccessBgDark,
+    onTertiaryContainer = StatusSuccess,
+    background = BgBaseDark,
+    onBackground = TextPrimaryDark,
+    surface = BgSurfaceDark,
+    onSurface = TextPrimaryDark,
+    surfaceVariant = BgSubtleDark,
+    onSurfaceVariant = TextSecondaryDark,
+    surfaceContainerLowest = BgBaseDark,
+    surfaceContainerLow = BgSurfaceLowDark,
+    surfaceContainer = BgSurfaceDark,
+    surfaceContainerHigh = BgSubtleDark,
+    surfaceContainerHighest = BorderDefaultDark,
+    outline = OutlineStrongDark,
+    outlineVariant = BorderDefaultDark,
+    error = StatusDanger,
+    onError = Color.White,
+    errorContainer = StatusDangerBgDark,
+    onErrorContainer = StatusDanger
 )
 
 @Composable
@@ -79,6 +92,7 @@ fun ManaYamTheme(
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val statusColors = if (darkTheme) DarkStatusColors else LightStatusColors
     val adaptiveInfo = rememberAdaptiveLayoutInfo()
 
     val view = LocalView.current
@@ -91,7 +105,10 @@ fun ManaYamTheme(
         }
     }
 
-    CompositionLocalProvider(LocalAdaptiveLayout provides adaptiveInfo) {
+    CompositionLocalProvider(
+        LocalAdaptiveLayout provides adaptiveInfo,
+        LocalStatusColors provides statusColors
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = ManaYamTypography,

@@ -84,6 +84,7 @@ import com.manayam.app.ui.theme.ProfitGreenContainer
 import com.manayam.app.ui.theme.WarningAmber
 import com.manayam.app.ui.theme.WarningAmberContainer
 import kotlin.math.roundToInt
+import com.manayam.app.ui.theme.LocalStatusColors
 
 @Composable
 fun DashboardScreen(
@@ -293,21 +294,21 @@ private fun DashboardHeader(
 
 @Composable
 private fun TodayHeroKpiCard(report: FinancialReportSummary) {
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val gradientColors = if (isDark) {
-        listOf(Color(0xFF7B2804), Color(0xFF4F1A04))
+    val sc = LocalStatusColors.current
+    val gradientColors = if (sc.isDark) {
+        listOf(sc.bgSurface, sc.bgSubtle)
     } else {
-        listOf(Color(0xFFC84B11), Color(0xFF9F3507))
+        listOf(sc.accentPrimary, sc.accentPrimaryHover)
     }
-    val onHero = Color(0xFFFFF8F4)
-    val onHeroMuted = Color(0xFFFFDFCE)
-    val pillBg = Color.White.copy(alpha = 0.16f)
+    val onHero = if (sc.isDark) sc.textPrimary else sc.textOnAccent
+    val onHeroMuted = if (sc.isDark) sc.textSecondary else sc.textOnAccent.copy(alpha = 0.85f)
+    val pillBg = if (sc.isDark) sc.accentPrimary.copy(alpha = 0.15f) else sc.textOnAccent.copy(alpha = 0.18f)
 
     val netProfitPositive = report.netProfit >= 0L
     val profitBadgeBg = if (netProfitPositive) {
-        Color(0xFF1E7E3E).copy(alpha = if (isDark) 0.55f else 0.35f)
+        sc.success.copy(alpha = if (sc.isDark) 0.25f else 0.32f)
     } else {
-        Color(0xFFBA1A1A).copy(alpha = 0.45f)
+        sc.danger.copy(alpha = if (sc.isDark) 0.25f else 0.40f)
     }
 
     Card(
@@ -547,9 +548,9 @@ private fun LowStockAlertBanner(
     onClick: () -> Unit
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val container = if (isDark) Color(0xFF4B2E00) else WarningAmberContainer
-    val content = if (isDark) Color(0xFFFFDF9E) else Color(0xFF4E2D00)
-    val accent = if (isDark) Color(0xFFF9BD48) else WarningAmber
+    val container = LocalStatusColors.current.warningBg
+    val content = LocalStatusColors.current.textPrimary
+    val accent = LocalStatusColors.current.warningText
 
     val previewNames = lowStockItems.take(3).joinToString(", ") { it.name }
     val remaining = (lowStockItems.size - 3).coerceAtLeast(0)
@@ -624,7 +625,7 @@ private fun PreOrderReceivableCard(
     onClick: () -> Unit
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val accent = if (isDark) Color(0xFFF9BD48) else Color(0xFF8C5E00)
+    val accent = LocalStatusColors.current.warningText
 
     Card(
         modifier = Modifier
@@ -696,7 +697,7 @@ private fun PreOrderReceivableCard(
                         Icon(
                             imageVector = Icons.Rounded.Payments,
                             contentDescription = null,
-                            tint = if (isDark) Color(0xFF96D5A3) else ProfitGreen,
+                            tint = LocalStatusColors.current.successText,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
@@ -709,7 +710,7 @@ private fun PreOrderReceivableCard(
                         text = Formatters.formatRupiah(report.activePreOrderDpReceived),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = if (isDark) Color(0xFF96D5A3) else ProfitGreen
+                        color = LocalStatusColors.current.successText
                     )
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1028,18 +1029,18 @@ private fun UpcomingPreOrderItemCard(
     }
     val (payBg, payFg, payText) = when (order.paymentStatus) {
         PaymentStatus.PAID -> Triple(
-            if (isDark) Color(0xFF13522A) else ProfitGreenContainer,
-            if (isDark) Color(0xFFB1F1BD) else ProfitGreen,
+            LocalStatusColors.current.successBg,
+            LocalStatusColors.current.successText,
             "SUDAH LUNAS"
         )
         PaymentStatus.DP_PARTIAL -> Triple(
-            if (isDark) Color(0xFF5A3900) else WarningAmberContainer,
-            if (isDark) Color(0xFFFFDF9E) else WarningAmber,
+            LocalStatusColors.current.warningBg,
+            LocalStatusColors.current.warningText,
             "BARU DP"
         )
         PaymentStatus.UNPAID -> Triple(
-            if (isDark) Color(0xFF690005) else LossRedContainer,
-            if (isDark) Color(0xFFFFB4AB) else LossRed,
+            LocalStatusColors.current.dangerBg,
+            LocalStatusColors.current.dangerText,
             "BELUM BAYAR"
         )
     }

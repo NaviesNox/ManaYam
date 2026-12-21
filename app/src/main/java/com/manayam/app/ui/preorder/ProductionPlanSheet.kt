@@ -76,6 +76,7 @@ import com.manayam.app.ui.theme.WarningAmber
 import com.manayam.app.ui.theme.WarningAmberContainer
 import java.time.Instant
 import java.time.ZoneId
+import com.manayam.app.ui.theme.LocalStatusColors
 
 @Composable
 fun ProductionPlanSheet(
@@ -369,9 +370,9 @@ private fun ProductionOverviewStrip(summary: CateringProductionSummary) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val shortageCost = summary.totalEstimatedShortageCost
     val costColor = if (shortageCost > 0L) {
-        if (isDark) Color(0xFFFFB4AB) else LossRed
+        LocalStatusColors.current.dangerText
     } else {
-        if (isDark) Color(0xFF96D5A3) else ProfitGreen
+        LocalStatusColors.current.successText
     }
 
     Row(
@@ -603,14 +604,14 @@ private fun IngredientProjectionRow(projection: RequiredIngredientProjection) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val severeShortage = projection.isShortage && projection.availableQty <= 0.0
     val badgeBg = when {
-        severeShortage -> if (isDark) Color(0xFF690005) else LossRedContainer
-        projection.isShortage -> if (isDark) Color(0xFF5A3900) else WarningAmberContainer
-        else -> if (isDark) Color(0xFF13522A) else ProfitGreenContainer
+        severeShortage -> LocalStatusColors.current.dangerBg
+        projection.isShortage -> LocalStatusColors.current.warningBg
+        else -> LocalStatusColors.current.successBg
     }
     val badgeFg = when {
-        severeShortage -> if (isDark) Color(0xFFFFB4AB) else LossRed
-        projection.isShortage -> if (isDark) Color(0xFFFFDF9E) else WarningAmber
-        else -> if (isDark) Color(0xFFB1F1BD) else ProfitGreen
+        severeShortage -> LocalStatusColors.current.dangerText
+        projection.isShortage -> LocalStatusColors.current.warningText
+        else -> LocalStatusColors.current.successText
     }
 
     Surface(
@@ -705,14 +706,14 @@ private fun ShortageTotalCard(
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val container = if (shortageCount > 0) {
-        if (isDark) Color(0xFF4B2E00) else WarningAmberContainer
+        LocalStatusColors.current.warningBg
     } else {
-        if (isDark) Color(0xFF13522A) else ProfitGreenContainer
+        LocalStatusColors.current.successBg
     }
     val fg = if (shortageCount > 0) {
-        if (isDark) Color(0xFFFFDF9E) else Color(0xFF4E2D00)
+        LocalStatusColors.current.warningText
     } else {
-        if (isDark) Color(0xFFB1F1BD) else ProfitGreen
+        LocalStatusColors.current.successText
     }
 
     Surface(
