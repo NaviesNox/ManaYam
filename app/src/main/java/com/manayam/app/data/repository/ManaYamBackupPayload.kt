@@ -58,15 +58,26 @@ object BackupJsonCodec {
 
     fun decodeAndValidate(rawJson: String): Result<ManaYamBackupPayload> {
         if (rawJson.isBlank()) {
-            return Result.failure(IllegalArgumentException("File backup kosong."))
+            return Result.failure(
+                IllegalArgumentException(
+                    "File cadangan kosong. Pastikan Anda memilih file cadangan ManaYam yang benar."
+                )
+            )
         }
         return runCatching {
-            val payload = json.decodeFromString<ManaYamBackupPayload>(rawJson)
+            val payload = try {
+                json.decodeFromString<ManaYamBackupPayload>(rawJson)
+            } catch (e: Exception) {
+                throw IllegalArgumentException(
+                    "File cadangan tidak bisa dibuka. Pastikan Anda memilih file cadangan ManaYam yang benar.",
+                    e
+                )
+            }
             require(payload.schemaVersion in 1..ManaYamBackupPayload.CURRENT_SCHEMA_VERSION) {
-                "Versi skema backup tidak didukung: v${payload.schemaVersion} (maksimal v${ManaYamBackupPayload.CURRENT_SCHEMA_VERSION})."
+                "File cadangan ini dibuat oleh versi aplikasi yang lebih baru (v${payload.schemaVersion}). Perbarui aplikasi ManaYam dulu lalu coba lagi."
             }
             require(payload.createdAtMillis > 0L) {
-                "Timestamp backup tidak valid."
+                "File cadangan tidak lengkap atau rusak. Pastikan Anda memilih file cadangan ManaYam yang benar."
             }
             payload
         }

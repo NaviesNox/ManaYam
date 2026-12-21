@@ -63,7 +63,7 @@ object SeedData {
         ),
         SalesChannelEntity(
             code = "CATERING",
-            name = "Catering Direct",
+            name = "Katering Langsung",
             type = ChannelType.DIRECT,
             defaultCommissionPct = 0.0,
             colorHex = "#B86B00",
@@ -73,7 +73,7 @@ object SeedData {
         ),
         SalesChannelEntity(
             code = "TAKEAWAY",
-            name = "Takeaway",
+            name = "Ambil Sendiri",
             type = ChannelType.DIRECT,
             defaultCommissionPct = 0.0,
             colorHex = "#C84B11",
@@ -142,11 +142,11 @@ object SeedData {
             val stockSeeds = listOf(
                 SeedStock("ayam", "Ayam Potong", "potong", 60.0, 20.0, 8_500L),
                 SeedStock("beras", "Beras Premium", "kg", 25.0, 8.0, 15_000L),
-                SeedStock("box", "Box Nasi Katering", "pcs", 120.0, 40.0, 1_800L),
+                SeedStock("box", "Box Nasi Katering", "kotak", 120.0, 40.0, 1_800L),
                 SeedStock("sambal", "Sambal & Cup Saus", "cup", 90.0, 30.0, 1_000L),
-                SeedStock("tahutempe", "Tahu & Tempe", "pcs", 50.0, 15.0, 1_200L),
+                SeedStock("tahutempe", "Tahu & Tempe", "potong", 50.0, 15.0, 1_200L),
                 SeedStock("lalapan", "Lalapan & Timun", "porsi", 40.0, 10.0, 1_500L),
-                SeedStock("cup", "Cup Minuman + Tutup", "pcs", 80.0, 25.0, 700L),
+                SeedStock("cup", "Cup Minuman + Tutup", "buah", 80.0, 25.0, 700L),
                 SeedStock("bumbu", "Bumbu Marinasi Bakar", "porsi", 50.0, 15.0, 2_000L),
                 SeedStock("airmineral", "Air Mineral Botol 330ml", "botol", 48.0, 24.0, 2_200L)
             )
@@ -240,9 +240,9 @@ object SeedData {
                 hppCost = 14_500L,
                 withOnlineMarkup = true,
                 addons = listOf(
-                    Triple("Ekstra Sambal Bajak", 3_000L, 1_000L),
+                    Triple("Tambah Sambal Bajak", 3_000L, 1_000L),
                     Triple("Telur Balado", 5_000L, 2_500L),
-                    Triple("Upgrade Nasi Kuning", 3_000L, 1_000L)
+                    Triple("Ganti Nasi Kuning", 3_000L, 1_000L)
                 ),
                 recipes = listOf(
                     "ayam" to 1.0,
@@ -267,9 +267,9 @@ object SeedData {
                 hppCost = 13_800L,
                 withOnlineMarkup = true,
                 addons = listOf(
-                    Triple("Ekstra Serundeng Lengkuas", 3_000L, 900L),
-                    Triple("Ekstra Sambal Bawang", 3_000L, 1_000L),
-                    Triple("Telur Dadar Krispi", 5_000L, 2_200L)
+                    Triple("Tambah Serundeng Lengkuas", 3_000L, 900L),
+                    Triple("Tambah Sambal Bawang", 3_000L, 1_000L),
+                    Triple("Telur Dadar Garing", 5_000L, 2_200L)
                 ),
                 recipes = listOf(
                     "ayam" to 1.0,
@@ -293,7 +293,7 @@ object SeedData {
                 hppCost = 18_500L,
                 withOnlineMarkup = false,
                 addons = listOf(
-                    Triple("Kartu Ucapan Custom", 2_000L, 500L),
+                    Triple("Kartu Ucapan Khusus", 2_000L, 500L),
                     Triple("Air Mineral 330ml", 3_000L, 2_200L)
                 ),
                 recipes = listOf(
@@ -320,7 +320,7 @@ object SeedData {
                 withOnlineMarkup = true,
                 addons = listOf(
                     Triple("Nasi Putih", 5_000L, 1_800L),
-                    Triple("Ekstra Sambal Bajak", 3_000L, 1_000L)
+                    Triple("Tambah Sambal Bajak", 3_000L, 1_000L)
                 ),
                 recipes = listOf(
                     "ayam" to 1.0,
@@ -341,7 +341,7 @@ object SeedData {
                 withOnlineMarkup = true,
                 addons = listOf(
                     Triple("Nasi Putih", 5_000L, 1_800L),
-                    Triple("Ekstra Sambal Bawang", 3_000L, 1_000L)
+                    Triple("Tambah Sambal Bawang", 3_000L, 1_000L)
                 ),
                 recipes = listOf(
                     "ayam" to 1.0,
@@ -353,7 +353,7 @@ object SeedData {
             insertMenu(
                 category = "Lauk Satuan",
                 sku = "LUK-TT",
-                name = "Tahu & Tempe Goreng (2 pcs)",
+                name = "Tahu & Tempe Goreng (2 potong)",
                 description = "Tahu kuning dan tempe marinasi ketumbar goreng hangat.",
                 isPackage = false,
                 packageContents = "",
@@ -367,7 +367,7 @@ object SeedData {
             insertMenu(
                 category = "Sambal & Tambahan",
                 sku = "SMB-BWG",
-                name = "Sambal Bawang Ekstra",
+                name = "Sambal Bawang Tambahan",
                 description = "Sambal bawang pedas segar racikan dapur ManaYam.",
                 isPackage = false,
                 packageContents = "",
@@ -389,7 +389,7 @@ object SeedData {
                 basePrice = 6_000L,
                 hppCost = 1_800L,
                 withOnlineMarkup = true,
-                addons = listOf(Triple("Es Sedikit / Less Sugar", 0L, 0L)),
+                addons = listOf(Triple("Es Sedikit / Kurang Manis", 0L, 0L)),
                 recipes = listOf("cup" to 1.0)
             )
 

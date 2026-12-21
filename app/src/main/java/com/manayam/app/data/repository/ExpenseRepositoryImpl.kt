@@ -48,8 +48,8 @@ class ExpenseRepositoryImpl(
 
     override suspend fun saveExpense(draft: ExpenseDraft): Long {
         val trimmedTitle = draft.title.trim()
-        require(trimmedTitle.isNotBlank()) { "Judul pengeluaran wajib diisi." }
-        require(draft.amount >= 0L) { "Nominal pengeluaran tidak boleh negatif." }
+        require(trimmedTitle.isNotBlank()) { "Nama pengeluaran wajib diisi dulu. Misalnya: Belanja ayam." }
+        require(draft.amount >= 0L) { "Jumlah uang pengeluaran tidak boleh kurang dari Rp 0." }
 
         val now = System.currentTimeMillis()
         val normalizedStockId = draft.linkedStockItemId
@@ -62,7 +62,7 @@ class ExpenseRepositoryImpl(
         return database.withTransaction {
             val existing = draft.id?.let { expenseDao.getById(it) }
             if (existing != null) {
-                reverseExpenseStockLocked(existing, "Koreksi ubah belanja: ${existing.title}", now)
+                reverseExpenseStockLocked(existing, "Perubahan catatan belanja: ${existing.title}", now)
             }
 
             val expenseEntity = ExpenseEntity(
@@ -125,7 +125,7 @@ class ExpenseRepositoryImpl(
         val now = System.currentTimeMillis()
         database.withTransaction {
             val existing = expenseDao.getById(expenseId) ?: return@withTransaction
-            reverseExpenseStockLocked(existing, "Koreksi hapus belanja: ${existing.title}", now)
+            reverseExpenseStockLocked(existing, "Hapus catatan belanja: ${existing.title}", now)
             expenseDao.deleteById(expenseId)
         }
     }

@@ -30,7 +30,7 @@ class MenuRepositoryImpl(
 
     override suspend fun upsertCategory(category: MenuCategory): Long {
         val entity = category.toEntity()
-        require(entity.name.isNotBlank()) { "Nama kategori menu wajib diisi." }
+        require(entity.name.isNotBlank()) { "Nama kelompok menu wajib diisi dulu." }
         return if (entity.id == 0L) {
             menuDao.insertCategory(entity)
         } else {
@@ -105,7 +105,7 @@ class MenuRepositoryImpl(
 
     override suspend fun upsertMenuItem(item: MenuItem): Long {
         val trimmedName = item.name.trim()
-        require(trimmedName.isNotBlank()) { "Nama menu wajib diisi." }
+        require(trimmedName.isNotBlank()) { "Nama menu wajib diisi dulu." }
         val now = System.currentTimeMillis()
 
         return database.withTransaction {

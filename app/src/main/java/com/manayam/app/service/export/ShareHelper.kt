@@ -124,7 +124,7 @@ class ShareHelper(private val context: Context) {
             }
         }
 
-        val chooser = Intent.createChooser(baseIntent, "Bagikan Invoice / Dokumen").apply {
+        val chooser = Intent.createChooser(baseIntent, "Kirim Nota / Dokumen").apply {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             if (context !is Activity) {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -215,9 +215,9 @@ class ShareHelper(private val context: Context) {
             val sb = StringBuilder()
             val storeName = storeProfile.storeName.ifBlank { "ManaYam" }
             val docHeader = if (order.orderKind == OrderKind.PRE_ORDER) {
-                "INVOICE PO KATERING"
+                "🧾 *PESANAN KATERING*"
             } else {
-                "STRUK PESANAN"
+                "🧾 *NOTA TAGIHAN*"
             }
 
             sb.appendLine("*$storeName*")
@@ -225,29 +225,29 @@ class ShareHelper(private val context: Context) {
                 sb.appendLine("_${storeProfile.tagline}_")
             }
             sb.appendLine("------------------------")
-            sb.appendLine("*$docHeader*")
+            sb.appendLine(docHeader)
             sb.appendLine("No. Pesanan : *${order.orderNumber}*")
-            sb.appendLine("Tanggal : ${Formatters.formatDateTime(order.orderDateMillis, zoneId)}")
+            sb.appendLine("📅 Tanggal : ${Formatters.formatDateTime(order.orderDateMillis, zoneId)}")
             if (order.channelName.isNotBlank()) {
-                sb.appendLine("Kanal : ${order.channelName}")
+                sb.appendLine("Asal Pesanan : ${order.channelName}")
             }
             if (order.orderKind == OrderKind.PRE_ORDER && order.scheduledDueMillis != null) {
                 sb.appendLine(
-                    "Jadwal Kirim : *${Formatters.formatDateTime(order.scheduledDueMillis, zoneId)}*"
+                    "📅 Jadwal Kirim / Ambil : *${Formatters.formatDateTime(order.scheduledDueMillis, zoneId)}*"
                 )
             }
             if (order.fulfillmentStatus == FulfillmentStatus.CANCELLED) {
-                sb.appendLine("Status : *DIBATALKAN*")
+                sb.appendLine("⚠️ Status : *DIBATALKAN*")
             }
             if (order.customerName.isNotBlank()) {
                 sb.appendLine("Pelanggan : ${order.customerName}")
             }
             if (order.deliveryAddress.isNotBlank()) {
-                sb.appendLine("Alamat : ${order.deliveryAddress}")
+                sb.appendLine("📍 Alamat : ${order.deliveryAddress}")
             }
 
             sb.appendLine()
-            sb.appendLine("*Rincian Pesanan:*")
+            sb.appendLine("🍱 *Rincian Pesanan:*")
             order.items.forEach { item ->
                 val pkgTag = if (item.isPackageSnapshot) " (Paket)" else ""
                 sb.appendLine(
@@ -255,6 +255,7 @@ class ShareHelper(private val context: Context) {
                         Formatters.formatRupiah(item.lineSubtotal)
                 )
                 if (item.isPackageSnapshot && item.packageContentsSnapshot.isNotBlank()) {
+                    sb.appendLine("   _Isi di Dalam Paket:_")
                     InvoiceTextUtils.parsePackageBullets(item.packageContentsSnapshot).forEach { bullet ->
                         sb.appendLine("   - $bullet")
                     }
@@ -268,19 +269,19 @@ class ShareHelper(private val context: Context) {
             }
 
             sb.appendLine()
-            sb.appendLine("Subtotal : ${Formatters.formatRupiah(order.grossSubtotal)}")
+            sb.appendLine("Total Jualan : ${Formatters.formatRupiah(order.grossSubtotal)}")
             if (order.discountAmount > 0L) {
-                sb.appendLine("Diskon : -${Formatters.formatRupiah(order.discountAmount)}")
+                sb.appendLine("Potongan Harga : -${Formatters.formatRupiah(order.discountAmount)}")
             }
             if (order.deliveryFee > 0L) {
                 sb.appendLine("Ongkos Kirim : ${Formatters.formatRupiah(order.deliveryFee)}")
             }
-            sb.appendLine("*Total Tagihan : ${Formatters.formatRupiah(order.totalCustomerBill)}*")
+            sb.appendLine("💰 *TOTAL BAYAR : ${Formatters.formatRupiah(order.totalCustomerBill)}*")
 
             val sortedPayments = order.payments.sortedBy { it.paidAt }
             if (sortedPayments.isNotEmpty()) {
                 sb.appendLine()
-                sb.appendLine("*Riwayat Pembayaran:*")
+                sb.appendLine("💰 *Uang Masuk (DP / Bayar):*")
                 sortedPayments.forEachIndexed { idx, payment ->
                     val label = InvoiceTextUtils.buildPaymentLabel(
                         index = idx,
@@ -294,17 +295,17 @@ class ShareHelper(private val context: Context) {
                     )
                 }
             } else if (order.paidAmount > 0L) {
-                sb.appendLine("Sudah Dibayar : ${Formatters.formatRupiah(order.paidAmount)}")
+                sb.appendLine("Uang Masuk (DP / Bayar) : ${Formatters.formatRupiah(order.paidAmount)}")
             }
 
             sb.appendLine()
             val isPaid = order.remainingBalance == 0L && order.paymentStatus == PaymentStatus.PAID
             if (isPaid) {
-                sb.appendLine("Status Pembayaran : *LUNAS*")
+                sb.appendLine("✅ Status Bayar : *SUDAH LUNAS*")
             } else {
-                sb.appendLine("Status Pembayaran : ${order.paymentStatus.label}")
+                sb.appendLine("⚠️ Status Bayar : ${order.paymentStatus.label}")
                 sb.appendLine(
-                    "*SISA TAGIHAN : ${Formatters.formatRupiah(order.remainingBalance)}*"
+                    "*SISA YANG HARUS DIBAYAR : ${Formatters.formatRupiah(order.remainingBalance)}*"
                 )
             }
 
@@ -315,7 +316,7 @@ class ShareHelper(private val context: Context) {
 
             if (!isPaid && storeProfile.bankPaymentInfo.isNotBlank()) {
                 sb.appendLine()
-                sb.appendLine("*Transfer Pembayaran:*")
+                sb.appendLine("🏦 *Cara Pembayaran (Transfer):*")
                 sb.appendLine(storeProfile.bankPaymentInfo.trim())
             }
 

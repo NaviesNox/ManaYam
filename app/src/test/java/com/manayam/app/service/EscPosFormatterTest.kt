@@ -179,17 +179,17 @@ class EscPosFormatterTest {
 
         val text58 = EscPosFormatter.formatReceiptText(order, sampleStore, PaperWidth.MM_58, zoneId = jakartaZone)
         assertAllLinesWithinWidth(text58, PaperWidth.MM_58.charsPerLine, "Receipt 58mm")
-        assertTrue(text58.contains("PO KATERING"))
-        assertTrue(text58.contains("SISA TAGIHAN"))
+        assertTrue(text58.contains("PESANAN KATERING"))
+        assertTrue(text58.contains("SISA BAYAR"))
         assertTrue(text58.contains("Nasi putih pulen"))
         assertTrue(text58.contains("Ayam bakar madu"))
         assertTrue(text58.contains("Sambal Korek"))
-        assertTrue(text58.contains("DP / Pembayaran"))
+        assertTrue(text58.contains("Uang Muka / Bayar"))
         assertTrue(text58.contains("BCA 1234567890"))
 
         val text80 = EscPosFormatter.formatReceiptText(order, sampleStore, PaperWidth.MM_80, zoneId = jakartaZone)
         assertAllLinesWithinWidth(text80, PaperWidth.MM_80.charsPerLine, "Receipt 80mm")
-        assertTrue(text80.contains("SISA TAGIHAN"))
+        assertTrue(text80.contains("SISA BAYAR"))
     }
 
     @Test
@@ -206,10 +206,10 @@ class EscPosFormatterTest {
 
         val text = EscPosFormatter.formatReceiptText(paidOrder, sampleStore, PaperWidth.MM_58, zoneId = jakartaZone)
         assertAllLinesWithinWidth(text, 32, "Paid Receipt 58mm")
-        assertTrue(text.contains("STATUS: LUNAS"))
+        assertTrue(text.contains("SUDAH LUNAS"))
         assertTrue(text.contains("Pelunasan"))
-        assertFalse(text.contains("SISA TAGIHAN"))
-        assertFalse(text.contains("Info Pembayaran:"))
+        assertFalse(text.contains("SISA BAYAR"))
+        assertFalse(text.contains("Cara Bayar (Transfer):"))
     }
 
     @Test
@@ -220,7 +220,7 @@ class EscPosFormatterTest {
 
         assertAllLinesWithinWidth(text58, 32, "Kitchen Ticket 58mm")
         assertAllLinesWithinWidth(text80, 48, "Kitchen Ticket 80mm")
-        assertTrue(text58.contains("TIKET DAPUR"))
+        assertTrue(text58.contains("DAFTAR MASAK DAPUR"))
         assertTrue(text58.contains("30x"))
         assertTrue(text58.contains("Nasi putih pulen"))
         assertTrue(text58.contains("Sambal Korek"))
@@ -241,12 +241,13 @@ class EscPosFormatterTest {
         assertAllLinesWithinWidth(summary80, 48, "Daily Summary 80mm")
         assertAllLinesWithinWidth(test58, 32, "Test Page 58mm")
 
-        assertTrue(summary58.contains("LABA RUGI TEREALISASI"))
-        assertTrue(summary58.contains("LABA BERSIH"))
-        assertTrue(summary58.contains("PO AKTIF"))
-        assertTrue(summary58.contains("Sisa Piutang"))
+        assertTrue(summary58.contains("HITUNGAN UNTUNG"))
+        assertTrue(summary58.contains("UNTUNG BERSIH"))
+        assertTrue(summary58.contains("PESANAN NANTI"))
+        assertTrue(summary58.contains("SISA BAYAR"))
         assertTrue(summary58.contains("GoFood"))
-        assertTrue(summary58.contains("MENU TERLARIS"))
+        assertTrue(summary58.contains("MENU PALING LAKU"))
+        assertTrue(test58.contains("TES ALAT CETAK"))
     }
 
     @Test

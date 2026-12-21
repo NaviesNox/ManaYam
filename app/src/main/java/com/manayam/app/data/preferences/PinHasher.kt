@@ -25,9 +25,9 @@ object PinHasher {
 
     fun hashPin(pin: String, saltBase64: String): String {
         require(isValidPinFormat(pin)) {
-            "PIN harus terdiri dari $MIN_PIN_LENGTH-$MAX_PIN_LENGTH digit angka."
+            "Kode PIN harus berupa $MIN_PIN_LENGTH sampai $MAX_PIN_LENGTH angka saja."
         }
-        require(saltBase64.isNotBlank()) { "Salt tidak boleh kosong." }
+        require(saltBase64.isNotBlank()) { "Kunci pengaman PIN kosong. Silakan atur ulang PIN." }
 
         val saltBytes = Base64.getDecoder().decode(saltBase64)
         val digest = MessageDigest.getInstance("SHA-256")

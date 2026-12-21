@@ -41,7 +41,7 @@ class InvoicePdfRenderer(private val context: Context) {
 
         val document = PdfDocument()
         try {
-            val cursor = PdfPageCursor(document, "Invoice ${order.orderNumber}")
+            val cursor = PdfPageCursor(document, "Nota ${order.orderNumber}")
             cursor.startFirstPage()
             renderOrderInvoice(cursor, order, storeProfile)
             cursor.finishCurrentPage()
@@ -69,7 +69,7 @@ class InvoicePdfRenderer(private val context: Context) {
 
         val document = PdfDocument()
         try {
-            val cursor = PdfPageCursor(document, "Laporan Keuangan $from-$to")
+            val cursor = PdfPageCursor(document, "Laporan Uang $from-$to")
             cursor.startFirstPage()
             renderFinancialReport(cursor, report, storeProfile)
             cursor.finishCurrentPage()
@@ -134,7 +134,7 @@ class InvoicePdfRenderer(private val context: Context) {
         }
 
         // Right invoice badge
-        val badgeTitle = if (order.orderKind == OrderKind.PRE_ORDER) "PO KATERING" else "INVOICE"
+        val badgeTitle = if (order.orderKind == OrderKind.PRE_ORDER) "PESANAN KATERING" else "NOTA TAGIHAN"
         val badgePaint = textPaint(10f, Color.WHITE, Typeface.BOLD)
         val badgeW = badgePaint.measureText(badgeTitle) + 22f
         val badgeRect = RectF(CONTENT_RIGHT - badgeW, cursor.y, CONTENT_RIGHT, cursor.y + 22f)
@@ -182,9 +182,9 @@ class InvoicePdfRenderer(private val context: Context) {
         val leftInfo = buildString {
             appendLine("Tanggal Pesan: ${Formatters.formatDateTime(order.orderDateMillis)}")
             val ch = order.channelName.ifBlank { order.channelCode.ifBlank { "-" } }
-            appendLine("Kanal: $ch")
+            appendLine("Asal Pesanan: $ch")
             if (order.externalOrderRef.isNotBlank()) {
-                appendLine("Ref. Eksternal: ${order.externalOrderRef}")
+                appendLine("No. Pesanan Aplikasi: ${order.externalOrderRef}")
             }
             appendLine("Status Pesanan: ${order.fulfillmentStatus.label}")
             append("Status Bayar: ${order.paymentStatus.label}")
@@ -260,10 +260,10 @@ class InvoicePdfRenderer(private val context: Context) {
             val baseY = rect.centerY() - (hp.descent() + hp.ascent()) / 2f
             cursor.canvas.drawText("MENU / PAKET", MARGIN + 8f, baseY, hp)
             hp.textAlign = Paint.Align.CENTER
-            cursor.canvas.drawText("QTY", colQtyX + colQtyW / 2f, baseY, hp)
+            cursor.canvas.drawText("JML", colQtyX + colQtyW / 2f, baseY, hp)
             hp.textAlign = Paint.Align.RIGHT
             cursor.canvas.drawText("HARGA SATUAN", colPriceX + colPriceW - 6f, baseY, hp)
-            cursor.canvas.drawText("SUBTOTAL", colSubX + colSubW - 8f, baseY, hp)
+            cursor.canvas.drawText("JUMLAH", colSubX + colSubW - 8f, baseY, hp)
             cursor.y += 24f
         }
 
@@ -273,7 +273,16 @@ class InvoicePdfRenderer(private val context: Context) {
         order.items.forEach { item ->
             val nameText = if (item.isPackageSnapshot) "${item.menuNameSnapshot} [Paket]" else item.menuNameSnapshot
             val nameLayout = buildLayout(nameText, textPaint(9.5f, COLOR_TEXT_PRIMARY, Typeface.BOLD), (colItemW - 16f).toInt())
-            val bullets = if (item.isPackageSnapshot && item.packageContentsSnapshot.isNotBlank()) {
+            val bulletHeader = if (item.isPackageSnapshot && item.packageContentsSnapshot.isNotBlank()) {
+                if (InvoiceTextUtils.parsePackageBullets(item.packageContentsSnapshot).isNotEmpty()) {
+                    buildLayout("Isi di Dalam Paket:", textPaint(8f, COLOR_TEXT_SECONDARY, Typeface.BOLD), (colItemW - 22f).toInt())
+                } else {
+                    null
+                }
+            } else {
+                null
+            }
+            val bullets = if (bulletHeader != null) {
                 InvoiceTextUtils.parsePackageBullets(item.packageContentsSnapshot).map { b ->
                     buildLayout("• $b", textPaint(8f, COLOR_TEXT_MUTED, Typeface.NORMAL), (colItemW - 26f).toInt(), lineSpacingAdd = 1.5f)
                 }
@@ -290,7 +299,7 @@ class InvoicePdfRenderer(private val context: Context) {
             }
 
             var blockH = nameLayout.height.toFloat()
-            if (bullets.isNotEmpty()) blockH += 3f + bullets.sumOf { it.height + 2 }.toFloat()
+            if (bulletHeader != null && bullets.isNotEmpty()) blockH += 3f + bulletHeader.height + 2f + bullets.sumOf { it.height + 2 }.toFloat()
             if (addons.isNotEmpty()) blockH += 2f + addons.sumOf { it.height + 1 }.toFloat()
             if (noteLayout != null) blockH += 2f + noteLayout.height
             val rowH = maxOf(blockH, 16f) + 12f
@@ -302,8 +311,10 @@ class InvoicePdfRenderer(private val context: Context) {
             val topY = cursor.y + 5f
             drawLayout(cursor.canvas, nameLayout, MARGIN + 8f, topY)
             var subY = topY + nameLayout.height
-            if (bullets.isNotEmpty()) {
+            if (bulletHeader != null && bullets.isNotEmpty()) {
                 subY += 3f
+                drawLayout(cursor.canvas, bulletHeader, MARGIN + 12f, subY)
+                subY += bulletHeader.height + 2f
                 bullets.forEach { b ->
                     drawLayout(cursor.canvas, b, MARGIN + 16f, subY)
                     subY += b.height + 2f
@@ -350,9 +361,9 @@ class InvoicePdfRenderer(private val context: Context) {
         val totalsH = 68f + (if (order.discountAmount > 0L) 16f else 0f) + (if (order.deliveryFee > 0L) 16f else 0f)
         cursor.ensureSpace(totalsH)
         val tLeft = MARGIN + CONTENT_WIDTH * 0.50f
-        drawKeyValueRow(cursor, tLeft, CONTENT_RIGHT - 8f, "Subtotal Item", Formatters.formatRupiah(order.grossSubtotal))
+        drawKeyValueRow(cursor, tLeft, CONTENT_RIGHT - 8f, "Total Jualan", Formatters.formatRupiah(order.grossSubtotal))
         if (order.discountAmount > 0L) {
-            drawKeyValueRow(cursor, tLeft, CONTENT_RIGHT - 8f, "Diskon", "-${Formatters.formatRupiah(order.discountAmount)}", COLOR_LOSS_RED)
+            drawKeyValueRow(cursor, tLeft, CONTENT_RIGHT - 8f, "Potongan Harga", "-${Formatters.formatRupiah(order.discountAmount)}", COLOR_LOSS_RED)
         }
         if (order.deliveryFee > 0L) {
             drawKeyValueRow(cursor, tLeft, CONTENT_RIGHT - 8f, "Ongkos Kirim", Formatters.formatRupiah(order.deliveryFee))
@@ -363,7 +374,7 @@ class InvoicePdfRenderer(private val context: Context) {
             cursor = cursor,
             leftX = tLeft,
             rightX = CONTENT_RIGHT - 8f,
-            label = "TOTAL TAGIHAN",
+            label = "TOTAL BAYAR",
             value = Formatters.formatRupiah(order.totalCustomerBill),
             valueColor = COLOR_TERRACOTTA,
             textSize = 12f,
@@ -376,7 +387,7 @@ class InvoicePdfRenderer(private val context: Context) {
         if (sortedPayments.isNotEmpty() || order.paidAmount > 0L) {
             cursor.ensureSpace(48f)
             cursor.canvas.drawText(
-                "RIWAYAT PEMBAYARAN",
+                "UANG MASUK (DP / BAYAR)",
                 MARGIN,
                 cursor.y + 10f,
                 textPaint(9f, COLOR_TERRACOTTA, Typeface.BOLD)
@@ -404,7 +415,7 @@ class InvoicePdfRenderer(private val context: Context) {
                     cursor,
                     MARGIN + 6f,
                     CONTENT_RIGHT - 8f,
-                    "Sudah Dibayar",
+                    "Uang Masuk (DP / Bayar)",
                     Formatters.formatRupiah(order.paidAmount),
                     COLOR_PROFIT_GREEN
                 )
@@ -423,26 +434,26 @@ class InvoicePdfRenderer(private val context: Context) {
         cursor.canvas.drawRoundRect(statusRect, 8f, 8f, stroke)
         if (isPaid) {
             cursor.canvas.drawText(
-                "STATUS PEMBAYARAN",
+                "STATUS BAYAR",
                 MARGIN + 14f,
                 cursor.y + 17f,
                 textPaint(8f, COLOR_PROFIT_GREEN, Typeface.BOLD)
             )
             cursor.canvas.drawText(
-                "LUNAS",
+                "SUDAH LUNAS",
                 MARGIN + 14f,
                 cursor.y + 35f,
                 textPaint(16f, COLOR_PROFIT_GREEN, Typeface.BOLD)
             )
             cursor.canvas.drawText(
-                "Pembayaran telah diterima penuh",
+                "Sudah dibayar semua, terima kasih",
                 CONTENT_RIGHT - 14f,
                 cursor.y + 28f,
                 textPaint(9f, COLOR_TEXT_SECONDARY, Typeface.NORMAL).apply { textAlign = Paint.Align.RIGHT }
             )
         } else {
             cursor.canvas.drawText(
-                "SISA TAGIHAN (${order.paymentStatus.label})",
+                "SISA YANG HARUS DIBAYAR (${order.paymentStatus.label})",
                 MARGIN + 14f,
                 cursor.y + 17f,
                 textPaint(8f, COLOR_WARNING_DARK, Typeface.BOLD)
@@ -483,7 +494,7 @@ class InvoicePdfRenderer(private val context: Context) {
             stroke.strokeWidth = 0.8f
             cursor.canvas.drawRoundRect(rect, 8f, 8f, stroke)
             cursor.canvas.drawText(
-                if (isPaid) "INFORMASI REKENING TOKO" else "INSTRUKSI TRANSFER PEMBAYARAN",
+                if (isPaid) "NOMOR REKENING TOKO:" else "Cara Pembayaran (Transfer):",
                 MARGIN + 12f,
                 cursor.y + 14f,
                 textPaint(8.5f, COLOR_TERRACOTTA, Typeface.BOLD)
@@ -527,20 +538,20 @@ class InvoicePdfRenderer(private val context: Context) {
             textPaint(20f, COLOR_TERRACOTTA, Typeface.BOLD)
         )
         cursor.canvas.drawText(
-            "LAPORAN KEUANGAN",
+            "LAPORAN UANG",
             CONTENT_RIGHT,
             cursor.y + 16f,
             textPaint(13f, COLOR_TEXT_PRIMARY, Typeface.BOLD).apply { textAlign = Paint.Align.RIGHT }
         )
         val periodStr = "${Formatters.formatDate(report.startMillis)} – ${Formatters.formatDate(report.endMillis)}"
         cursor.canvas.drawText(
-            "Periode: $periodStr",
+            "Tanggal: $periodStr",
             CONTENT_RIGHT,
             cursor.y + 30f,
             textPaint(9f, COLOR_TEXT_MUTED, Typeface.NORMAL).apply { textAlign = Paint.Align.RIGHT }
         )
         cursor.canvas.drawText(
-            storeProfile.tagline.ifBlank { "Ringkasan Operasional & Laba Rugi" },
+            storeProfile.tagline.ifBlank { "Ringkasan Jualan & Untung" },
             MARGIN,
             cursor.y + 32f,
             textPaint(9.5f, COLOR_TEXT_MUTED, Typeface.NORMAL)
@@ -549,16 +560,16 @@ class InvoicePdfRenderer(private val context: Context) {
         drawHorizontalRule(cursor.canvas, MARGIN, CONTENT_RIGHT, cursor.y, COLOR_TERRACOTTA, 1.5f)
         cursor.y += 14f
 
-        // 4 KPI Cards row
+        // 4 Summary Cards row
         val gap = 8f
         val kpiW = (CONTENT_WIDTH - gap * 3f) / 4f
         val kpiH = 54f
         val kpis = listOf(
             Triple("Pesanan Selesai", "${report.completedOrderCount}", COLOR_TEXT_PRIMARY),
-            Triple("Omzet Bersih", Formatters.formatCompactRupiah(report.netRevenue), COLOR_TERRACOTTA),
-            Triple("Pengeluaran", Formatters.formatCompactRupiah(report.totalExpenses), COLOR_WARNING_DARK),
+            Triple("Uang Bersih Masuk", Formatters.formatCompactRupiah(report.netRevenue), COLOR_TERRACOTTA),
+            Triple("Belanja & Biaya", Formatters.formatCompactRupiah(report.totalExpenses), COLOR_WARNING_DARK),
             Triple(
-                "Laba Bersih",
+                "Untung Bersih",
                 Formatters.formatCompactRupiah(report.netProfit),
                 if (report.netProfit >= 0L) COLOR_PROFIT_GREEN else COLOR_LOSS_RED
             )
@@ -577,18 +588,18 @@ class InvoicePdfRenderer(private val context: Context) {
         cursor.y += kpiH + 18f
 
         // Section 1: Realized Profit Waterfall
-        drawSectionTitle(cursor, "1. LABA RUGI TEREALISASI (PESANAN SELESAI)")
+        drawSectionTitle(cursor, "1. HITUNGAN UNTUNG (PESANAN YANG SUDAH SELESAI)")
         val waterfall = listOf(
-            Triple("Penjualan Kotor (Gross Sales)", Formatters.formatRupiah(report.grossSales), COLOR_TEXT_PRIMARY to false),
-            Triple("(-) Diskon", "-${Formatters.formatRupiah(report.totalDiscounts)}", COLOR_LOSS_RED to false),
+            Triple("Total Jualan", Formatters.formatRupiah(report.grossSales), COLOR_TEXT_PRIMARY to false),
+            Triple("(-) Potongan Harga", "-${Formatters.formatRupiah(report.totalDiscounts)}", COLOR_LOSS_RED to false),
             Triple("(+) Ongkos Kirim", Formatters.formatRupiah(report.totalDeliveryFees), COLOR_TEXT_PRIMARY to false),
-            Triple("(-) Komisi / Potongan Platform", "-${Formatters.formatRupiah(report.totalPlatformFees)}", COLOR_LOSS_RED to false),
-            Triple("(=) Pendapatan Bersih (Net Revenue)", Formatters.formatRupiah(report.netRevenue), COLOR_TERRACOTTA to true),
-            Triple("(-) Estimasi HPP", "-${Formatters.formatRupiah(report.totalEstimatedHpp)}", COLOR_LOSS_RED to false),
-            Triple("(=) Laba Kotor (Gross Profit)", Formatters.formatRupiah(report.grossProfit), COLOR_TEXT_PRIMARY to true),
-            Triple("(-) Total Pengeluaran Operasional", "-${Formatters.formatRupiah(report.totalExpenses)}", COLOR_LOSS_RED to false),
+            Triple("(-) Potongan Aplikasi", "-${Formatters.formatRupiah(report.totalPlatformFees)}", COLOR_LOSS_RED to false),
+            Triple("(=) Uang Bersih Masuk", Formatters.formatRupiah(report.netRevenue), COLOR_TERRACOTTA to true),
+            Triple("(-) Modal Bahan", "-${Formatters.formatRupiah(report.totalEstimatedHpp)}", COLOR_LOSS_RED to false),
+            Triple("(=) Untung Sebelum Biaya", Formatters.formatRupiah(report.grossProfit), COLOR_TEXT_PRIMARY to true),
+            Triple("(-) Semua Belanja & Biaya", "-${Formatters.formatRupiah(report.totalExpenses)}", COLOR_LOSS_RED to false),
             Triple(
-                "(=) LABA BERSIH (NET PROFIT)",
+                "(=) UNTUNG BERSIH",
                 Formatters.formatRupiah(report.netProfit),
                 (if (report.netProfit >= 0L) COLOR_PROFIT_GREEN else COLOR_LOSS_RED) to true
             )
@@ -620,7 +631,7 @@ class InvoicePdfRenderer(private val context: Context) {
         if (report.cancelledOrderCount > 0) {
             cursor.y += 4f
             cursor.canvas.drawText(
-                "Catatan: ${report.cancelledOrderCount} pesanan dibatalkan pada periode ini (tidak dihitung ke laba rugi).",
+                "Catatan: ${report.cancelledOrderCount} pesanan dibatalkan pada tanggal ini (tidak dihitung ke untung).",
                 MARGIN + 4f,
                 cursor.y + 9f,
                 textPaint(8f, COLOR_TEXT_MUTED, Typeface.ITALIC)
@@ -639,17 +650,17 @@ class InvoicePdfRenderer(private val context: Context) {
         stroke.strokeWidth = 1f
         cursor.canvas.drawRoundRect(poRect, 8f, 8f, stroke)
         cursor.canvas.drawText(
-            "2. PIPELINE PRE-ORDER / KATERING AKTIF (TERPISAH DARI LABA TEREALISASI)",
+            "2. PESANAN NANTI / KATERING BELUM SELESAI (BELUM MASUK UNTUNG)",
             MARGIN + 12f,
             cursor.y + 16f,
             textPaint(8.5f, COLOR_WARNING_DARK, Typeface.BOLD)
         )
         val poColW = (CONTENT_WIDTH - 24f) / 4f
         val poStats = listOf(
-            "PO Aktif" to "${report.activePreOrderCount} order",
-            "Total Nilai PO" to Formatters.formatRupiah(report.activePreOrderTotalValue),
-            "DP Diterima" to Formatters.formatRupiah(report.activePreOrderDpReceived),
-            "Sisa Piutang PO" to Formatters.formatRupiah(report.activePreOrderRemainingReceivable)
+            "Jumlah Pesanan" to "${report.activePreOrderCount} pesanan",
+            "Total Harga Pesanan" to Formatters.formatRupiah(report.activePreOrderTotalValue),
+            "Uang DP Masuk" to Formatters.formatRupiah(report.activePreOrderDpReceived),
+            "Sisa Belum Dibayar" to Formatters.formatRupiah(report.activePreOrderRemainingReceivable)
         )
         poStats.forEachIndexed { i, (label, valStr) ->
             val x = MARGIN + 12f + i * poColW
@@ -664,18 +675,18 @@ class InvoicePdfRenderer(private val context: Context) {
         cursor.y += poBoxH + 18f
 
         // Section 3: Channel Breakdown Table
-        drawSectionTitle(cursor, "3. RINCIAN PER KANAL PENJUALAN")
+        drawSectionTitle(cursor, "3. RINCIAN PER ASAL PESANAN")
         val chWidths = floatArrayOf(130f, 85f, 44f, 76f, 66f, 76f, 46f)
         fun drawChannelHeader() {
             drawTableHeaderRow(
                 cursor,
-                listOf("Kanal", "Tipe", "Ord", "Kotor", "Komisi", "Bersih", "Porsi"),
+                listOf("Asal Pesanan", "Jenis", "Jml", "Total", "Pot. Apl", "Bersih", "Porsi"),
                 chWidths,
                 booleanArrayOf(false, false, true, true, true, true, true)
             )
         }
         if (report.channelBreakdown.isEmpty()) {
-            cursor.canvas.drawText("Belum ada penjualan selesai pada periode ini.", MARGIN + 6f, cursor.y + 12f, textPaint(9f, COLOR_TEXT_MUTED, Typeface.ITALIC))
+            cursor.canvas.drawText("Belum ada jualan selesai pada tanggal ini.", MARGIN + 6f, cursor.y + 12f, textPaint(9f, COLOR_TEXT_MUTED, Typeface.ITALIC))
             cursor.y += 24f
         } else {
             drawChannelHeader()
@@ -700,18 +711,18 @@ class InvoicePdfRenderer(private val context: Context) {
         cursor.y += 14f
 
         // Section 4: Top Menus Table
-        drawSectionTitle(cursor, "4. MENU TERLARIS")
+        drawSectionTitle(cursor, "4. MENU PALING LAKU")
         val menuWidths = floatArrayOf(28f, 195f, 48f, 84f, 80f, 88f)
         fun drawMenuHeader() {
             drawTableHeaderRow(
                 cursor,
-                listOf("#", "Nama Menu", "Qty", "Penjualan", "Est. HPP", "Est. Laba"),
+                listOf("#", "Nama Menu", "Jml", "Total Jualan", "Modal Bahan", "Untung"),
                 menuWidths,
                 booleanArrayOf(true, false, true, true, true, true)
             )
         }
         if (report.topMenus.isEmpty()) {
-            cursor.canvas.drawText("Belum ada data menu terjual pada periode ini.", MARGIN + 6f, cursor.y + 12f, textPaint(9f, COLOR_TEXT_MUTED, Typeface.ITALIC))
+            cursor.canvas.drawText("Belum ada menu yang terjual pada tanggal ini.", MARGIN + 6f, cursor.y + 12f, textPaint(9f, COLOR_TEXT_MUTED, Typeface.ITALIC))
             cursor.y += 24f
         } else {
             drawMenuHeader()
@@ -736,12 +747,12 @@ class InvoicePdfRenderer(private val context: Context) {
 
         // Section 5: Expenses by Category (if present)
         if (report.expensesByCategory.isNotEmpty()) {
-            drawSectionTitle(cursor, "5. PENGELUARAN PER KATEGORI")
+            drawSectionTitle(cursor, "5. PENGELUARAN PER JENIS")
             val expWidths = floatArrayOf(260f, 155f, 108f)
             fun drawExpHeader() {
                 drawTableHeaderRow(
                     cursor,
-                    listOf("Kategori", "Total (Rp)", "Porsi"),
+                    listOf("Jenis Pengeluaran", "Total (Rp)", "Porsi"),
                     expWidths,
                     booleanArrayOf(false, true, true)
                 )

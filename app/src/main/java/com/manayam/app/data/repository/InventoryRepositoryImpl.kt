@@ -40,8 +40,8 @@ class InventoryRepositoryImpl(
     override suspend fun upsertStockItem(item: StockItem): Long {
         val now = System.currentTimeMillis()
         val entity = item.toEntity(updatedAtOverride = now)
-        require(entity.name.isNotBlank()) { "Nama bahan/kemasan wajib diisi." }
-        require(entity.unit.isNotBlank()) { "Satuan stok wajib diisi." }
+        require(entity.name.isNotBlank()) { "Nama bahan atau kemasan wajib diisi dulu." }
+        require(entity.unit.isNotBlank()) { "Satuan bahan wajib diisi dulu (contoh: kg, potong, buah)." }
         return if (entity.id == 0L) {
             stockDao.insertStockItem(entity)
         } else {
@@ -61,7 +61,7 @@ class InventoryRepositoryImpl(
         val now = System.currentTimeMillis()
         return database.withTransaction {
             val existing = stockDao.getStockItemById(stockItemId)
-                ?: throw IllegalArgumentException("Item stok tidak ditemukan (id=$stockItemId).")
+                ?: throw IllegalArgumentException("Bahan ini tidak ditemukan. Tutup halaman ini lalu coba lagi.")
 
             val delta = when (type) {
                 StockMovementType.IN_PURCHASE,
@@ -111,7 +111,7 @@ class InventoryRepositoryImpl(
         val safeActual = actualQty.coerceAtLeast(0.0)
         return database.withTransaction {
             val existing = stockDao.getStockItemById(stockItemId)
-                ?: throw IllegalArgumentException("Item stok tidak ditemukan (id=$stockItemId).")
+                ?: throw IllegalArgumentException("Bahan ini tidak ditemukan. Tutup halaman ini lalu coba lagi.")
 
             val delta = safeActual - existing.currentQty
             val updatedItem = existing.copy(
@@ -127,7 +127,7 @@ class InventoryRepositoryImpl(
                     deltaQty = delta,
                     balanceAfter = safeActual,
                     unitCost = existing.costPerUnit,
-                    notes = notes.trim().ifBlank { "Stok opname" },
+                    notes = notes.trim().ifBlank { "Cek stok langsung" },
                     createdAt = now
                 )
             )

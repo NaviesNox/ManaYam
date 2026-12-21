@@ -101,12 +101,12 @@ internal object InvoiceTextUtils {
                 if (order.paymentStatus == PaymentStatus.PAID &&
                     payment.amount >= order.totalCustomerBill
                 ) {
-                    "Pembayaran (Lunas)"
+                    "Bayar (Sudah Lunas)"
                 } else {
-                    "DP / Pembayaran"
+                    "Uang Muka / Bayar"
                 }
             }
-            index == 0 -> "DP / Bayar #1"
+            index == 0 -> "Uang Muka / Bayar #1"
             index == totalCount - 1 && order.paymentStatus == PaymentStatus.PAID -> "Pelunasan"
             else -> "Bayar #${index + 1}"
         }
