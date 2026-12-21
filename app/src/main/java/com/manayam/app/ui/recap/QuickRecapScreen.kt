@@ -72,6 +72,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -119,6 +120,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.manayam.app.core.model.MenuItem
 import com.manayam.app.core.model.OrderDetail
+import com.manayam.app.core.model.PaymentStatus
 import com.manayam.app.core.model.SalesChannel
 import com.manayam.app.core.model.SelectedAddonSnapshot
 import com.manayam.app.core.util.Formatters
@@ -326,6 +328,8 @@ fun QuickRecapScreen(
                             onDeliveryFeeChange = viewModel::updateDeliveryFeeText,
                             onExternalRefChange = viewModel::updateExternalOrderRef,
                             onCustomerNameChange = viewModel::updateCustomerName,
+                            onPaymentStatusChange = viewModel::updateInitialPaymentStatus,
+                            onDpAmountChange = viewModel::updateDpAmount,
                             onPaymentMethodChange = viewModel::updatePaymentMethod,
                             onNotesChange = viewModel::updateNotes,
                             onManualNetChange = viewModel::updateManualNetOverride,
@@ -346,6 +350,25 @@ fun QuickRecapScreen(
                     selectedChannelId = uiState.selectedChannel?.id,
                     onSelectChannel = viewModel::selectChannel,
                     contentPadding = PaddingValues(horizontal = adaptive.horizontalPadding)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = uiState.customerName,
+                    onValueChange = viewModel::updateCustomerName,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = adaptive.horizontalPadding),
+                    label = { Text("Atas Nama Pemesan (a.n.)") },
+                    placeholder = { Text("Mis. Budi / Ibu Dina") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Person,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp)
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 SearchAndCategorySection(
@@ -460,6 +483,8 @@ fun QuickRecapScreen(
                     onDeliveryFeeChange = viewModel::updateDeliveryFeeText,
                     onExternalRefChange = viewModel::updateExternalOrderRef,
                     onCustomerNameChange = viewModel::updateCustomerName,
+                    onPaymentStatusChange = viewModel::updateInitialPaymentStatus,
+                    onDpAmountChange = viewModel::updateDpAmount,
                     onPaymentMethodChange = viewModel::updatePaymentMethod,
                     onNotesChange = viewModel::updateNotes,
                     onManualNetChange = viewModel::updateManualNetOverride,
@@ -971,6 +996,8 @@ private fun CheckoutFormContent(
     onDeliveryFeeChange: (String) -> Unit,
     onExternalRefChange: (String) -> Unit,
     onCustomerNameChange: (String) -> Unit,
+    onPaymentStatusChange: (PaymentStatus) -> Unit,
+    onDpAmountChange: (String) -> Unit,
     onPaymentMethodChange: (String) -> Unit,
     onNotesChange: (String) -> Unit,
     onManualNetChange: (String) -> Unit,
@@ -1081,11 +1108,68 @@ private fun CheckoutFormContent(
         value = uiState.customerName,
         onValueChange = onCustomerNameChange,
         modifier = Modifier.fillMaxWidth(),
-        label = { Text("Nama Pembeli (opsional)") },
+        label = { Text("Atas Nama Pemesan (a.n.)") },
+        placeholder = { Text("Mis. Budi / Ibu Dina") },
         leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null, modifier = Modifier.size(20.dp)) },
         singleLine = true,
         shape = RoundedCornerShape(12.dp)
     )
+
+    if (uiState.storeProfile.trackPaymentStatus) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Verified,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = "Status Pelunasan",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(
+                    PaymentStatus.PAID,
+                    PaymentStatus.DP_PARTIAL,
+                    PaymentStatus.UNPAID
+                ).forEach { status ->
+                    FilterChip(
+                        selected = uiState.initialPaymentStatus == status,
+                        onClick = { onPaymentStatusChange(status) },
+                        label = { Text(status.label) },
+                        shape = RoundedCornerShape(10.dp)
+                    )
+                }
+            }
+            if (uiState.initialPaymentStatus == PaymentStatus.DP_PARTIAL) {
+                OutlinedTextField(
+                    value = uiState.dpAmountText,
+                    onValueChange = onDpAmountChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Jumlah Uang Muka / DP (Rp)") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Rounded.AccountBalanceWallet,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
+                )
+            }
+        }
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(

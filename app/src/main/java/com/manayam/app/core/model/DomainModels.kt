@@ -468,7 +468,8 @@ data class StoreProfile(
     val address: String = "",
     val phone: String = "",
     val bankPaymentInfo: String = "",
-    val receiptFooterNote: String = "Terima kasih atas pesanan Anda!"
+    val receiptFooterNote: String = "Terima kasih atas pesanan Anda!",
+    val trackPaymentStatus: Boolean = true
 )
 
 @Serializable

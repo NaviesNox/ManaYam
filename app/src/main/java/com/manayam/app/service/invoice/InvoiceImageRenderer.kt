@@ -758,7 +758,7 @@ class InvoiceImageRenderer(private val context: Context) {
         y += footerLayout.height + 10f
 
         val stampLayout = buildLayout(
-            "Dibuat di HP dengan ManaYam (Tanpa Internet) • ${Formatters.formatDateTime(System.currentTimeMillis())}",
+            "Dibuat dengan ManaYam • ${Formatters.formatDateTime(System.currentTimeMillis())}",
             textPaint(16f, COLOR_TEXT_MUTED, Typeface.NORMAL),
             contentWidth,
             alignment = Layout.Alignment.ALIGN_CENTER

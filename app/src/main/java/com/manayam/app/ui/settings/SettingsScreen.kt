@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Percent
 import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.rounded.Print
@@ -305,7 +306,8 @@ fun SettingsScreen(
                                 address = address,
                                 phone = phone,
                                 bankPaymentInfo = bankInfo,
-                                receiptFooterNote = footerNote
+                                receiptFooterNote = footerNote,
+                                trackPaymentStatus = uiState.storeProfile.trackPaymentStatus
                             )
                         )
                     },
@@ -426,7 +428,41 @@ fun SettingsScreen(
                 }
             }
 
-            // 4. Kunci Aplikasi (PIN)
+            // 4. Status Pelunasan Pesanan (Opsional)
+            SettingsSectionCard(
+                icon = { Icon(Icons.Rounded.Payments, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                title = "Status Pelunasan Pesanan",
+                description = "Aktifkan jika ingin mencatat status Belum Bayar, Baru DP, atau Sudah Lunas saat membuat pesanan."
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Catat Status Pelunasan",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = if (uiState.storeProfile.trackPaymentStatus) {
+                                "Aktif — pilihan lunas / DP / belum bayar tampil di form pesanan"
+                            } else {
+                                "Nonaktif — semua pesanan langsung dianggap selesai dibayar"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = uiState.storeProfile.trackPaymentStatus,
+                        onCheckedChange = { enabled -> viewModel.setTrackPaymentStatus(enabled) }
+                    )
+                }
+            }
+
+            // 5. Kunci Aplikasi (PIN)
             SettingsSectionCard(
                 icon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 title = "Kunci Aplikasi (PIN)",
@@ -561,7 +597,7 @@ fun SettingsScreen(
             SettingsSectionCard(
                 icon = { Icon(Icons.Rounded.Backup, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary) },
                 title = "Simpan & Pulihkan Cadangan Data",
-                description = "Semua catatan usaha tersimpan aman di HP tanpa butuh internet."
+                description = "Simpan atau pulihkan salinan semua catatan usaha Anda."
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),

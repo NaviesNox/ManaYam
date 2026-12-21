@@ -158,13 +158,16 @@ fun DashboardScreen(
                                 onOpenQuickRecap = onOpenQuickRecap,
                                 onOpenNewPreOrder = onOpenNewPreOrder
                             )
-                            PreOrderReceivableCard(
-                                report = uiState.todayReport,
-                                onClick = onOpenPreOrders
-                            )
+                            if (uiState.storeProfile.trackPaymentStatus) {
+                                PreOrderReceivableCard(
+                                    report = uiState.todayReport,
+                                    onClick = onOpenPreOrders
+                                )
+                            }
                             UpcomingPreOrdersSection(
                                 todayPreOrders = uiState.todayPreOrders,
                                 tomorrowPreOrders = uiState.tomorrowPreOrders,
+                                showPaymentStatus = uiState.storeProfile.trackPaymentStatus,
                                 onOpenPreOrderDetail = onOpenPreOrderDetail,
                                 onOpenPreOrders = onOpenPreOrders
                             )
@@ -192,11 +195,13 @@ fun DashboardScreen(
                     }
                 }
 
-                item(key = "po_receivable") {
-                    PreOrderReceivableCard(
-                        report = uiState.todayReport,
-                        onClick = onOpenPreOrders
-                    )
+                if (uiState.storeProfile.trackPaymentStatus) {
+                    item(key = "po_receivable") {
+                        PreOrderReceivableCard(
+                            report = uiState.todayReport,
+                            onClick = onOpenPreOrders
+                        )
+                    }
                 }
 
                 item(key = "channel_breakdown") {
@@ -207,6 +212,7 @@ fun DashboardScreen(
                     UpcomingPreOrdersSection(
                         todayPreOrders = uiState.todayPreOrders,
                         tomorrowPreOrders = uiState.tomorrowPreOrders,
+                        showPaymentStatus = uiState.storeProfile.trackPaymentStatus,
                         onOpenPreOrderDetail = onOpenPreOrderDetail,
                         onOpenPreOrders = onOpenPreOrders
                     )
@@ -252,29 +258,13 @@ private fun DashboardHeader(
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(6.dp))
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.PhoneAndroid,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Text(
-                        text = "Aman di HP • Tanpa Internet",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        maxLines = 1
-                    )
-                }
-            }
+            Text(
+                text = if (tagline.isNotBlank()) "$dateText • $tagline" else dateText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
         Spacer(modifier = Modifier.width(8.dp))
         Surface(
@@ -926,6 +916,7 @@ private fun ChannelBreakdownCard(channels: List<ChannelBreakdownItem>) {
 private fun UpcomingPreOrdersSection(
     todayPreOrders: List<OrderDetail>,
     tomorrowPreOrders: List<OrderDetail>,
+    showPaymentStatus: Boolean = true,
     onOpenPreOrderDetail: (Long) -> Unit,
     onOpenPreOrders: () -> Unit
 ) {
@@ -994,6 +985,7 @@ private fun UpcomingPreOrdersSection(
                     order = order,
                     dayBadge = "HARI INI",
                     isToday = true,
+                    showPaymentStatus = showPaymentStatus,
                     onClick = { onOpenPreOrderDetail(order.id) }
                 )
             }
@@ -1002,6 +994,7 @@ private fun UpcomingPreOrdersSection(
                     order = order,
                     dayBadge = "BESOK",
                     isToday = false,
+                    showPaymentStatus = showPaymentStatus,
                     onClick = { onOpenPreOrderDetail(order.id) }
                 )
             }
@@ -1014,6 +1007,7 @@ private fun UpcomingPreOrderItemCard(
     order: OrderDetail,
     dayBadge: String,
     isToday: Boolean,
+    showPaymentStatus: Boolean = true,
     onClick: () -> Unit
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -1119,24 +1113,26 @@ private fun UpcomingPreOrderItemCard(
                         }
                     }
                 }
-                Surface(shape = RoundedCornerShape(6.dp), color = payBg) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            imageVector = payIcon,
-                            contentDescription = null,
-                            tint = payFg,
-                            modifier = Modifier.size(12.dp)
-                        )
-                        Text(
-                            text = payText,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = payFg
-                        )
+                if (showPaymentStatus) {
+                    Surface(shape = RoundedCornerShape(6.dp), color = payBg) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = payIcon,
+                                contentDescription = null,
+                                tint = payFg,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Text(
+                                text = payText,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = payFg
+                            )
+                        }
                     }
                 }
             }
@@ -1175,7 +1171,7 @@ private fun UpcomingPreOrderItemCard(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    if (order.remainingBalance > 0L) {
+                    if (showPaymentStatus && order.remainingBalance > 0L) {
                         Text(
                             text = "Sisa ${Formatters.formatCompactRupiah(order.remainingBalance)}",
                             style = MaterialTheme.typography.labelSmall,

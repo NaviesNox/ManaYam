@@ -218,35 +218,37 @@ fun PreOrderListScreen(
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
+                        if (uiState.trackPaymentStatus) {
                             Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.HourglassTop,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp)
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.HourglassTop,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = "Sisa Belum Lunas (Aktif)",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                                 Text(
-                                    text = "Sisa Belum Lunas (Aktif)",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    text = Formatters.formatCompactRupiah(uiState.activeTotalReceivable),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
-                            Text(
-                                text = Formatters.formatCompactRupiah(uiState.activeTotalReceivable),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
                         }
                     }
                     FilledTonalButton(
@@ -331,6 +333,7 @@ fun PreOrderListScreen(
                                                 PreOrderCard(
                                                     order = order,
                                                     bucket = bucket,
+                                                    showPaymentStatus = uiState.trackPaymentStatus,
                                                     onClick = { onOpenPreOrderDetail(order.id) }
                                                 )
                                             }
@@ -345,6 +348,7 @@ fun PreOrderListScreen(
                                     PreOrderCard(
                                         order = order,
                                         bucket = bucket,
+                                        showPaymentStatus = uiState.trackPaymentStatus,
                                         onClick = { onOpenPreOrderDetail(order.id) }
                                     )
                                 }
@@ -425,6 +429,7 @@ private fun ScheduleSectionHeader(
 private fun PreOrderCard(
     order: OrderDetail,
     bucket: ScheduleBucket,
+    showPaymentStatus: Boolean = true,
     onClick: () -> Unit
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -513,24 +518,26 @@ private fun PreOrderCard(
                             )
                         }
                     }
-                    Surface(shape = RoundedCornerShape(6.dp), color = payBg) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = payIcon,
-                                contentDescription = null,
-                                tint = payFg,
-                                modifier = Modifier.size(12.dp)
-                            )
-                            Text(
-                                text = payLabel,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = payFg
-                            )
+                    if (showPaymentStatus) {
+                        Surface(shape = RoundedCornerShape(6.dp), color = payBg) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = payIcon,
+                                    contentDescription = null,
+                                    tint = payFg,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                                Text(
+                                    text = payLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = payFg
+                                )
+                            }
                         }
                     }
                 }
@@ -587,14 +594,14 @@ private fun PreOrderCard(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
-                    if (order.remainingBalance > 0L && order.fulfillmentStatus != FulfillmentStatus.CANCELLED) {
+                    if (showPaymentStatus && order.remainingBalance > 0L && order.fulfillmentStatus != FulfillmentStatus.CANCELLED) {
                         Text(
                             text = "Sisa ${Formatters.formatRupiah(order.remainingBalance)}",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = payFg
                         )
-                    } else if (order.paymentStatus == PaymentStatus.PAID) {
+                    } else if (showPaymentStatus && order.paymentStatus == PaymentStatus.PAID) {
                         Text(
                             text = "SUDAH LUNAS",
                             style = MaterialTheme.typography.labelSmall,

@@ -639,7 +639,7 @@ private fun CustomerInfoSection(
             value = uiState.customerName,
             onValueChange = onNameChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Nama Pemesan *") },
+            label = { Text("Atas Nama Pemesan (a.n.) *") },
             supportingText = { Text("Nama orang atau kantor yang memesan.") },
             leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
             singleLine = true,
@@ -984,7 +984,9 @@ private fun PaymentSection(
             )
         }
 
-        if (uiState.editOrderId != null && uiState.hasExistingPayments) {
+        if (!uiState.trackPaymentStatus) {
+            // Pencatatan status pelunasan dimatikan dari Pengaturan
+        } else if (uiState.editOrderId != null && uiState.hasExistingPayments) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
