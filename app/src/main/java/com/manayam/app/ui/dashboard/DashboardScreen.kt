@@ -257,14 +257,6 @@ private fun DashboardHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = if (tagline.isNotBlank()) "$dateText • $tagline" else dateText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
         }
         Spacer(modifier = Modifier.width(8.dp))
         Surface(
