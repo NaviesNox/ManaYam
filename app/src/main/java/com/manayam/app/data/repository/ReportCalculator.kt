@@ -58,7 +58,7 @@ object ReportCalculator {
                 ChannelBreakdownItem(
                     channelId = channelId,
                     channelCode = ch?.code ?: firstOrder.channelCode,
-                    channelName = ch?.name ?: firstOrder.channelName.ifBlank { "Kanal #$channelId" },
+                    channelName = ch?.name ?: firstOrder.channelName.ifBlank { "Asal Pesanan #$channelId" },
                     channelType = ch?.type ?: firstOrder.channelType,
                     colorHex = ch?.colorHex ?: "#C84B11",
                     completedOrderCount = orders.size,

@@ -51,7 +51,7 @@ object CsvFormatter {
         sb.append(
             formatRow(
                 listOf(
-                    "Periode",
+                    "Tanggal",
                     "${Formatters.formatDate(startMillis, zoneId)} s/d ${Formatters.formatDate(endMillis, zoneId)}"
                 )
             )
@@ -73,7 +73,7 @@ object CsvFormatter {
         sb.append(
             formatRow(
                 listOf(
-                    "Periode",
+                    "Tanggal",
                     "${Formatters.formatDate(startMillis, zoneId)} s/d ${Formatters.formatDate(endMillis, zoneId)}"
                 )
             )
@@ -91,11 +91,11 @@ object CsvFormatter {
     ): String {
         val sb = StringBuilder()
         sb.append(UTF8_BOM)
-        sb.append(formatRow(listOf("LAPORAN KEUANGAN GABUNGAN MANAYAM")))
+        sb.append(formatRow(listOf("LAPORAN UANG MANAYAM")))
         sb.append(
             formatRow(
                 listOf(
-                    "Periode",
+                    "Tanggal",
                     "${Formatters.formatDate(report.startMillis, zoneId)} s/d ${Formatters.formatDate(report.endMillis, zoneId)}"
                 )
             )
@@ -103,43 +103,43 @@ object CsvFormatter {
         sb.append(CRLF)
 
         // 1. Realized Profit Waterfall
-        sb.append(formatRow(listOf("RINGKASAN LABA RUGI TEREALISASI (PESANAN SELESAI)")))
-        sb.append(formatRow(listOf("Komponen", "Nominal (Rp)")))
+        sb.append(formatRow(listOf("RINGKASAN UNTUNG RUGI (PESANAN SUDAH SELESAI)")))
+        sb.append(formatRow(listOf("Keterangan", "Nominal (Rp)")))
         sb.append(formatRow(listOf("Jumlah Pesanan Selesai", report.completedOrderCount)))
         sb.append(formatRow(listOf("Jumlah Pesanan Dibatalkan", report.cancelledOrderCount)))
-        sb.append(formatRow(listOf("Penjualan Kotor", report.grossSales)))
-        sb.append(formatRow(listOf("Diskon", -report.totalDiscounts)))
+        sb.append(formatRow(listOf("Total Jualan", report.grossSales)))
+        sb.append(formatRow(listOf("Potongan Harga", -report.totalDiscounts)))
         sb.append(formatRow(listOf("Ongkos Kirim", report.totalDeliveryFees)))
-        sb.append(formatRow(listOf("Komisi Platform", -report.totalPlatformFees)))
-        sb.append(formatRow(listOf("Pendapatan Bersih (Net Revenue)", report.netRevenue)))
-        sb.append(formatRow(listOf("Estimasi HPP", -report.totalEstimatedHpp)))
-        sb.append(formatRow(listOf("Laba Kotor", report.grossProfit)))
-        sb.append(formatRow(listOf("Total Pengeluaran Operasional", -report.totalExpenses)))
-        sb.append(formatRow(listOf("Laba Bersih", report.netProfit)))
+        sb.append(formatRow(listOf("Potongan Aplikasi", -report.totalPlatformFees)))
+        sb.append(formatRow(listOf("Uang Bersih Masuk", report.netRevenue)))
+        sb.append(formatRow(listOf("Modal Bahan", -report.totalEstimatedHpp)))
+        sb.append(formatRow(listOf("Untung Sebelum Biaya", report.grossProfit)))
+        sb.append(formatRow(listOf("Total Belanja & Biaya", -report.totalExpenses)))
+        sb.append(formatRow(listOf("Untung Bersih", report.netProfit)))
         sb.append(CRLF)
 
-        // 2. Separated Active PO Pipeline
-        sb.append(formatRow(listOf("PIPELINE PRE-ORDER / KATERING AKTIF (BELUM TEREALISASI)")))
-        sb.append(formatRow(listOf("Komponen", "Nilai")))
-        sb.append(formatRow(listOf("Jumlah PO Aktif", report.activePreOrderCount)))
-        sb.append(formatRow(listOf("Total Nilai PO Aktif (Rp)", report.activePreOrderTotalValue)))
-        sb.append(formatRow(listOf("DP Diterima (Rp)", report.activePreOrderDpReceived)))
+        // 2. Separated Active Pre-Order / Catering List
+        sb.append(formatRow(listOf("PESANAN NANTI / KATERING AKTIF (BELUM SELESAI)")))
+        sb.append(formatRow(listOf("Keterangan", "Nilai")))
+        sb.append(formatRow(listOf("Jumlah Pesanan Aktif", report.activePreOrderCount)))
+        sb.append(formatRow(listOf("Total Harga Pesanan Aktif (Rp)", report.activePreOrderTotalValue)))
+        sb.append(formatRow(listOf("Uang DP Masuk (Rp)", report.activePreOrderDpReceived)))
         sb.append(
-            formatRow(listOf("Sisa Piutang PO (Rp)", report.activePreOrderRemainingReceivable))
+            formatRow(listOf("Sisa Belum Dibayar (Rp)", report.activePreOrderRemainingReceivable))
         )
         sb.append(CRLF)
 
         // 3. Channel Breakdown
-        sb.append(formatRow(listOf("RINCIAN PER KANAL PENJUALAN")))
+        sb.append(formatRow(listOf("RINCIAN PER ASAL PESANAN")))
         sb.append(
             formatRow(
                 listOf(
-                    "Kanal",
-                    "Tipe",
+                    "Asal Pesanan",
+                    "Jenis",
                     "Pesanan Selesai",
-                    "Omzet Kotor (Rp)",
-                    "Komisi Platform (Rp)",
-                    "Omzet Bersih (Rp)",
+                    "Total Jualan (Rp)",
+                    "Potongan Aplikasi (Rp)",
+                    "Uang Bersih Masuk (Rp)",
                     "Porsi (%)"
                 )
             )
@@ -162,15 +162,15 @@ object CsvFormatter {
         sb.append(CRLF)
 
         // 4. Top Menus
-        sb.append(formatRow(listOf("MENU TERLARIS")))
+        sb.append(formatRow(listOf("MENU PALING LAKU")))
         sb.append(
             formatRow(
                 listOf(
                     "Nama Menu",
-                    "Qty Terjual",
-                    "Penjualan Kotor (Rp)",
-                    "Est. HPP (Rp)",
-                    "Est. Laba Kotor (Rp)"
+                    "Jumlah Terjual",
+                    "Total Jualan (Rp)",
+                    "Modal Bahan (Rp)",
+                    "Untung Sebelum Biaya (Rp)"
                 )
             )
         )
@@ -190,8 +190,8 @@ object CsvFormatter {
         sb.append(CRLF)
 
         // 5. Expenses by Category
-        sb.append(formatRow(listOf("PENGELUARAN PER KATEGORI")))
-        sb.append(formatRow(listOf("Kategori", "Total (Rp)")))
+        sb.append(formatRow(listOf("PENGELUARAN PER JENIS")))
+        sb.append(formatRow(listOf("Jenis Pengeluaran", "Total (Rp)")))
         report.expensesByCategory.entries.sortedByDescending { it.value }.forEach { (cat, total) ->
             sb.append(formatRow(listOf(cat.label, total)))
         }
@@ -217,27 +217,27 @@ object CsvFormatter {
                 listOf(
                     "No Pesanan",
                     "Jenis",
-                    "Kanal",
-                    "Ref Eksternal",
+                    "Asal Pesanan",
+                    "No. Pesanan Aplikasi",
                     "Tanggal Pesan",
-                    "Jadwal Kirim",
+                    "Jadwal Kirim / Ambil",
                     "Nama Pelanggan",
                     "No WA",
-                    "Alamat Pengiriman",
-                    "Rincian Item",
-                    "Subtotal Kotor (Rp)",
-                    "Diskon (Rp)",
-                    "Ongkir (Rp)",
-                    "Total Tagihan (Rp)",
-                    "Komisi Platform (Rp)",
-                    "Pendapatan Bersih (Rp)",
-                    "Est. HPP (Rp)",
-                    "Est. Laba Kotor (Rp)",
-                    "Sudah Dibayar (Rp)",
-                    "Sisa Tagihan (Rp)",
+                    "Alamat Kirim",
+                    "Isi Pesanan",
+                    "Total Jualan (Rp)",
+                    "Potongan Harga (Rp)",
+                    "Ongkos Kirim (Rp)",
+                    "Total Bayar (Rp)",
+                    "Potongan Aplikasi (Rp)",
+                    "Uang Bersih Masuk (Rp)",
+                    "Modal Bahan (Rp)",
+                    "Untung Sebelum Biaya (Rp)",
+                    "Uang Masuk (Rp)",
+                    "Sisa Bayar (Rp)",
                     "Status Bayar",
                     "Status Pesanan",
-                    "Metode Bayar",
+                    "Cara Bayar",
                     "Catatan"
                 )
             )
@@ -316,11 +316,11 @@ object CsvFormatter {
             formatRow(
                 listOf(
                     "Tanggal",
-                    "Kategori",
-                    "Judul",
+                    "Jenis Pengeluaran",
+                    "Nama Pengeluaran",
                     "Nominal (Rp)",
-                    "Metode Bayar",
-                    "Vendor / Toko",
+                    "Cara Bayar",
+                    "Nama Toko / Penjual",
                     "Catatan"
                 )
             )
@@ -343,7 +343,7 @@ object CsvFormatter {
         sb.append(
             formatRow(
                 listOf(
-                    "TOTAL (${expenses.size} transaksi)",
+                    "TOTAL (${expenses.size} catatan)",
                     "",
                     "",
                     expenses.sumOf { it.amount },

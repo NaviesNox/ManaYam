@@ -33,8 +33,8 @@ class ChannelRepositoryImpl(
 
     override suspend fun upsertChannel(channel: SalesChannel): Long {
         val entity = channel.toEntity()
-        require(entity.code.isNotBlank()) { "Kode kanal penjualan wajib diisi." }
-        require(entity.name.isNotBlank()) { "Nama kanal penjualan wajib diisi." }
+        require(entity.code.isNotBlank()) { "Kode asal pesanan wajib diisi dulu." }
+        require(entity.name.isNotBlank()) { "Nama asal pesanan wajib diisi dulu." }
         return if (entity.id == 0L) {
             channelDao.insert(entity)
         } else {

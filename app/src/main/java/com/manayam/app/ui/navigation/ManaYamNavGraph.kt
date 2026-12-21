@@ -21,15 +21,15 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.EventNote
-import androidx.compose.material.icons.automirrored.rounded.EventNote
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.PointOfSale
 import androidx.compose.material.icons.outlined.RestaurantMenu
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.PointOfSale
 import androidx.compose.material.icons.rounded.RestaurantMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -141,16 +141,16 @@ private enum class TopLevelDestination(
     RECAP(
         route = AppRoutes.RECAP,
         matchRoute = AppRoutes.RECAP_PATTERN,
-        label = "Rekap",
-        selectedIcon = Icons.Rounded.PointOfSale,
-        unselectedIcon = Icons.Outlined.PointOfSale
+        label = "Catat",
+        selectedIcon = Icons.AutoMirrored.Rounded.ReceiptLong,
+        unselectedIcon = Icons.AutoMirrored.Outlined.ReceiptLong
     ),
     PREORDERS(
         route = AppRoutes.PREORDERS,
         matchRoute = AppRoutes.PREORDERS,
-        label = "PO Catering",
-        selectedIcon = Icons.AutoMirrored.Rounded.EventNote,
-        unselectedIcon = Icons.AutoMirrored.Outlined.EventNote
+        label = "Pesanan",
+        selectedIcon = Icons.Rounded.EventAvailable,
+        unselectedIcon = Icons.Outlined.EventAvailable
     ),
     MENU(
         route = AppRoutes.MENU,
@@ -162,7 +162,7 @@ private enum class TopLevelDestination(
     FINANCE(
         route = AppRoutes.financeRoute(0),
         matchRoute = AppRoutes.FINANCE_PATTERN,
-        label = "Keuangan",
+        label = "Uang",
         selectedIcon = Icons.Rounded.AccountBalanceWallet,
         unselectedIcon = Icons.Outlined.AccountBalanceWallet
     )
@@ -220,7 +220,7 @@ fun ManaYamNavGraph(
                         if (!launched) {
                             Toast.makeText(
                                 context,
-                                "Tidak ada aplikasi untuk membagikan gambar invoice.",
+                                "Belum ada aplikasi di HP untuk mengirim gambar nota.",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -229,7 +229,7 @@ fun ManaYamNavGraph(
                         Toast.makeText(
                             context,
                             error.message?.takeIf { it.isNotBlank() }
-                                ?: "Gagal membuat atau membagikan gambar invoice.",
+                                ?: "Gagal membuat gambar nota. Silakan coba lagi.",
                             Toast.LENGTH_LONG
                         ).show()
                     }

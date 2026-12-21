@@ -189,8 +189,8 @@ class InvoiceImageRenderer(private val context: Context) {
                 drawLayout(canvas, contactLayout, textX, hy)
             }
 
-            // Right-side Invoice / PO badge
-            val badgeLabel = if (order.orderKind == OrderKind.PRE_ORDER) "PO KATERING" else "INVOICE"
+            // Right-side Nota / Pesanan Katering badge
+            val badgeLabel = if (order.orderKind == OrderKind.PRE_ORDER) "PESANAN KATERING" else "NOTA TAGIHAN"
             val badgePaint = textPaint(19f, COLOR_TERRACOTTA, Typeface.BOLD)
             val badgeW = badgePaint.measureText(badgeLabel) + 34f
             val badgeH = 42f
@@ -238,7 +238,7 @@ class InvoiceImageRenderer(private val context: Context) {
         val metaRows = listOf(
             "No. Pesanan" to order.orderNumber,
             "Tanggal Pesan" to Formatters.formatDateTime(order.orderDateMillis),
-            "Kanal Penjualan" to channelLabel,
+            "Asal Pesanan" to channelLabel,
             "Status Pesanan" to order.fulfillmentStatus.label
         )
         val hasScheduleBanner = order.orderKind == OrderKind.PRE_ORDER && order.scheduledDueMillis != null
@@ -374,10 +374,10 @@ class InvoiceImageRenderer(private val context: Context) {
             val baseY = hRect.centerY() - (hp.descent() + hp.ascent()) / 2f
             canvas.drawText("MENU / PAKET", contentLeft + 14f, baseY, hp)
             hp.textAlign = Paint.Align.CENTER
-            canvas.drawText("QTY", colQtyX + colQtyW / 2f, baseY, hp)
+            canvas.drawText("JML", colQtyX + colQtyW / 2f, baseY, hp)
             hp.textAlign = Paint.Align.RIGHT
             canvas.drawText("HARGA", colPriceX + colPriceW - 8f, baseY, hp)
-            canvas.drawText("SUBTOTAL", contentRight - 14f, baseY, hp)
+            canvas.drawText("JUMLAH", contentRight - 14f, baseY, hp)
         }
         y += tableHeaderH + 10f
 
@@ -393,7 +393,21 @@ class InvoiceImageRenderer(private val context: Context) {
                 textPaint(21f, COLOR_TEXT_PRIMARY, Typeface.BOLD),
                 (colItemW - 22).coerceAtLeast(120)
             )
-            val bulletLayouts = if (item.isPackageSnapshot && item.packageContentsSnapshot.isNotBlank()) {
+            val bulletHeaderLayout = if (item.isPackageSnapshot && item.packageContentsSnapshot.isNotBlank()) {
+                val parsed = InvoiceTextUtils.parsePackageBullets(item.packageContentsSnapshot)
+                if (parsed.isNotEmpty()) {
+                    buildLayout(
+                        "Isi di Dalam Paket:",
+                        textPaint(16f, COLOR_TEXT_SECONDARY, Typeface.BOLD),
+                        (colItemW - 28).coerceAtLeast(100)
+                    )
+                } else {
+                    null
+                }
+            } else {
+                null
+            }
+            val bulletLayouts = if (bulletHeaderLayout != null) {
                 InvoiceTextUtils.parsePackageBullets(item.packageContentsSnapshot).map { bullet ->
                     buildLayout(
                         "• $bullet",
@@ -423,8 +437,8 @@ class InvoiceImageRenderer(private val context: Context) {
             }
 
             var itemBlockH = itemNameLayout.height.toFloat()
-            if (bulletLayouts.isNotEmpty()) {
-                itemBlockH += 6f + bulletLayouts.sumOf { it.height + 3 }.toFloat()
+            if (bulletHeaderLayout != null && bulletLayouts.isNotEmpty()) {
+                itemBlockH += 6f + bulletHeaderLayout.height + 3f + bulletLayouts.sumOf { it.height + 3 }.toFloat()
             }
             if (addonLayouts.isNotEmpty()) {
                 itemBlockH += 4f + addonLayouts.sumOf { it.height + 2 }.toFloat()
@@ -438,8 +452,10 @@ class InvoiceImageRenderer(private val context: Context) {
                 val topRowY = y + 8f
                 drawLayout(canvas!!, itemNameLayout, contentLeft + 14f, topRowY)
                 var subY = topRowY + itemNameLayout.height
-                if (bulletLayouts.isNotEmpty()) {
+                if (bulletHeaderLayout != null && bulletLayouts.isNotEmpty()) {
                     subY += 6f
+                    drawLayout(canvas, bulletHeaderLayout, contentLeft + 22f, subY)
+                    subY += bulletHeaderLayout.height + 3f
                     bulletLayouts.forEach { bl ->
                         drawLayout(canvas, bl, contentLeft + 26f, subY)
                         subY += bl.height + 3f
@@ -498,9 +514,9 @@ class InvoiceImageRenderer(private val context: Context) {
         // Totals section (right-aligned summary panel width)
         val totalsLeft = contentLeft + contentWidth * 0.42f
         val totalsRows = buildList {
-            add(Triple("Subtotal Item", Formatters.formatRupiah(order.grossSubtotal), COLOR_TEXT_PRIMARY))
+            add(Triple("Total Jualan", Formatters.formatRupiah(order.grossSubtotal), COLOR_TEXT_PRIMARY))
             if (order.discountAmount > 0L) {
-                add(Triple("Diskon", "-${Formatters.formatRupiah(order.discountAmount)}", COLOR_LOSS_RED))
+                add(Triple("Potongan Harga", "-${Formatters.formatRupiah(order.discountAmount)}", COLOR_LOSS_RED))
             }
             if (order.deliveryFee > 0L) {
                 add(Triple("Ongkos Kirim", Formatters.formatRupiah(order.deliveryFee), COLOR_TEXT_PRIMARY))
@@ -533,7 +549,7 @@ class InvoiceImageRenderer(private val context: Context) {
             val totalValPaint = textPaint(28f, COLOR_TERRACOTTA, Typeface.BOLD).apply {
                 textAlign = Paint.Align.RIGHT
             }
-            canvas!!.drawText("TOTAL TAGIHAN", totalsLeft, y + 24f, totalLabelPaint)
+            canvas!!.drawText("TOTAL BAYAR", totalsLeft, y + 24f, totalLabelPaint)
             canvas.drawText(
                 Formatters.formatRupiah(order.totalCustomerBill),
                 contentRight - 14f,
@@ -580,7 +596,7 @@ class InvoiceImageRenderer(private val context: Context) {
 
                 var py = payTop + 20f
                 canvas.drawText(
-                    "RIWAYAT PEMBAYARAN",
+                    "UANG MASUK (DP / BAYAR)",
                     contentLeft + 20f,
                     py + 16f,
                     textPaint(17f, COLOR_TEXT_SECONDARY, Typeface.BOLD)
@@ -608,7 +624,7 @@ class InvoiceImageRenderer(private val context: Context) {
                     }
                 } else {
                     canvas.drawText(
-                        "Sudah Dibayar",
+                        "Uang Masuk (DP / Bayar)",
                         contentLeft + 20f,
                         py + 18f,
                         textPaint(19f, COLOR_TEXT_PRIMARY, Typeface.BOLD)
@@ -650,16 +666,16 @@ class InvoiceImageRenderer(private val context: Context) {
                 val hint = textPaint(18f, COLOR_TEXT_SECONDARY, Typeface.NORMAL).apply {
                     textAlign = Paint.Align.RIGHT
                 }
-                canvas.drawText("STATUS PEMBAYARAN", contentLeft + 34f, y + 34f, sub)
-                canvas.drawText("LUNAS", contentLeft + 34f, y + 80f, big)
-                canvas.drawText("Terima kasih, pembayaran penuh diterima", contentRight - 24f, y + 66f, hint)
+                canvas.drawText("STATUS BAYAR", contentLeft + 34f, y + 34f, sub)
+                canvas.drawText("SUDAH LUNAS", contentLeft + 34f, y + 80f, big)
+                canvas.drawText("Terima kasih, sudah dibayar semua", contentRight - 24f, y + 66f, hint)
             } else {
                 val sub = textPaint(18f, COLOR_WARNING_DARK, Typeface.BOLD)
                 val statusBadge = textPaint(18f, COLOR_TERRACOTTA_DARK, Typeface.BOLD).apply {
                     textAlign = Paint.Align.RIGHT
                 }
                 val big = textPaint(38f, COLOR_TERRACOTTA_DARK, Typeface.BOLD)
-                canvas.drawText("SISA TAGIHAN", contentLeft + 34f, y + 38f, sub)
+                canvas.drawText("SISA YANG HARUS DIBAYAR", contentLeft + 34f, y + 38f, sub)
                 canvas.drawText("Status: ${order.paymentStatus.label}", contentRight - 24f, y + 38f, statusBadge)
                 canvas.drawText(
                     Formatters.formatRupiah(order.remainingBalance),
@@ -694,7 +710,7 @@ class InvoiceImageRenderer(private val context: Context) {
 
         // Bank payment instructions (prominent when unpaid, compact reference when paid)
         if (storeProfile.bankPaymentInfo.isNotBlank()) {
-            val bankTitle = if (isPaid) "INFORMASI REKENING TOKO" else "INSTRUKSI PEMBAYARAN / TRANSFER"
+            val bankTitle = if (isPaid) "NOMOR REKENING TOKO:" else "Cara Pembayaran (Transfer):"
             val bankLayout = buildLayout(
                 storeProfile.bankPaymentInfo.trim(),
                 textPaint(19f, COLOR_TEXT_PRIMARY, Typeface.NORMAL),
@@ -742,7 +758,7 @@ class InvoiceImageRenderer(private val context: Context) {
         y += footerLayout.height + 10f
 
         val stampLayout = buildLayout(
-            "Dibuat secara offline oleh ManaYam • ${Formatters.formatDateTime(System.currentTimeMillis())}",
+            "Dibuat di HP dengan ManaYam (Tanpa Internet) • ${Formatters.formatDateTime(System.currentTimeMillis())}",
             textPaint(16f, COLOR_TEXT_MUTED, Typeface.NORMAL),
             contentWidth,
             alignment = Layout.Alignment.ALIGN_CENTER

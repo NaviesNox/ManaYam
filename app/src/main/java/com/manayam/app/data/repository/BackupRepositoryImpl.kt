@@ -6,6 +6,7 @@ import com.manayam.app.core.model.BackupMetadata
 import com.manayam.app.core.repository.BackupRepository
 import com.manayam.app.core.repository.PreferencesRepository
 import com.manayam.app.data.local.ManaYamDatabase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import java.io.File
 import java.time.Instant
@@ -73,7 +74,7 @@ class BackupRepositoryImpl(
         val payload = BackupJsonCodec.decodeAndValidate(jsonPayload)
             .getOrElse { return Result.failure(it) }
 
-        return runCatching {
+        return try {
             database.withTransaction {
                 if (clearExisting) {
                     // Delete child tables before parents to satisfy foreign key constraints.
@@ -110,14 +111,25 @@ class BackupRepositoryImpl(
             preferencesRepository.updatePrinterConfig(payload.printerConfig)
             preferencesRepository.setThemeMode(payload.themeMode)
 
-            BackupMetadata(
-                createdAtMillis = payload.createdAtMillis,
-                appVersion = payload.appVersion,
-                channelCount = payload.channels.size,
-                menuCount = payload.menuItems.size,
-                stockCount = payload.stockItems.size,
-                orderCount = payload.orders.size,
-                expenseCount = payload.expenses.size
+            Result.success(
+                BackupMetadata(
+                    createdAtMillis = payload.createdAtMillis,
+                    appVersion = payload.appVersion,
+                    channelCount = payload.channels.size,
+                    menuCount = payload.menuItems.size,
+                    stockCount = payload.stockItems.size,
+                    orderCount = payload.orders.size,
+                    expenseCount = payload.expenses.size
+                )
+            )
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (e: Exception) {
+            Result.failure(
+                IllegalStateException(
+                    "Gagal mengembalikan data dari file cadangan. Pastikan ruang penyimpanan HP cukup dan file cadangan tidak rusak, lalu coba lagi.",
+                    e
+                )
             )
         }
     }

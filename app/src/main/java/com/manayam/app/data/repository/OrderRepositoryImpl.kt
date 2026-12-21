@@ -138,13 +138,13 @@ class OrderRepositoryImpl(
     }
 
     override suspend fun saveOrder(draft: OrderDraft): Long {
-        require(draft.items.isNotEmpty()) { "Pesanan harus memiliki minimal 1 menu." }
-        require(draft.items.all { it.quantity > 0 }) { "Jumlah porsi harus lebih dari 0." }
+        require(draft.items.isNotEmpty()) { "Pilih minimal 1 menu dulu sebelum menyimpan pesanan." }
+        require(draft.items.all { it.quantity > 0 }) { "Jumlah porsi harus minimal 1." }
 
         val now = System.currentTimeMillis()
         return database.withTransaction {
             val channel = channelDao.getById(draft.channelId)
-                ?: throw IllegalArgumentException("Kanal penjualan tidak ditemukan (id=${draft.channelId}).")
+                ?: throw IllegalArgumentException("Asal pesanan tidak ditemukan. Silakan pilih ulang asal pesanan.")
 
             val grossSubtotal = draft.items.sumOf { it.lineSubtotal }
             val totalEstimatedHpp = draft.items.sumOf { it.lineHppTotal }
@@ -160,7 +160,7 @@ class OrderRepositoryImpl(
             if (existing != null && existing.stockDeducted) {
                 restoreOrderStockLocked(
                     orderId = existing.id,
-                    reason = "Koreksi ubah pesanan ${existing.orderNumber}",
+                    reason = "Ubah pesanan ${existing.orderNumber}",
                     now = now
                 )
             }
@@ -221,9 +221,9 @@ class OrderRepositoryImpl(
 
                 if (finalPaidAmount > 0L) {
                     val paymentNote = if (draft.orderKind == OrderKind.PRE_ORDER && finalPaidAmount < commission.customerTotalBill) {
-                        "DP awal"
+                        "Uang muka (DP)"
                     } else {
-                        "Pembayaran awal"
+                        "Bayar pertama"
                     }
                     orderDao.insertPayment(
                         OrderPaymentEntity(
@@ -261,7 +261,7 @@ class OrderRepositoryImpl(
                                     amount = targetPaid,
                                     paymentMethod = safePaymentMethod,
                                     paidAt = draft.orderDateMillis,
-                                    notes = "Pembayaran awal"
+                                    notes = "Bayar pertama"
                                 )
                             )
                         }
@@ -279,9 +279,9 @@ class OrderRepositoryImpl(
                                 paymentMethod = safePaymentMethod,
                                 paidAt = draft.orderDateMillis,
                                 notes = if (draft.orderKind == OrderKind.PRE_ORDER && initial < commission.customerTotalBill) {
-                                    "DP awal"
+                                    "Uang muka (DP)"
                                 } else {
-                                    "Pembayaran awal"
+                                    "Bayar pertama"
                                 }
                             )
                         )
@@ -352,11 +352,11 @@ class OrderRepositoryImpl(
         paidAtMillis: Long,
         notes: String
     ): OrderDetail {
-        require(amount > 0L) { "Nominal pembayaran harus lebih dari Rp 0." }
+        require(amount > 0L) { "Jumlah bayar harus lebih dari Rp 0." }
         val now = System.currentTimeMillis()
         database.withTransaction {
             val existing = orderDao.getOrderById(orderId)
-                ?: throw IllegalArgumentException("Pesanan tidak ditemukan (id=$orderId).")
+                ?: throw IllegalArgumentException("Pesanan tidak ditemukan. Tutup halaman ini lalu muat ulang.")
             val safeMethod = paymentMethod.trim().ifBlank { existing.paymentMethod }
 
             orderDao.insertPayment(
@@ -384,7 +384,7 @@ class OrderRepositoryImpl(
             )
         }
         return getOrderById(orderId)
-            ?: throw IllegalStateException("Gagal memuat ulang pesanan setelah pembayaran.")
+            ?: throw IllegalStateException("Pembayaran tersimpan, tetapi gagal membuka ulang pesanan. Coba buka kembali dari daftar pesanan.")
     }
 
     override suspend fun updateFulfillmentStatus(
@@ -395,7 +395,7 @@ class OrderRepositoryImpl(
         val now = System.currentTimeMillis()
         database.withTransaction {
             val existing = orderDao.getOrderById(orderId)
-                ?: throw IllegalArgumentException("Pesanan tidak ditemukan (id=$orderId).")
+                ?: throw IllegalArgumentException("Pesanan tidak ditemukan. Tutup halaman ini lalu muat ulang.")
 
             var newStockDeducted = existing.stockDeducted
             if (deductOrRestoreStock) {
@@ -410,7 +410,7 @@ class OrderRepositoryImpl(
                 } else if (newStatus != FulfillmentStatus.COMPLETED && existing.stockDeducted) {
                     restoreOrderStockLocked(
                         orderId = orderId,
-                        reason = "Pengembalian stok pesanan ${existing.orderNumber} (${newStatus.label})",
+                        reason = "Stok kembali dari pesanan ${existing.orderNumber} (${newStatus.label})",
                         now = now
                     )
                     newStockDeducted = false
@@ -426,7 +426,7 @@ class OrderRepositoryImpl(
             )
         }
         return getOrderById(orderId)
-            ?: throw IllegalStateException("Gagal memuat ulang pesanan setelah ubah status.")
+            ?: throw IllegalStateException("Status pesanan berubah, tetapi gagal membuka ulang pesanan. Coba buka kembali dari daftar pesanan.")
     }
 
     override suspend fun deleteOrder(orderId: Long) {
@@ -436,7 +436,7 @@ class OrderRepositoryImpl(
             if (existing.stockDeducted) {
                 restoreOrderStockLocked(
                     orderId = orderId,
-                    reason = "Pengembalian stok hapus pesanan ${existing.orderNumber}",
+                    reason = "Stok kembali karena pesanan ${existing.orderNumber} dihapus",
                     now = now
                 )
             }
@@ -503,9 +503,9 @@ class OrderRepositoryImpl(
             )
             val movementNote = if (deduction.shortfall > STOCK_EPSILON) {
                 val unitSuffix = stockItem.unit.trim().let { if (it.isNotEmpty()) " $it" else "" }
-                "Pemakaian pesanan $orderNumber (kurang ${Formatters.formatQuantity(deduction.shortfall)}$unitSuffix)"
+                "Terpakai jualan $orderNumber (stok kurang ${Formatters.formatQuantity(deduction.shortfall)}$unitSuffix)"
             } else {
-                "Pemakaian pesanan $orderNumber"
+                "Terpakai jualan $orderNumber"
             }
             stockDao.updateStockItem(
                 stockItem.copy(

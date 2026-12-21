@@ -9,47 +9,47 @@ import kotlin.math.round
 
 @Serializable
 enum class ChannelType(val label: String) {
-    ONLINE_PLATFORM("Platform Online"),
-    DIRECT("Langsung / Offline")
+    ONLINE_PLATFORM("Aplikasi Ojol"),
+    DIRECT("Pesan Langsung")
 }
 
 @Serializable
 enum class OrderKind(val label: String) {
-    DAILY_RECAP("Rekap Harian"),
-    PRE_ORDER("Pre-Order / Katering")
+    DAILY_RECAP("Jualan Harian"),
+    PRE_ORDER("Pesanan Nanti")
 }
 
 @Serializable
 enum class PaymentStatus(val label: String) {
     UNPAID("Belum Bayar"),
-    DP_PARTIAL("DP / Cicil"),
-    PAID("Lunas")
+    DP_PARTIAL("Baru DP"),
+    PAID("Sudah Lunas")
 }
 
 @Serializable
 enum class FulfillmentStatus(val label: String) {
-    SCHEDULED("Terjadwal"),
-    IN_PROGRESS("Diproses"),
-    COMPLETED("Selesai"),
+    SCHEDULED("Dijadwalkan"),
+    IN_PROGRESS("Sedang Disiapkan"),
+    COMPLETED("Sudah Selesai"),
     CANCELLED("Dibatalkan")
 }
 
 @Serializable
 enum class ExpenseCategory(val label: String) {
-    RAW_MATERIAL("Bahan Baku"),
-    PACKAGING("Kemasan"),
-    GAS_UTILITY("Gas & Listrik"),
-    LABOR("Tenaga Kerja"),
-    TRANSPORT("Transportasi"),
-    OTHER("Lainnya")
+    RAW_MATERIAL("Belanja Bahan"),
+    PACKAGING("Kemasan & Box"),
+    GAS_UTILITY("Gas, Listrik & Air"),
+    LABOR("Gaji & Upah"),
+    TRANSPORT("Bensin & Ongkir"),
+    OTHER("Lain-lain")
 }
 
 @Serializable
 enum class StockMovementType(val label: String) {
-    IN_PURCHASE("Stok Masuk / Belanja"),
-    OUT_SALE("Pemakaian Penjualan"),
-    ADJUSTMENT("Penyesuaian Opname"),
-    RESTORE_VOID("Pengembalian Batal")
+    IN_PURCHASE("Tambah dari Belanja"),
+    OUT_SALE("Terpakai Jualan"),
+    ADJUSTMENT("Koreksi Stok"),
+    RESTORE_VOID("Kembali (Batal)")
 }
 
 @Serializable
@@ -58,15 +58,15 @@ enum class PaperWidth(
     val charsPerLine: Int,
     val label: String
 ) {
-    MM_58(widthMm = 58, charsPerLine = 32, label = "58 mm"),
-    MM_80(widthMm = 80, charsPerLine = 48, label = "80 mm")
+    MM_58(widthMm = 58, charsPerLine = 32, label = "Kertas Kecil (58mm)"),
+    MM_80(widthMm = 80, charsPerLine = 48, label = "Kertas Lebar (80mm)")
 }
 
 @Serializable
 enum class AppThemeMode(val label: String) {
-    SYSTEM("Ikuti Sistem"),
-    LIGHT("Terang"),
-    DARK("Gelap")
+    SYSTEM("Ikuti Pengaturan HP"),
+    LIGHT("Tampilan Terang"),
+    DARK("Tampilan Gelap")
 }
 
 // ============================================================================

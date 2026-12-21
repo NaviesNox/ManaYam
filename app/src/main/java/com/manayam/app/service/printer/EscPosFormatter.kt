@@ -428,9 +428,9 @@ object EscPosFormatter {
         }
 
         val docTitle = if (order.orderKind == OrderKind.PRE_ORDER) {
-            "PO KATERING / INVOICE"
+            "PESANAN KATERING"
         } else {
-            "STRUK PESANAN"
+            "NOTA TAGIHAN"
         }
         ops += PrintOp.TextLine(docTitle, align = Align.CENTER, bold = true)
         if (order.fulfillmentStatus == FulfillmentStatus.CANCELLED) {
@@ -441,9 +441,9 @@ object EscPosFormatter {
         // Order Metadata
         ops += PrintOp.TextLine(twoColumnLine("No", order.orderNumber, w), bold = true)
         val channelLabel = order.channelName.ifBlank { order.channelCode.ifBlank { "-" } }
-        ops += PrintOp.TextLine(twoColumnLine("Kanal", channelLabel, w))
+        ops += PrintOp.TextLine(twoColumnLine("Asal", channelLabel, w))
         if (order.externalOrderRef.isNotBlank()) {
-            ops += PrintOp.TextLine(twoColumnLine("Ref", order.externalOrderRef, w))
+            ops += PrintOp.TextLine(twoColumnLine("No.Apl", order.externalOrderRef, w))
         }
         ops += PrintOp.TextLine(
             twoColumnLine("Tgl", Formatters.formatDateTime(order.orderDateMillis, zoneId), w)
@@ -466,17 +466,17 @@ object EscPosFormatter {
         ) {
             ops += PrintOp.TextLine(divider(w))
             if (order.customerName.isNotBlank()) {
-                wrapText("Plg: ${order.customerName}", w).forEach {
+                wrapText("Nama: ${order.customerName}", w).forEach {
                     ops += PrintOp.TextLine(it, bold = true)
                 }
             }
             if (order.customerPhone.isNotBlank()) {
-                wrapText("WA : ${order.customerPhone}", w).forEach {
+                wrapText("WA  : ${order.customerPhone}", w).forEach {
                     ops += PrintOp.TextLine(it)
                 }
             }
             if (order.deliveryAddress.isNotBlank()) {
-                wrapText("Almt: ${order.deliveryAddress}", w).forEach {
+                wrapText("Alamat: ${order.deliveryAddress}", w).forEach {
                     ops += PrintOp.TextLine(it)
                 }
             }
@@ -500,9 +500,13 @@ object EscPosFormatter {
                 ops += PrintOp.TextLine(it)
             }
             if (item.isPackageSnapshot && item.packageContentsSnapshot.isNotBlank()) {
-                InvoiceTextUtils.parsePackageBullets(item.packageContentsSnapshot).forEach { bullet ->
-                    wrapText(bullet, w, indent = "  - ").forEach {
-                        ops += PrintOp.TextLine(it)
+                val bullets = InvoiceTextUtils.parsePackageBullets(item.packageContentsSnapshot)
+                if (bullets.isNotEmpty()) {
+                    ops += PrintOp.TextLine("  Isi paket:")
+                    bullets.forEach { bullet ->
+                        wrapText(bullet, w, indent = "  - ").forEach {
+                            ops += PrintOp.TextLine(it)
+                        }
                     }
                 }
             }
@@ -522,21 +526,21 @@ object EscPosFormatter {
 
         // Totals
         ops += PrintOp.TextLine(
-            twoColumnLine("Subtotal", Formatters.formatRupiah(order.grossSubtotal), w)
+            twoColumnLine("TOTAL JUALAN", Formatters.formatRupiah(order.grossSubtotal), w)
         )
         if (order.discountAmount > 0L) {
             ops += PrintOp.TextLine(
-                twoColumnLine("Diskon", "-${Formatters.formatRupiah(order.discountAmount)}", w)
+                twoColumnLine("POTONGAN", "-${Formatters.formatRupiah(order.discountAmount)}", w)
             )
         }
         if (order.deliveryFee > 0L) {
             ops += PrintOp.TextLine(
-                twoColumnLine("Ongkir", Formatters.formatRupiah(order.deliveryFee), w)
+                twoColumnLine("ONGKIR", Formatters.formatRupiah(order.deliveryFee), w)
             )
         }
         ops += PrintOp.TextLine(doubleDivider(w))
         ops += PrintOp.TextLine(
-            twoColumnLine("TOTAL", Formatters.formatRupiah(order.totalCustomerBill), w),
+            twoColumnLine("TOTAL BAYAR", Formatters.formatRupiah(order.totalCustomerBill), w),
             bold = true
         )
 
@@ -567,7 +571,7 @@ object EscPosFormatter {
                 }
             } else {
                 ops += PrintOp.TextLine(
-                    twoColumnLine("Sudah Dibayar", Formatters.formatRupiah(order.paidAmount), w)
+                    twoColumnLine("DIBAYAR", Formatters.formatRupiah(order.paidAmount), w)
                 )
             }
         }
@@ -576,11 +580,11 @@ object EscPosFormatter {
         ops += PrintOp.TextLine(divider(w))
         val isPaid = order.remainingBalance == 0L && order.paymentStatus == PaymentStatus.PAID
         if (isPaid) {
-            ops += PrintOp.TextLine("STATUS: LUNAS", align = Align.CENTER, bold = true)
+            ops += PrintOp.TextLine("SUDAH LUNAS", align = Align.CENTER, bold = true)
         } else {
             ops += PrintOp.TextLine(
                 twoColumnLine(
-                    "SISA TAGIHAN",
+                    "SISA BAYAR",
                     Formatters.formatRupiah(order.remainingBalance),
                     w
                 ),
@@ -601,7 +605,7 @@ object EscPosFormatter {
 
         if (storeProfile.bankPaymentInfo.isNotBlank() && !isPaid) {
             ops += PrintOp.TextLine(divider(w))
-            ops += PrintOp.TextLine("Info Pembayaran:", bold = true)
+            ops += PrintOp.TextLine("Cara Bayar (Transfer):", bold = true)
             wrapText(storeProfile.bankPaymentInfo, w).forEach {
                 ops += PrintOp.TextLine(it)
             }
@@ -628,15 +632,15 @@ object EscPosFormatter {
         val ops = mutableListOf<PrintOp>()
 
         val title = if (order.orderKind == OrderKind.PRE_ORDER) {
-            "TIKET DAPUR - PO"
+            "DAFTAR MASAK DAPUR (KATERING)"
         } else {
-            "TIKET DAPUR"
+            "DAFTAR MASAK DAPUR"
         }
         ops += PrintOp.TextLine(title, align = Align.CENTER, bold = true, doubleHeight = true)
         ops += PrintOp.TextLine(doubleDivider(w))
         ops += PrintOp.TextLine(twoColumnLine("No", order.orderNumber, w), bold = true)
         val channelLabel = order.channelName.ifBlank { order.channelCode.ifBlank { "-" } }
-        ops += PrintOp.TextLine(twoColumnLine("Kanal", channelLabel, w))
+        ops += PrintOp.TextLine(twoColumnLine("Asal", channelLabel, w))
         if (order.orderKind == OrderKind.PRE_ORDER && order.scheduledDueMillis != null) {
             ops += PrintOp.TextLine(
                 twoColumnLine(
@@ -652,7 +656,7 @@ object EscPosFormatter {
             )
         }
         if (order.customerName.isNotBlank()) {
-            wrapText("Plg: ${order.customerName}", w).forEach {
+            wrapText("Nama: ${order.customerName}", w).forEach {
                 ops += PrintOp.TextLine(it, bold = true)
             }
         }
@@ -669,9 +673,13 @@ object EscPosFormatter {
                 ops += PrintOp.TextLine(it, bold = true)
             }
             if (item.isPackageSnapshot && item.packageContentsSnapshot.isNotBlank()) {
-                InvoiceTextUtils.parsePackageBullets(item.packageContentsSnapshot).forEach { bullet ->
-                    wrapText(bullet, w, indent = "  - ").forEach {
-                        ops += PrintOp.TextLine(it)
+                val bullets = InvoiceTextUtils.parsePackageBullets(item.packageContentsSnapshot)
+                if (bullets.isNotEmpty()) {
+                    ops += PrintOp.TextLine("  Isi paket:")
+                    bullets.forEach { bullet ->
+                        wrapText(bullet, w, indent = "  - ").forEach {
+                            ops += PrintOp.TextLine(it)
+                        }
                     }
                 }
             }
@@ -714,7 +722,7 @@ object EscPosFormatter {
             ops.addStoreHeader(storeProfile, w)
             ops += PrintOp.TextLine(doubleDivider(w))
         }
-        ops += PrintOp.TextLine("RINGKASAN KEUANGAN", align = Align.CENTER, bold = true)
+        ops += PrintOp.TextLine("RINGKASAN HARI INI", align = Align.CENTER, bold = true)
         val periodStr = "${Formatters.formatDate(report.startMillis, zoneId)} - " +
             Formatters.formatDate(report.endMillis, zoneId)
         wrapText(periodStr, w).forEach { line ->
@@ -722,7 +730,7 @@ object EscPosFormatter {
         }
         ops += PrintOp.TextLine(divider(w))
 
-        ops += PrintOp.TextLine("LABA RUGI TEREALISASI", bold = true)
+        ops += PrintOp.TextLine("HITUNGAN UNTUNG (SELESAI)", bold = true)
         ops += PrintOp.TextLine(
             twoColumnLine("Pesanan Selesai", "${report.completedOrderCount}", w)
         )
@@ -732,67 +740,68 @@ object EscPosFormatter {
             )
         }
         ops += PrintOp.TextLine(
-            twoColumnLine("Penjualan Kotor", Formatters.formatRupiah(report.grossSales), w)
+            twoColumnLine("TOTAL JUALAN", Formatters.formatRupiah(report.grossSales), w)
         )
         if (report.totalDiscounts > 0L) {
             ops += PrintOp.TextLine(
-                twoColumnLine("Diskon", "-${Formatters.formatRupiah(report.totalDiscounts)}", w)
+                twoColumnLine("POTONGAN", "-${Formatters.formatRupiah(report.totalDiscounts)}", w)
             )
         }
         if (report.totalDeliveryFees > 0L) {
             ops += PrintOp.TextLine(
-                twoColumnLine("Ongkir", Formatters.formatRupiah(report.totalDeliveryFees), w)
+                twoColumnLine("ONGKIR", Formatters.formatRupiah(report.totalDeliveryFees), w)
             )
         }
         if (report.totalPlatformFees > 0L) {
-            ops += PrintOp.TextLine(
-                twoColumnLine(
-                    "Komisi Platform",
-                    "-${Formatters.formatRupiah(report.totalPlatformFees)}",
-                    w
-                )
-            )
+            twoColumnLines(
+                "POTONGAN APLIKASI",
+                "-${Formatters.formatRupiah(report.totalPlatformFees)}",
+                w
+            ).forEach { ops += PrintOp.TextLine(it) }
         }
+        twoColumnLines(
+            "UANG BERSIH MASUK",
+            Formatters.formatRupiah(report.netRevenue),
+            w
+        ).forEach { ops += PrintOp.TextLine(it, bold = true) }
         ops += PrintOp.TextLine(
-            twoColumnLine("Omzet Bersih", Formatters.formatRupiah(report.netRevenue), w),
+            twoColumnLine("MODAL BAHAN", "-${Formatters.formatRupiah(report.totalEstimatedHpp)}", w)
+        )
+        ops += PrintOp.TextLine(
+            twoColumnLine("UNTUNG KOTOR", Formatters.formatRupiah(report.grossProfit), w),
             bold = true
         )
-        ops += PrintOp.TextLine(
-            twoColumnLine("Est. HPP", "-${Formatters.formatRupiah(report.totalEstimatedHpp)}", w)
-        )
-        ops += PrintOp.TextLine(
-            twoColumnLine("Laba Kotor", Formatters.formatRupiah(report.grossProfit), w),
-            bold = true
-        )
-        ops += PrintOp.TextLine(
-            twoColumnLine("Pengeluaran", "-${Formatters.formatRupiah(report.totalExpenses)}", w)
-        )
+        twoColumnLines(
+            "BELANJA & BIAYA",
+            "-${Formatters.formatRupiah(report.totalExpenses)}",
+            w
+        ).forEach { ops += PrintOp.TextLine(it) }
         ops += PrintOp.TextLine(doubleDivider(w))
         ops += PrintOp.TextLine(
-            twoColumnLine("LABA BERSIH", Formatters.formatRupiah(report.netProfit), w),
+            twoColumnLine("UNTUNG BERSIH", Formatters.formatRupiah(report.netProfit), w),
             bold = true
         )
 
-        // Separated Active PO Pipeline
+        // Separated Active Pre-Order List
         if (report.activePreOrderCount > 0 || report.activePreOrderTotalValue > 0L) {
             ops += PrintOp.TextLine(divider(w))
-            ops += PrintOp.TextLine("PO AKTIF (BELUM SELESAI)", bold = true)
+            ops += PrintOp.TextLine("PESANAN NANTI (BELUM SELESAI)", bold = true)
             ops += PrintOp.TextLine(
-                twoColumnLine("Jumlah PO", "${report.activePreOrderCount}", w)
+                twoColumnLine("Jumlah Pesanan", "${report.activePreOrderCount}", w)
             )
             ops += PrintOp.TextLine(
-                twoColumnLine("Nilai PO", Formatters.formatRupiah(report.activePreOrderTotalValue), w)
+                twoColumnLine("Total Harga", Formatters.formatRupiah(report.activePreOrderTotalValue), w)
             )
             ops += PrintOp.TextLine(
                 twoColumnLine(
-                    "DP Diterima",
+                    "DIBAYAR (DP)",
                     Formatters.formatRupiah(report.activePreOrderDpReceived),
                     w
                 )
             )
             ops += PrintOp.TextLine(
                 twoColumnLine(
-                    "Sisa Piutang",
+                    "SISA BAYAR",
                     Formatters.formatRupiah(report.activePreOrderRemainingReceivable),
                     w
                 ),
@@ -802,7 +811,7 @@ object EscPosFormatter {
 
         if (report.channelBreakdown.isNotEmpty()) {
             ops += PrintOp.TextLine(divider(w))
-            ops += PrintOp.TextLine("PER KANAL PENJUALAN", bold = true)
+            ops += PrintOp.TextLine("PER ASAL PESANAN", bold = true)
             report.channelBreakdown.forEach { ch ->
                 val left = "${ch.channelName} (${ch.completedOrderCount})"
                 twoColumnLines(left, Formatters.formatRupiah(ch.netRevenue), w).forEach {
@@ -813,7 +822,7 @@ object EscPosFormatter {
 
         if (report.topMenus.isNotEmpty()) {
             ops += PrintOp.TextLine(divider(w))
-            ops += PrintOp.TextLine("MENU TERLARIS", bold = true)
+            ops += PrintOp.TextLine("MENU PALING LAKU", bold = true)
             report.topMenus.take(5).forEachIndexed { idx, menu ->
                 val left = "${idx + 1}. ${menu.menuName} (${menu.quantitySold}x)"
                 twoColumnLines(left, Formatters.formatRupiah(menu.grossSalesAmount), w).forEach {
@@ -836,9 +845,9 @@ object EscPosFormatter {
         val ops = mutableListOf<PrintOp>()
         ops.addStoreHeader(storeProfile, w)
         ops += PrintOp.TextLine(doubleDivider(w))
-        ops += PrintOp.TextLine("UJI CETAK PRINTER", align = Align.CENTER, bold = true)
+        ops += PrintOp.TextLine("TES ALAT CETAK", align = Align.CENTER, bold = true)
         ops += PrintOp.TextLine(
-            twoColumnLine("Lebar Kertas", "${paperWidth.label} ($w kol)", w)
+            twoColumnLine("Ukuran", paperWidth.label, w)
         )
         ops += PrintOp.TextLine(
             twoColumnLine("Waktu", Formatters.formatDateTime(System.currentTimeMillis(), zoneId), w)
@@ -855,7 +864,7 @@ object EscPosFormatter {
         }
         ops += PrintOp.TextLine(ruler)
         ops += PrintOp.TextLine(doubleDivider(w))
-        ops += PrintOp.TextLine("Koneksi printer siap!", align = Align.CENTER, bold = true)
+        ops += PrintOp.TextLine("Alat cetak siap dipakai!", align = Align.CENTER, bold = true)
         return ops
     }
 

@@ -30,7 +30,7 @@ class PinLockManager(
 
     suspend fun setPin(pin: String) {
         require(PinHasher.isValidPinFormat(pin)) {
-            "PIN harus terdiri dari ${PinHasher.MIN_PIN_LENGTH}-${PinHasher.MAX_PIN_LENGTH} digit angka."
+            "Kode PIN harus berupa ${PinHasher.MIN_PIN_LENGTH} sampai ${PinHasher.MAX_PIN_LENGTH} angka saja. Silakan coba lagi."
         }
         val salt = PinHasher.generateSaltBase64()
         val hash = PinHasher.hashPin(pin, salt)

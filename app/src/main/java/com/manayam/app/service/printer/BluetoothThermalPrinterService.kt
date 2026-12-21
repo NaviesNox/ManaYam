@@ -78,18 +78,18 @@ class BluetoothThermalPrinterService(
         withContext(Dispatchers.IO) {
             val adapter = bluetoothAdapter
                 ?: return@withContext Result.failure(
-                    IllegalStateException("Perangkat ini tidak mendukung Bluetooth.")
+                    IllegalStateException("HP ini tidak punya fitur Bluetooth, jadi belum bisa sambung ke alat cetak.")
                 )
             if (!hasBluetoothPermissions()) {
                 return@withContext Result.failure(
                     SecurityException(
-                        "Izin Bluetooth belum diberikan. Mohon izinkan akses Perangkat di Sekitar pada Pengaturan."
+                        "Aplikasi belum boleh memakai Bluetooth. Tekan Izinkan saat diminta, atau buka Pengaturan HP > Aplikasi > ManaYam > Izin > Perangkat di sekitar."
                     )
                 )
             }
             if (!isBluetoothEnabled()) {
                 return@withContext Result.failure(
-                    IllegalStateException("Bluetooth sedang nonaktif. Silakan aktifkan Bluetooth terlebih dahulu.")
+                    IllegalStateException("Bluetooth HP belum menyala. Nyalakan dulu di Pengaturan HP lalu coba lagi.")
                 )
             }
 
@@ -98,9 +98,9 @@ class BluetoothThermalPrinterService(
                     .orEmpty()
                     .map { device ->
                         val safeName = try {
-                            device.name?.takeIf { it.isNotBlank() } ?: "Printer Bluetooth"
+                            device.name?.takeIf { it.isNotBlank() } ?: "Alat Cetak Bluetooth"
                         } catch (_: SecurityException) {
-                            "Printer Bluetooth"
+                            "Alat Cetak Bluetooth"
                         }
                         BluetoothDeviceInfo(
                             name = safeName,
@@ -113,14 +113,14 @@ class BluetoothThermalPrinterService(
             } catch (e: SecurityException) {
                 Result.failure(
                     SecurityException(
-                        "Izin Bluetooth ditolak oleh sistem. Pastikan izin Bluetooth aktif.",
+                        "Izin Bluetooth belum aktif. Buka Pengaturan HP > Aplikasi > ManaYam > Izin, lalu aktifkan Perangkat di sekitar.",
                         e
                     )
                 )
             } catch (e: Exception) {
                 Result.failure(
                     IOException(
-                        "Gagal membaca daftar printer Bluetooth: ${e.message ?: "kesalahan tidak diketahui"}.",
+                        "Belum bisa melihat daftar alat cetak. Nyalakan ulang Bluetooth HP lalu coba lagi.",
                         e
                     )
                 )
@@ -197,19 +197,19 @@ class BluetoothThermalPrinterService(
         withContext(Dispatchers.IO) {
             val adapter = bluetoothAdapter
                 ?: return@withContext Result.failure(
-                    IllegalStateException("Perangkat ini tidak mendukung Bluetooth.")
+                    IllegalStateException("HP ini tidak punya fitur Bluetooth, jadi belum bisa sambung ke alat cetak.")
                 )
             if (!hasBluetoothPermissions()) {
                 return@withContext Result.failure(
                     SecurityException(
-                        "Izin Bluetooth belum diberikan. Buka Pengaturan aplikasi lalu aktifkan izin Perangkat di Sekitar."
+                        "Aplikasi belum boleh memakai Bluetooth. Buka Pengaturan HP > Aplikasi > ManaYam > Izin, lalu aktifkan Perangkat di sekitar."
                     )
                 )
             }
             if (!isBluetoothEnabled()) {
                 return@withContext Result.failure(
                     IllegalStateException(
-                        "Bluetooth sedang nonaktif. Aktifkan Bluetooth terlebih dahulu sebelum mencetak."
+                        "Bluetooth HP belum menyala. Nyalakan dulu di Pengaturan HP lalu coba cetak lagi."
                     )
                 )
             }
@@ -217,14 +217,14 @@ class BluetoothThermalPrinterService(
             if (address.isEmpty()) {
                 return@withContext Result.failure(
                     IllegalStateException(
-                        "Printer thermal belum dipilih. Pilih printer di halaman Pengaturan Printer."
+                        "Alat cetak belum dipilih. Buka Pengaturan > Atur Alat Cetak, lalu pilih alat cetak Anda."
                     )
                 )
             }
             if (!BluetoothAdapter.checkBluetoothAddress(address)) {
                 return@withContext Result.failure(
                     IllegalArgumentException(
-                        "Alamat Bluetooth printer ($address) tidak valid. Silakan pilih ulang printer."
+                        "Sambungan alat cetak bermasalah. Buka Pengaturan > Atur Alat Cetak lalu pilih ulang alat cetak Anda."
                     )
                 )
             }
@@ -234,12 +234,12 @@ class BluetoothThermalPrinterService(
                     ?.firstOrNull { it.address.equals(address, ignoreCase = true) }
                     ?: return@withContext Result.failure(
                         IOException(
-                            "Printer \"${config.pairedDeviceName.ifBlank { address }}\" belum terpasang (paired). Pasangkan dulu di pengaturan Bluetooth Android."
+                            "Alat cetak \"${config.pairedDeviceName.ifBlank { address }}\" belum disambungkan ke HP ini. Sambungkan dulu lewat Pengaturan Bluetooth HP lalu coba lagi."
                         )
                     )
             } catch (e: SecurityException) {
                 return@withContext Result.failure(
-                    SecurityException("Izin Bluetooth ditolak saat mencari printer.", e)
+                    SecurityException("Izin Bluetooth belum aktif saat mencari alat cetak. Aktifkan dulu di Pengaturan HP lalu coba lagi.", e)
                 )
             }
 
@@ -286,22 +286,22 @@ class BluetoothThermalPrinterService(
             } catch (se: SecurityException) {
                 Result.failure(
                     SecurityException(
-                        "Izin koneksi Bluetooth ditolak oleh sistem. Pastikan izin Bluetooth aktif.",
+                        "Izin Bluetooth belum aktif saat menyambung ke alat cetak. Aktifkan dulu di Pengaturan HP lalu coba lagi.",
                         se
                     )
                 )
             } catch (io: IOException) {
                 val printerLabel = config.pairedDeviceName.ifBlank { address }
                 val message = if (timedOut.get()) {
-                    "Koneksi ke printer \"$printerLabel\" melewati batas waktu. Pastikan printer menyala dan berada dalam jangkauan."
+                    "Waktu menyambung ke alat cetak \"$printerLabel\" habis. Pastikan alat cetak menyala, baterai cukup, dan dekat dengan HP lalu coba lagi."
                 } else {
-                    "Tidak dapat terhubung ke printer \"$printerLabel\". Pastikan printer menyala, kertas terpasang, dan tidak terhubung ke HP lain."
+                    "Belum bisa terhubung ke alat cetak \"$printerLabel\". Pastikan alat cetak menyala, kertas terpasang, dan tidak sedang dipakai HP lain."
                 }
                 Result.failure(IOException(message, io))
             } catch (e: Exception) {
                 Result.failure(
                     IOException(
-                        "Gagal mencetak ke printer thermal: ${e.message ?: "kesalahan tidak diketahui"}.",
+                        "Gagal mencetak ke alat cetak. Pastikan alat cetak menyala dan dekat dengan HP lalu coba lagi.",
                         e
                     )
                 )

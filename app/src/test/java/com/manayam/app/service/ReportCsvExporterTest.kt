@@ -155,7 +155,7 @@ class ReportCsvExporterTest {
 
         assertTrue("CSV must start with UTF-8 BOM", csv.startsWith(CsvFormatter.UTF8_BOM))
         assertTrue(csv.contains("LAPORAN PESANAN MANAYAM"))
-        assertTrue(csv.contains("No Pesanan,Jenis,Kanal"))
+        assertTrue(csv.contains("No Pesanan,Jenis,Asal Pesanan"))
         assertTrue(csv.contains("\"Budi, S.E.\""))
         assertTrue(csv.contains("\"Hubungi satpam \"\"Lobby Timur\"\"\""))
         assertTrue(csv.contains("\"10x Paket \"\"Raja\"\" Ayam, Nasi & Sambal [Sambal Matah]\""))
@@ -175,7 +175,7 @@ class ReportCsvExporterTest {
         assertTrue(expCsv.contains("LAPORAN PENGELUARAN MANAYAM"))
         assertTrue(expCsv.contains("\"Ayam Fillet, Beras & \"\"Minyak\"\"\""))
         assertTrue(expCsv.contains("\"Nota #123\nSudah dicek\""))
-        assertTrue(expCsv.contains("TOTAL (1 transaksi)"))
+        assertTrue(expCsv.contains("TOTAL (1 catatan)"))
         assertTrue(expCsv.contains("450000"))
 
         val combinedCsv = CsvFormatter.buildFinancialReportCsv(
@@ -185,14 +185,14 @@ class ReportCsvExporterTest {
             zoneId = jakartaZone
         )
         assertTrue(combinedCsv.startsWith(CsvFormatter.UTF8_BOM))
-        assertTrue(combinedCsv.contains("RINGKASAN LABA RUGI TEREALISASI"))
-        assertTrue(combinedCsv.contains("Laba Bersih,1450000"))
-        assertTrue(combinedCsv.contains("PIPELINE PRE-ORDER / KATERING AKTIF"))
-        assertTrue(combinedCsv.contains("Sisa Piutang PO (Rp),1000000"))
-        assertTrue(combinedCsv.contains("RINCIAN PER KANAL PENJUALAN"))
-        assertTrue(combinedCsv.contains("GoFood,Platform Online,10,2000000,400000,1600000,38.55"))
-        assertTrue(combinedCsv.contains("MENU TERLARIS"))
-        assertTrue(combinedCsv.contains("PENGELUARAN PER KATEGORI"))
+        assertTrue(combinedCsv.contains("RINGKASAN UNTUNG RUGI"))
+        assertTrue(combinedCsv.contains("Untung Bersih,1450000"))
+        assertTrue(combinedCsv.contains("PESANAN NANTI / KATERING AKTIF"))
+        assertTrue(combinedCsv.contains("Sisa Belum Dibayar (Rp),1000000"))
+        assertTrue(combinedCsv.contains("RINCIAN PER ASAL PESANAN"))
+        assertTrue(combinedCsv.contains("GoFood,Aplikasi Ojol,10,2000000,400000,1600000,38.55"))
+        assertTrue(combinedCsv.contains("MENU PALING LAKU"))
+        assertTrue(combinedCsv.contains("PENGELUARAN PER JENIS"))
         assertTrue(combinedCsv.contains("DAFTAR PESANAN"))
         assertTrue(combinedCsv.contains("DAFTAR PENGELUARAN"))
     }
@@ -216,13 +216,14 @@ class ReportCsvExporterTest {
             zoneId = jakartaZone
         )
         assertTrue(dpMsg.contains("*ManaYam*"))
-        assertTrue(dpMsg.contains("*INVOICE PO KATERING*"))
+        assertTrue(dpMsg.contains("*PESANAN KATERING*"))
         assertTrue(dpMsg.contains("PO-20260601-007"))
-        assertTrue(dpMsg.contains("Jadwal Kirim"))
+        assertTrue(dpMsg.contains("Jadwal Kirim / Ambil"))
+        assertTrue(dpMsg.contains("Isi di Dalam Paket:"))
         assertTrue(dpMsg.contains("- Ayam bakar (paha, dada)"))
         assertTrue(dpMsg.contains("+ Sambal Matah (Rp 5.000)"))
-        assertTrue(dpMsg.contains("DP / Pembayaran"))
-        assertTrue(dpMsg.contains("*SISA TAGIHAN : Rp 160.000*"))
+        assertTrue(dpMsg.contains("Uang Muka / Bayar"))
+        assertTrue(dpMsg.contains("*SISA YANG HARUS DIBAYAR : Rp 160.000*"))
         assertTrue(dpMsg.contains("BCA 8880001112"))
         assertTrue(dpMsg.contains("Terima kasih sudah pesan di ManaYam!"))
 
@@ -238,9 +239,9 @@ class ReportCsvExporterTest {
             storeProfile = sampleStore,
             zoneId = jakartaZone
         )
-        assertTrue(paidMsg.contains("Status Pembayaran : *LUNAS*"))
+        assertTrue(paidMsg.contains("Status Bayar : *SUDAH LUNAS*"))
         assertTrue(paidMsg.contains("Pelunasan"))
-        assertFalse(paidMsg.contains("SISA TAGIHAN"))
-        assertFalse(paidMsg.contains("*Transfer Pembayaran:*"))
+        assertFalse(paidMsg.contains("SISA YANG HARUS DIBAYAR"))
+        assertFalse(paidMsg.contains("Cara Pembayaran (Transfer):"))
     }
 }
