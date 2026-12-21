@@ -284,7 +284,7 @@ fun PinLockScreen(
                             textAlign = TextAlign.Center
                         )
                         currentInput.length in minPinLength..maxPinLength -> Text(
-                            text = "Tekan tombol ✓ untuk lanjut",
+                            text = "Tekan tombol centang untuk lanjut",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
