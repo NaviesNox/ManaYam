@@ -118,7 +118,7 @@ fun ExpensesTab(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    items(PeriodPreset.entries) { preset ->
+                    items(PeriodPreset.entries, key = { it.name }) { preset ->
                         FilterChip(
                             selected = uiState.expensePeriod == preset,
                             onClick = {
@@ -265,7 +265,7 @@ fun ExpensesTab(
                             label = { Text("Semua") }
                         )
                     }
-                    items(ExpenseCategory.entries) { category ->
+                    items(ExpenseCategory.entries, key = { it.name }) { category ->
                         FilterChip(
                             selected = uiState.selectedExpenseCategory == category,
                             onClick = {
@@ -627,7 +627,7 @@ private fun ExpenseEditorSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(ExpenseCategory.entries) { item ->
+                items(ExpenseCategory.entries, key = { it.name }) { item ->
                     FilterChip(
                         selected = category == item,
                         onClick = { category = item },
@@ -696,7 +696,7 @@ private fun ExpenseEditorSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(paymentMethods) { method ->
+                items(paymentMethods, key = { it }) { method ->
                     FilterChip(
                         selected = paymentMethod == method,
                         onClick = { paymentMethod = method },

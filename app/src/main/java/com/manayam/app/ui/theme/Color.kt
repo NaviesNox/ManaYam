@@ -35,25 +35,29 @@ val TextSecondaryDark = Color(0xFF94A3B8)      // Cool Gray
 val TextOnAccentDark = Color(0xFF020617)       // Slate 950 (WCAG AA/AAA on Amber)
 
 // Semantic Status Colors (Consistent across both themes)
+// Dark *Text tokens are slightly lifted so small badge text meets WCAG AA >= 4.5:1 over 15% tints on #1E293B
 val StatusSuccess = Color(0xFF10B981)
 val StatusSuccessBgLight = Color(0xFFECFDF5)
 val StatusSuccessBgDark = Color(0x2610B981)    // rgba(16, 185, 129, 0.15)
-val StatusSuccessTextLight = Color(0xFF047857) // High-contrast emerald text on light bg
+val StatusSuccessTextLight = Color(0xFF047857) // 5.21:1 on #ECFDF5
+val StatusSuccessTextDark = Color(0xFF34D399)  // > 6.5:1 on tinted #1E293B
 
 val StatusWarning = Color(0xFFF59E0B)
 val StatusWarningBgLight = Color(0xFFFFFBEB)
 val StatusWarningBgDark = Color(0x26F59E0B)    // rgba(245, 158, 11, 0.15)
-val StatusWarningTextLight = Color(0xFFB45309) // High-contrast amber text on light bg
+val StatusWarningTextLight = Color(0xFFB45309) // 4.84:1 on #FFFBEB
 
 val StatusDanger = Color(0xFFEF4444)
 val StatusDangerBgLight = Color(0xFFFEF2F2)
 val StatusDangerBgDark = Color(0x26EF4444)     // rgba(239, 68, 68, 0.15)
-val StatusDangerTextLight = Color(0xFFB91C1C)  // High-contrast red text on light bg
+val StatusDangerTextLight = Color(0xFFB91C1C)  // 5.91:1 on #FEF2F2
+val StatusDangerTextDark = Color(0xFFFCA5A5)   // > 6.8:1 on tinted #1E293B
 
 val StatusInfo = Color(0xFF3B82F6)
 val StatusInfoBgLight = Color(0xFFEFF6FF)
 val StatusInfoBgDark = Color(0x263B82F6)       // rgba(59, 130, 246, 0.15)
-val StatusInfoTextLight = Color(0xFF1D4ED8)    // High-contrast blue text on light bg
+val StatusInfoTextLight = Color(0xFF1D4ED8)    // 6.16:1 on #EFF6FF
+val StatusInfoTextDark = Color(0xFF93C5FD)     // > 7.2:1 on tinted #1E293B
 
 // Theme-aware semantic bundle exposed via LocalStatusColors
 @Immutable
@@ -119,16 +123,16 @@ val DarkStatusColors = ManaYamStatusColors(
     textSecondary = TextSecondaryDark,
     textOnAccent = TextOnAccentDark,
     success = StatusSuccess,
-    successText = StatusSuccess,
+    successText = StatusSuccessTextDark,
     successBg = StatusSuccessBgDark,
     warning = StatusWarning,
     warningText = StatusWarning,
     warningBg = StatusWarningBgDark,
     danger = StatusDanger,
-    dangerText = StatusDanger,
+    dangerText = StatusDangerTextDark,
     dangerBg = StatusDangerBgDark,
     info = StatusInfo,
-    infoText = StatusInfo,
+    infoText = StatusInfoTextDark,
     infoBg = StatusInfoBgDark
 )
 

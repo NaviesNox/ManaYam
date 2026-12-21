@@ -102,7 +102,7 @@ fun ProfitReportTab(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    items(PeriodPreset.entries) { preset ->
+                    items(PeriodPreset.entries, key = { it.name }) { preset ->
                         FilterChip(
                             selected = uiState.reportPeriod == preset,
                             onClick = {

@@ -195,7 +195,7 @@ fun SalesHistoryScreen(
                 contentPadding = PaddingValues(horizontal = adaptive.horizontalPadding),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(SalesDateFilter.entries) { filter ->
+                items(SalesDateFilter.entries, key = { it.name }) { filter ->
                     FilterChip(
                         selected = uiState.dateFilter == filter,
                         onClick = { viewModel.setHistoryDateFilter(filter) },
