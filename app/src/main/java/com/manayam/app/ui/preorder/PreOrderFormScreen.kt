@@ -117,6 +117,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import com.manayam.app.ui.theme.LocalStatusColors
 
 @Composable
 fun PreOrderFormScreen(
@@ -219,7 +220,7 @@ fun PreOrderFormScreen(
                                 Text(
                                     text = "Sisa ${Formatters.formatCompactRupiah(uiState.remainingBalance)}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (isDarkBar) Color(0xFFF9BD48) else WarningAmber
+                                    color = LocalStatusColors.current.warningText
                                 )
                             }
                         }
@@ -1130,7 +1131,7 @@ private fun LiveSummaryCard(uiState: PreOrderFormUiState) {
             }
             PoSummaryLine("Total Harga (${uiState.totalPortions} porsi)", Formatters.formatRupiah(comm.grossSubtotal))
             if (comm.discountAmount > 0L) {
-                PoSummaryLine("Potongan Harga", "-${Formatters.formatRupiah(comm.discountAmount)}", if (isDark) Color(0xFFFFB4AB) else LossRed)
+                PoSummaryLine("Potongan Harga", "-${Formatters.formatRupiah(comm.discountAmount)}", LocalStatusColors.current.dangerText)
             }
             if (comm.deliveryFee > 0L) {
                 PoSummaryLine("Ongkos Kirim", Formatters.formatRupiah(comm.deliveryFee))
@@ -1140,15 +1141,15 @@ private fun LiveSummaryCard(uiState: PreOrderFormUiState) {
             PoSummaryLine(
                 label = if (uiState.editOrderId != null && uiState.hasExistingPayments) "Sudah Dibayar" else "Uang Muka / DP Awal",
                 value = Formatters.formatRupiah(uiState.resolvedInitialPaidAmount),
-                valueColor = if (isDark) Color(0xFF96D5A3) else ProfitGreen
+                valueColor = LocalStatusColors.current.successText
             )
             PoSummaryLine(
                 label = "Sisa yang Harus Dibayar",
                 value = Formatters.formatRupiah(uiState.remainingBalance),
                 valueColor = if (uiState.remainingBalance > 0L) {
-                    if (isDark) Color(0xFFF9BD48) else WarningAmber
+                    LocalStatusColors.current.warningText
                 } else {
-                    if (isDark) Color(0xFF96D5A3) else ProfitGreen
+                    LocalStatusColors.current.successText
                 },
                 bold = true
             )
@@ -1156,7 +1157,7 @@ private fun LiveSummaryCard(uiState: PreOrderFormUiState) {
                 PoSummaryLine(
                     "Potongan Aplikasi",
                     "-${Formatters.formatRupiah(comm.platformFeeAmount)}",
-                    if (isDark) Color(0xFFFFB4AB) else LossRed
+                    LocalStatusColors.current.dangerText
                 )
                 PoSummaryLine(
                     "Perkiraan Uang Masuk",

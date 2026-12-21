@@ -70,6 +70,7 @@ import com.manayam.app.ui.theme.ProfitGreen
 import com.manayam.app.ui.theme.ProfitGreenContainer
 import com.manayam.app.ui.theme.WarningAmber
 import com.manayam.app.ui.theme.WarningAmberContainer
+import com.manayam.app.ui.theme.LocalStatusColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -266,17 +267,17 @@ fun PrinterSetupSheet(
             if (!isBluetoothSupported) {
                 StatusBanner(
                     text = "HP ini tidak mendukung Bluetooth, jadi alat cetak tanpa kabel belum bisa dipakai.",
-                    bgColor = if (isDark) Color(0xFF641515) else LossRedContainer,
-                    fgColor = if (isDark) Color(0xFFFFDAD6) else LossRed,
+                    bgColor = LocalStatusColors.current.dangerBg,
+                    fgColor = LocalStatusColors.current.dangerText,
                     isWarning = true
                 )
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !permissionGrantedLocal) {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = if (isDark) Color(0xFF4D3400) else WarningAmberContainer,
+                    color = LocalStatusColors.current.warningBg,
                     border = BorderStroke(
                         1.dp,
-                        (if (isDark) Color(0xFFFFDF9E) else WarningAmber).copy(alpha = 0.4f)
+                        LocalStatusColors.current.warning.copy(alpha = 0.4f)
                     )
                 ) {
                     Row(
@@ -289,19 +290,19 @@ fun PrinterSetupSheet(
                         Icon(
                             imageVector = Icons.Rounded.Bluetooth,
                             contentDescription = null,
-                            tint = if (isDark) Color(0xFFFFDF9E) else WarningAmber
+                            tint = LocalStatusColors.current.warningText
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Perlu Izin Bluetooth",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isDark) Color(0xFFFFDF9E) else WarningAmber
+                                color = LocalStatusColors.current.warningText
                             )
                             Text(
                                 text = "Izinkan aplikasi melihat alat cetak struk di sekitar HP Anda.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = if (isDark) Color(0xFFFFDF9E) else WarningAmber
+                                color = LocalStatusColors.current.warningText
                             )
                         }
                         Button(onClick = { permissionLauncher.launch(requiredPermissions) }) {
@@ -312,7 +313,7 @@ fun PrinterSetupSheet(
             } else if (!isBluetoothEnabled) {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = if (isDark) Color(0xFF4D3400) else WarningAmberContainer
+                    color = LocalStatusColors.current.warningBg
                 ) {
                     Row(
                         modifier = Modifier
@@ -324,12 +325,12 @@ fun PrinterSetupSheet(
                         Icon(
                             imageVector = Icons.Rounded.BluetoothDisabled,
                             contentDescription = null,
-                            tint = if (isDark) Color(0xFFFFDF9E) else WarningAmber
+                            tint = LocalStatusColors.current.warningText
                         )
                         Text(
                             text = "Bluetooth belum menyala. Nyalakan dulu untuk memilih alat cetak.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (isDark) Color(0xFFFFDF9E) else WarningAmber,
+                            color = LocalStatusColors.current.warningText,
                             modifier = Modifier.weight(1f)
                         )
                         OutlinedButton(
@@ -535,16 +536,12 @@ fun PrinterSetupSheet(
                 StatusBanner(
                     text = message,
                     bgColor = when {
-                        statusIsError && isDark -> Color(0xFF641515)
-                        statusIsError -> LossRedContainer
-                        isDark -> Color(0xFF144224)
-                        else -> ProfitGreenContainer
+                        statusIsError -> LocalStatusColors.current.dangerBg
+                        else -> LocalStatusColors.current.successBg
                     },
                     fgColor = when {
-                        statusIsError && isDark -> Color(0xFFFFDAD6)
-                        statusIsError -> LossRed
-                        isDark -> Color(0xFFA7F0BA)
-                        else -> ProfitGreen
+                        statusIsError -> LocalStatusColors.current.dangerText
+                        else -> LocalStatusColors.current.successText
                     },
                     isWarning = statusIsError
                 )

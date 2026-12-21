@@ -129,6 +129,7 @@ import com.manayam.app.ui.theme.ProfitGreen
 import com.manayam.app.ui.theme.WarningAmber
 import com.manayam.app.ui.theme.WarningAmberContainer
 import java.text.DecimalFormat
+import com.manayam.app.ui.theme.LocalStatusColors
 
 @Composable
 fun QuickRecapScreen(
@@ -1148,7 +1149,7 @@ private fun CheckoutFormContent(
                 SummaryRow(
                     "Potongan Harga",
                     "-${Formatters.formatRupiah(commission.discountAmount)}",
-                    valueColor = if (isDark) Color(0xFFFFB4AB) else LossRed
+                    valueColor = LocalStatusColors.current.dangerText
                 )
             }
             if (commission.deliveryFee > 0L) {
@@ -1191,7 +1192,7 @@ private fun CheckoutFormContent(
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     color = if (commission.platformFeeAmount > 0L) {
-                        if (isDark) Color(0xFFFFB4AB) else LossRed
+                        LocalStatusColors.current.dangerText
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     }
@@ -1273,9 +1274,9 @@ private fun CheckoutFormContent(
             }
             if (uiState.totalEstimatedHpp > 0L) {
                 val profitColor = if (uiState.estimatedGrossProfit >= 0L) {
-                    if (isDark) Color(0xFF96D5A3) else ProfitGreen
+                    LocalStatusColors.current.successText
                 } else {
-                    if (isDark) Color(0xFFFFB4AB) else LossRed
+                    LocalStatusColors.current.dangerText
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1434,9 +1435,9 @@ private fun LowStockWarningNotice(
     compact: Boolean
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val container = if (isDark) Color(0xFF4B2E00) else WarningAmberContainer
-    val content = if (isDark) Color(0xFFFFDF9E) else Color(0xFF4E2D00)
-    val accent = if (isDark) Color(0xFFF9BD48) else WarningAmber
+    val container = LocalStatusColors.current.warningBg
+    val content = LocalStatusColors.current.textPrimary
+    val accent = LocalStatusColors.current.warningText
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -1671,7 +1672,7 @@ private fun SavedRecapConfirmationDialog(
             Icon(
                 imageVector = Icons.Rounded.CheckCircle,
                 contentDescription = null,
-                tint = if (isDark) Color(0xFF96D5A3) else ProfitGreen,
+                tint = LocalStatusColors.current.successText,
                 modifier = Modifier.size(36.dp)
             )
         },

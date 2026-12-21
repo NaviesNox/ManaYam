@@ -24,14 +24,7 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.manayam.app.core.util.Formatters
-import com.manayam.app.ui.theme.InfoBlue
-import com.manayam.app.ui.theme.InfoBlueContainer
-import com.manayam.app.ui.theme.LossRed
-import com.manayam.app.ui.theme.LossRedContainer
-import com.manayam.app.ui.theme.ProfitGreen
-import com.manayam.app.ui.theme.ProfitGreenContainer
-import com.manayam.app.ui.theme.WarningAmber
-import com.manayam.app.ui.theme.WarningAmberContainer
+import com.manayam.app.ui.theme.LocalStatusColors
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -160,30 +153,17 @@ internal data class FinanceSemanticColors(
 
 @Composable
 internal fun rememberFinanceSemanticColors(): FinanceSemanticColors {
-    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    return if (isDark) {
-        FinanceSemanticColors(
-            profitBg = Color(0xFF144224),
-            profitFg = Color(0xFFA7F0BA),
-            warningBg = Color(0xFF4D3400),
-            warningFg = Color(0xFFFFDF9E),
-            lossBg = Color(0xFF641515),
-            lossFg = Color(0xFFFFDAD6),
-            infoBg = Color(0xFF143561),
-            infoFg = Color(0xFFC2DCFF)
-        )
-    } else {
-        FinanceSemanticColors(
-            profitBg = ProfitGreenContainer,
-            profitFg = ProfitGreen,
-            warningBg = WarningAmberContainer,
-            warningFg = WarningAmber,
-            lossBg = LossRedContainer,
-            lossFg = LossRed,
-            infoBg = InfoBlueContainer,
-            infoFg = InfoBlue
-        )
-    }
+    val sc = LocalStatusColors.current
+    return FinanceSemanticColors(
+        profitBg = sc.successBg,
+        profitFg = sc.successText,
+        warningBg = sc.warningBg,
+        warningFg = sc.warningText,
+        lossBg = sc.dangerBg,
+        lossFg = sc.dangerText,
+        infoBg = sc.infoBg,
+        infoFg = sc.infoText
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

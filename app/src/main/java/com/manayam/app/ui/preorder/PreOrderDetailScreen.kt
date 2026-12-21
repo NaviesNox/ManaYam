@@ -114,6 +114,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
+import com.manayam.app.ui.theme.LocalStatusColors
 
 @Composable
 fun PreOrderDetailScreen(
@@ -428,12 +429,9 @@ private fun ScheduleBannerCard(order: OrderDetail) {
     val (statusBg, statusFg) = when (order.fulfillmentStatus) {
         FulfillmentStatus.SCHEDULED -> MaterialTheme.colorScheme.surfaceVariant to
             MaterialTheme.colorScheme.onSurfaceVariant
-        FulfillmentStatus.IN_PROGRESS -> (if (isDark) Color(0xFF1A3A64) else InfoBlueContainer) to
-            (if (isDark) Color(0xFFADC9FF) else InfoBlue)
-        FulfillmentStatus.COMPLETED -> (if (isDark) Color(0xFF13522A) else ProfitGreenContainer) to
-            (if (isDark) Color(0xFFB1F1BD) else ProfitGreen)
-        FulfillmentStatus.CANCELLED -> (if (isDark) Color(0xFF690005) else LossRedContainer) to
-            (if (isDark) Color(0xFFFFB4AB) else LossRed)
+        FulfillmentStatus.IN_PROGRESS -> LocalStatusColors.current.infoBg to LocalStatusColors.current.infoText
+        FulfillmentStatus.COMPLETED -> LocalStatusColors.current.successBg to LocalStatusColors.current.successText
+        FulfillmentStatus.CANCELLED -> LocalStatusColors.current.dangerBg to LocalStatusColors.current.dangerText
     }
 
     val fulIcon = when (order.fulfillmentStatus) {
@@ -520,14 +518,14 @@ private fun BalanceStatusBanner(order: OrderDetail) {
     val isPaid = order.paymentStatus == PaymentStatus.PAID || order.remainingBalance <= 0L
     val isUnpaid = order.paymentStatus == PaymentStatus.UNPAID && order.paidAmount <= 0L
     val container = when {
-        isPaid -> if (isDark) Color(0xFF13522A) else ProfitGreenContainer
-        isUnpaid -> if (isDark) Color(0xFF690005) else LossRedContainer
-        else -> if (isDark) Color(0xFF5A3900) else WarningAmberContainer
+        isPaid -> LocalStatusColors.current.successBg
+        isUnpaid -> LocalStatusColors.current.dangerBg
+        else -> LocalStatusColors.current.warningBg
     }
     val fg = when {
-        isPaid -> if (isDark) Color(0xFFB1F1BD) else ProfitGreen
-        isUnpaid -> if (isDark) Color(0xFFFFB4AB) else LossRed
-        else -> if (isDark) Color(0xFFFFDF9E) else WarningAmber
+        isPaid -> LocalStatusColors.current.successText
+        isUnpaid -> LocalStatusColors.current.dangerText
+        else -> LocalStatusColors.current.warningText
     }
     val progress = if (order.totalCustomerBill > 0L) {
         (order.paidAmount.toFloat() / order.totalCustomerBill.toFloat()).coerceIn(0f, 1f)
@@ -909,7 +907,7 @@ private fun OrderNotesCard(notes: String) {
 @Composable
 private fun PaymentTimelineCard(payments: List<OrderPaymentRecord>) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val green = if (isDark) Color(0xFF96D5A3) else ProfitGreen
+    val green = LocalStatusColors.current.successText
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -1027,14 +1025,14 @@ private fun FinancialDetailCard(order: OrderDetail) {
             }
             PoMoneyRow("Total Harga Menu", Formatters.formatRupiah(order.grossSubtotal))
             if (order.discountAmount > 0L) {
-                PoMoneyRow("Potongan Harga", "-${Formatters.formatRupiah(order.discountAmount)}", if (isDark) Color(0xFFFFB4AB) else LossRed)
+                PoMoneyRow("Potongan Harga", "-${Formatters.formatRupiah(order.discountAmount)}", LocalStatusColors.current.dangerText)
             }
             if (order.deliveryFee > 0L) {
                 PoMoneyRow("Ongkos Kirim", Formatters.formatRupiah(order.deliveryFee))
             }
             PoMoneyRow("Total Tagihan", Formatters.formatRupiah(order.totalCustomerBill), bold = true)
             if (order.platformFeeAmount > 0L) {
-                PoMoneyRow("Potongan Aplikasi", "-${Formatters.formatRupiah(order.platformFeeAmount)}", if (isDark) Color(0xFFFFB4AB) else LossRed)
+                PoMoneyRow("Potongan Aplikasi", "-${Formatters.formatRupiah(order.platformFeeAmount)}", LocalStatusColors.current.dangerText)
                 PoMoneyRow("Uang Bersih Masuk", Formatters.formatRupiah(order.netPayoutAmount), MaterialTheme.colorScheme.primary)
             }
             if (order.totalEstimatedHpp > 0L) {
@@ -1044,9 +1042,9 @@ private fun FinancialDetailCard(order: OrderDetail) {
                     "Perkiraan Untung",
                     Formatters.formatRupiah(order.estimatedGrossProfit),
                     if (order.estimatedGrossProfit >= 0L) {
-                        if (isDark) Color(0xFF96D5A3) else ProfitGreen
+                        LocalStatusColors.current.successText
                     } else {
-                        if (isDark) Color(0xFFFFB4AB) else LossRed
+                        LocalStatusColors.current.dangerText
                     }
                 )
             }

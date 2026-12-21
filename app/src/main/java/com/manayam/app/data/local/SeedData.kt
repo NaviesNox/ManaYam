@@ -66,7 +66,7 @@ object SeedData {
             name = "Katering Langsung",
             type = ChannelType.DIRECT,
             defaultCommissionPct = 0.0,
-            colorHex = "#B86B00",
+            colorHex = "#D97706",
             isActive = true,
             isBuiltIn = true,
             sortOrder = 5
@@ -76,7 +76,7 @@ object SeedData {
             name = "Ambil Sendiri",
             type = ChannelType.DIRECT,
             defaultCommissionPct = 0.0,
-            colorHex = "#C84B11",
+            colorHex = "#059669",
             isActive = true,
             isBuiltIn = true,
             sortOrder = 6
