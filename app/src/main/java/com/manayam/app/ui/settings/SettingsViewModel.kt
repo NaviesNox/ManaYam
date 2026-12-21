@@ -133,6 +133,24 @@ class SettingsViewModel(
         }
     }
 
+    fun setTrackPaymentStatus(enabled: Boolean) {
+        viewModelScope.launch {
+            runCatching {
+                val current = preferencesRepository.getStoreProfile()
+                preferencesRepository.updateStoreProfile(current.copy(trackPaymentStatus = enabled))
+            }.onSuccess {
+                val msg = if (enabled) {
+                    "Pencatatan status pelunasan diaktifkan."
+                } else {
+                    "Pencatatan status pelunasan dinonaktifkan."
+                }
+                _events.emit(SettingsUiEvent.ShowMessage(msg))
+            }.onFailure { err ->
+                _events.emit(SettingsUiEvent.ShowMessage(err.message ?: "Gagal menyimpan pengaturan status pelunasan."))
+            }
+        }
+    }
+
     fun saveChannel(channel: SalesChannel) {
         viewModelScope.launch {
             runCatching {
@@ -165,7 +183,7 @@ class SettingsViewModel(
                 name = trimmed,
                 type = type,
                 defaultCommissionPct = commissionPct.coerceIn(0.0, 99.0),
-                colorHex = if (type == ChannelType.ONLINE_PLATFORM) "#EE4D2D" else "#C84B11",
+                colorHex = if (type == ChannelType.ONLINE_PLATFORM) "#EE4D2D" else "#059669",
                 isActive = true,
                 isBuiltIn = false,
                 sortOrder = nextSort

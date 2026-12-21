@@ -319,6 +319,7 @@ fun SalesHistoryScreen(
                         items(uiState.orders, key = { it.id }) { order ->
                             SalesOrderHistoryCard(
                                 order = order,
+                                showPaymentStatus = uiState.storeProfile.trackPaymentStatus,
                                 onClick = { viewModel.selectHistoryOrder(order) }
                             )
                         }
@@ -338,6 +339,7 @@ fun SalesHistoryScreen(
                         items(uiState.orders, key = { it.id }) { order ->
                             SalesOrderHistoryCard(
                                 order = order,
+                                showPaymentStatus = uiState.storeProfile.trackPaymentStatus,
                                 onClick = { viewModel.selectHistoryOrder(order) }
                             )
                         }
@@ -517,6 +519,7 @@ private fun HistorySummaryStrip(
 @Composable
 private fun SalesOrderHistoryCard(
     order: OrderDetail,
+    showPaymentStatus: Boolean = true,
     onClick: () -> Unit
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -566,6 +569,25 @@ private fun SalesOrderHistoryCard(
                             fontWeight = FontWeight.SemiBold,
                             color = brandColor
                         )
+                    }
+                    if (showPaymentStatus) {
+                        val (payBg, payFg) = when (order.paymentStatus) {
+                            com.manayam.app.core.model.PaymentStatus.PAID ->
+                                LocalStatusColors.current.successBg to LocalStatusColors.current.successText
+                            com.manayam.app.core.model.PaymentStatus.DP_PARTIAL ->
+                                LocalStatusColors.current.warningBg to LocalStatusColors.current.warningText
+                            com.manayam.app.core.model.PaymentStatus.UNPAID ->
+                                LocalStatusColors.current.dangerBg to LocalStatusColors.current.dangerText
+                        }
+                        Surface(shape = RoundedCornerShape(8.dp), color = payBg) {
+                            Text(
+                                text = order.paymentStatus.label,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = payFg
+                            )
+                        }
                     }
                     if (order.orderKind == OrderKind.PRE_ORDER) {
                         Surface(

@@ -269,14 +269,19 @@ fun PreOrderDetailScreen(
                             .padding(top = 8.dp, bottom = 32.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        BalanceStatusBanner(order = order)
+                        if (uiState.storeProfile.trackPaymentStatus) {
+                            BalanceStatusBanner(order = order)
+                        }
                         PrimaryActionButtons(
                             order = order,
                             isProcessing = uiState.isProcessing,
+                            showPaymentAction = uiState.storeProfile.trackPaymentStatus,
                             onRecordPayment = { showPaymentDialog = true },
                             onRequestStatusChange = { pendingStatusChange = it }
                         )
-                        PaymentTimelineCard(payments = order.payments)
+                        if (uiState.storeProfile.trackPaymentStatus) {
+                            PaymentTimelineCard(payments = order.payments)
+                        }
                         FinancialDetailCard(order = order)
                         ShareAndPrintCard(
                             order = order,
@@ -304,10 +309,13 @@ fun PreOrderDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     ScheduleBannerCard(order = order)
-                    BalanceStatusBanner(order = order)
+                    if (uiState.storeProfile.trackPaymentStatus) {
+                        BalanceStatusBanner(order = order)
+                    }
                     PrimaryActionButtons(
                         order = order,
                         isProcessing = uiState.isProcessing,
+                        showPaymentAction = uiState.storeProfile.trackPaymentStatus,
                         onRecordPayment = { showPaymentDialog = true },
                         onRequestStatusChange = { pendingStatusChange = it }
                     )
@@ -322,7 +330,9 @@ fun PreOrderDetailScreen(
                     if (order.notes.isNotBlank()) {
                         OrderNotesCard(notes = order.notes)
                     }
-                    PaymentTimelineCard(payments = order.payments)
+                    if (uiState.storeProfile.trackPaymentStatus) {
+                        PaymentTimelineCard(payments = order.payments)
+                    }
                     FinancialDetailCard(order = order)
                     ShareAndPrintCard(
                         order = order,
@@ -605,11 +615,12 @@ private fun BalanceStatusBanner(order: OrderDetail) {
 private fun PrimaryActionButtons(
     order: OrderDetail,
     isProcessing: Boolean,
+    showPaymentAction: Boolean = true,
     onRecordPayment: () -> Unit,
     onRequestStatusChange: (FulfillmentStatus) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (order.remainingBalance > 0L && order.fulfillmentStatus != FulfillmentStatus.CANCELLED) {
+        if (showPaymentAction && order.remainingBalance > 0L && order.fulfillmentStatus != FulfillmentStatus.CANCELLED) {
             Button(
                 onClick = onRecordPayment,
                 enabled = !isProcessing,

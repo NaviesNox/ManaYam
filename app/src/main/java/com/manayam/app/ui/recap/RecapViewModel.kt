@@ -12,6 +12,7 @@ import com.manayam.app.core.model.OrderDetail
 import com.manayam.app.core.model.OrderDraft
 import com.manayam.app.core.model.OrderItemDraft
 import com.manayam.app.core.model.OrderKind
+import com.manayam.app.core.model.PaymentStatus
 import com.manayam.app.core.model.PrinterConfig
 import com.manayam.app.core.model.SalesChannel
 import com.manayam.app.core.model.SelectedAddonSnapshot
@@ -108,6 +109,8 @@ data class QuickRecapUiState(
     val externalOrderRef: String = "",
     val customerName: String = "",
     val paymentMethod: String = "Saldo Platform",
+    val initialPaymentStatus: PaymentStatus = PaymentStatus.PAID,
+    val dpAmountText: String = "",
     val discountText: String = "",
     val deliveryFeeText: String = "",
     val commissionPctOverride: Double? = null,
@@ -168,6 +171,16 @@ data class QuickRecapUiState(
 
     val estimatedGrossProfit: Long
         get() = commissionResult.netPayoutAmount - totalEstimatedHpp
+
+    val resolvedInitialPaidAmount: Long
+        get() = if (!storeProfile.trackPaymentStatus) {
+            commissionResult.customerTotalBill
+        } else when (initialPaymentStatus) {
+            PaymentStatus.UNPAID -> 0L
+            PaymentStatus.DP_PARTIAL -> Formatters.parseRupiahDigits(dpAmountText)
+                .coerceIn(0L, commissionResult.customerTotalBill)
+            PaymentStatus.PAID -> commissionResult.customerTotalBill
+        }
 
     val stockWarnings: List<RecapStockWarning>
         get() {
@@ -400,6 +413,12 @@ class RecapViewModel(
                     externalOrderRef = order.externalOrderRef,
                     customerName = order.customerName,
                     paymentMethod = order.paymentMethod.ifBlank { "Tunai" },
+                    initialPaymentStatus = order.paymentStatus,
+                    dpAmountText = if (order.paymentStatus == PaymentStatus.DP_PARTIAL && order.paidAmount > 0L) {
+                        order.paidAmount.toString()
+                    } else {
+                        ""
+                    },
                     discountText = order.discountAmount.takeIf { it > 0L }?.toString().orEmpty(),
                     deliveryFeeText = order.deliveryFee.takeIf { it > 0L }?.toString().orEmpty(),
                     commissionPctOverride = order.platformCommissionPct,
@@ -431,6 +450,8 @@ class RecapViewModel(
                 externalOrderRef = "",
                 customerName = "",
                 paymentMethod = defaultPaymentMethodFor(firstChannel),
+                initialPaymentStatus = PaymentStatus.PAID,
+                dpAmountText = "",
                 discountText = "",
                 deliveryFeeText = "",
                 commissionPctOverride = null,
@@ -599,6 +620,14 @@ class RecapViewModel(
         _recapState.update { it.copy(paymentMethod = method) }
     }
 
+    fun updateInitialPaymentStatus(status: PaymentStatus) {
+        _recapState.update { it.copy(initialPaymentStatus = status, errorMessage = null) }
+    }
+
+    fun updateDpAmount(raw: String) {
+        _recapState.update { it.copy(dpAmountText = raw.filter(Char::isDigit), errorMessage = null) }
+    }
+
     fun updateNotes(value: String) {
         _recapState.update { it.copy(notes = value) }
     }
@@ -622,6 +651,13 @@ class RecapViewModel(
             _recapState.update { it.copy(errorMessage = "Pilih minimal 1 menu dulu ya.") }
             return
         }
+        if (snapshot.storeProfile.trackPaymentStatus &&
+            snapshot.initialPaymentStatus == PaymentStatus.DP_PARTIAL &&
+            Formatters.parseRupiahDigits(snapshot.dpAmountText) <= 0L
+        ) {
+            _recapState.update { it.copy(errorMessage = "Isi jumlah uang muka (DP) dulu, atau pilih Belum Bayar / Sudah Lunas.") }
+            return
+        }
         if (snapshot.isSaving) return
 
         viewModelScope.launch {
@@ -640,7 +676,7 @@ class RecapViewModel(
                     discountAmount = snapshot.discountAmount,
                     platformCommissionPct = snapshot.activeCommissionPct,
                     manualNetPayoutOverride = snapshot.manualNetOverrideAmount,
-                    initialPaidAmount = commission.customerTotalBill,
+                    initialPaidAmount = snapshot.resolvedInitialPaidAmount,
                     paymentMethod = snapshot.paymentMethod,
                     fulfillmentStatus = FulfillmentStatus.COMPLETED,
                     deductStockNow = true,

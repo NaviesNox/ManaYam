@@ -119,7 +119,8 @@ data class PreOrderListUiState(
     val orders: List<OrderDetail> = emptyList(),
     val activeCount: Int = 0,
     val activeTotalReceivable: Long = 0L,
-    val activeTotalDp: Long = 0L
+    val activeTotalDp: Long = 0L,
+    val trackPaymentStatus: Boolean = true
 )
 
 data class PreOrderFormUiState(
@@ -149,6 +150,7 @@ data class PreOrderFormUiState(
     val initialPaymentOption: InitialPaymentOption = InitialPaymentOption.DP,
     val dpAmountText: String = "",
     val paymentMethod: String = "Transfer Bank",
+    val trackPaymentStatus: Boolean = true,
     val errorMessage: String? = null
 ) {
     val selectedChannel: SalesChannel?
@@ -199,6 +201,7 @@ data class PreOrderFormUiState(
     val resolvedInitialPaidAmount: Long
         get() = when {
             editOrderId != null && hasExistingPayments -> existingPaidAmount
+            !trackPaymentStatus -> totalCustomerBill
             initialPaymentOption == InitialPaymentOption.UNPAID -> 0L
             initialPaymentOption == InitialPaymentOption.DP ->
                 Formatters.parseRupiahDigits(dpAmountText).coerceIn(0L, totalCustomerBill)
@@ -267,8 +270,9 @@ class PreOrderViewModel(
     val listState: StateFlow<PreOrderListUiState> = combine(
         listTab,
         listSearch,
-        orderRepository.observeOrders(orderKind = OrderKind.PRE_ORDER)
-    ) { tab, query, allPreOrders ->
+        orderRepository.observeOrders(orderKind = OrderKind.PRE_ORDER),
+        preferencesRepository.storeProfile
+    ) { tab, query, allPreOrders, profile ->
         val q = query.trim().lowercase()
         val activeAll = allPreOrders.filter {
             it.fulfillmentStatus == FulfillmentStatus.SCHEDULED ||
@@ -303,7 +307,8 @@ class PreOrderViewModel(
             orders = filtered,
             activeCount = activeAll.size,
             activeTotalReceivable = activeAll.sumOf { it.remainingBalance },
-            activeTotalDp = activeAll.sumOf { it.paidAmount }
+            activeTotalDp = activeAll.sumOf { it.paidAmount },
+            trackPaymentStatus = profile.trackPaymentStatus
         )
     }.stateIn(
         scope = viewModelScope,
@@ -380,10 +385,18 @@ class PreOrderViewModel(
             combine(
                 channelRepository.observeChannels(includeInactive = false),
                 menuRepository.observeCategories(includeInactive = false),
-                menuRepository.observeMenuItems(includeInactive = false)
-            ) { channels, categories, menus ->
-                Triple(channels, categories, menus)
-            }.collect { (channels, categories, menus) ->
+                menuRepository.observeMenuItems(includeInactive = false),
+                preferencesRepository.storeProfile
+            ) { channels, categories, menus, profile ->
+                listOf(channels, categories, menus, profile)
+            }.collect { values ->
+                @Suppress("UNCHECKED_CAST")
+                val channels = values[0] as List<SalesChannel>
+                @Suppress("UNCHECKED_CAST")
+                val categories = values[1] as List<MenuCategory>
+                @Suppress("UNCHECKED_CAST")
+                val menus = values[2] as List<MenuItem>
+                val profile = values[3] as StoreProfile
                 _formState.update { state ->
                     val defaultChannelId = state.selectedChannelId?.takeIf { id ->
                         channels.any { it.id == id }
@@ -393,7 +406,8 @@ class PreOrderViewModel(
                         channels = channels,
                         selectedChannelId = defaultChannelId,
                         categories = categories,
-                        menuItems = menus
+                        menuItems = menus,
+                        trackPaymentStatus = profile.trackPaymentStatus
                     )
                 }
             }
@@ -734,7 +748,8 @@ class PreOrderViewModel(
                 _formState.update { it.copy(errorMessage = "Pilih minimal 1 paket atau menu dulu ya.") }
                 return
             }
-            snapshot.editOrderId == null &&
+            snapshot.trackPaymentStatus &&
+                snapshot.editOrderId == null &&
                 snapshot.initialPaymentOption == InitialPaymentOption.DP &&
                 Formatters.parseRupiahDigits(snapshot.dpAmountText) <= 0L -> {
                 _formState.update { it.copy(errorMessage = "Isi jumlah uang muka (DP) dulu, atau pilih Belum Bayar.") }

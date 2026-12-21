@@ -28,6 +28,7 @@ class PreferencesRepositoryImpl(
         val STORE_PHONE = stringPreferencesKey("store_phone")
         val STORE_BANK_INFO = stringPreferencesKey("store_bank_info")
         val RECEIPT_FOOTER_NOTE = stringPreferencesKey("receipt_footer_note")
+        val TRACK_PAYMENT_STATUS = booleanPreferencesKey("track_payment_status")
 
         val PRINTER_DEVICE_NAME = stringPreferencesKey("printer_device_name")
         val PRINTER_DEVICE_ADDRESS = stringPreferencesKey("printer_device_address")
@@ -67,6 +68,7 @@ class PreferencesRepositoryImpl(
             prefs[Keys.STORE_PHONE] = profile.phone.trim()
             prefs[Keys.STORE_BANK_INFO] = profile.bankPaymentInfo.trim()
             prefs[Keys.RECEIPT_FOOTER_NOTE] = profile.receiptFooterNote.trim()
+            prefs[Keys.TRACK_PAYMENT_STATUS] = profile.trackPaymentStatus
         }
     }
 
@@ -104,7 +106,8 @@ class PreferencesRepositoryImpl(
             address = this[Keys.STORE_ADDRESS] ?: defaults.address,
             phone = this[Keys.STORE_PHONE] ?: defaults.phone,
             bankPaymentInfo = this[Keys.STORE_BANK_INFO] ?: defaults.bankPaymentInfo,
-            receiptFooterNote = this[Keys.RECEIPT_FOOTER_NOTE] ?: defaults.receiptFooterNote
+            receiptFooterNote = this[Keys.RECEIPT_FOOTER_NOTE] ?: defaults.receiptFooterNote,
+            trackPaymentStatus = this[Keys.TRACK_PAYMENT_STATUS] ?: defaults.trackPaymentStatus
         )
     }
 
