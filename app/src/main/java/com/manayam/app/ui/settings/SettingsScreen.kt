@@ -24,18 +24,30 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Notes
+import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DeliveryDining
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Percent
+import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.rounded.Print
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -79,6 +91,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.manayam.app.core.model.AppThemeMode
 import com.manayam.app.core.model.ChannelType
+import com.manayam.app.core.model.PaperWidth
 import com.manayam.app.core.model.SalesChannel
 import com.manayam.app.core.model.StoreProfile
 import com.manayam.app.core.util.CommissionCalculator
@@ -149,14 +162,14 @@ fun SettingsScreen(
                     context.contentResolver.openOutputStream(uri)?.use { stream ->
                         stream.write(payload.toByteArray(Charsets.UTF_8))
                         stream.flush()
-                    } ?: error("Tidak dapat membuka tujuan penyimpanan.")
+                    } ?: error("Tidak bisa membuka tempat penyimpanan di HP.")
                 }
             }.onSuccess {
                 viewModel.onBackupExportCompleted(success = true)
             }.onFailure { err ->
                 viewModel.onBackupExportCompleted(
                     success = false,
-                    error = err.message ?: "Gagal menulis file cadangan."
+                    error = err.message ?: "Gagal menyimpan file cadangan."
                 )
             }
         }
@@ -172,12 +185,12 @@ fun SettingsScreen(
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)?.use { stream ->
                         stream.bufferedReader(Charsets.UTF_8).readText()
-                    } ?: error("Tidak dapat membaca file cadangan.")
+                    } ?: error("Tidak bisa membuka file cadangan yang dipilih.")
                 }
             }.onSuccess { json ->
                 pendingRestoreJson = json
             }.onFailure { err ->
-                snackbarHostState.showSnackbar(err.message ?: "Gagal membaca file cadangan.")
+                snackbarHostState.showSnackbar(err.message ?: "File cadangan tidak bisa dibuka.")
             }
         }
     }
@@ -189,11 +202,21 @@ fun SettingsScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = "Pengaturan",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Settings,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "Pengaturan",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 },
                 navigationIcon = {
                     if (onNavigateBack != null) {
@@ -212,23 +235,26 @@ fun SettingsScreen(
         }
     ) { innerPadding ->
         val leftColumn: @Composable () -> Unit = {
-            // 1. Profil Toko & Footer Invoice
+            // 1. Data Usaha & Rekening Nota
             SettingsSectionCard(
                 icon = { Icon(Icons.Rounded.Storefront, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                title = "Profil Toko & Info Invoice"
+                title = "Data Usaha & Rekening Nota",
+                description = "Muncul di bagian atas & bawah nota tagihan pelanggan."
             ) {
                 OutlinedTextField(
                     value = storeName,
                     onValueChange = { storeName = it },
                     label = { Text("Nama Usaha / Toko") },
+                    leadingIcon = { Icon(Icons.Rounded.Storefront, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = tagline,
                     onValueChange = { tagline = it },
-                    label = { Text("Tagline") },
-                    placeholder = { Text("Kuliner Ayam & Katering") },
+                    label = { Text("Slogan Singkat") },
+                    placeholder = { Text("Ayam Bakar & Katering Rumahan") },
+                    leadingIcon = { Icon(Icons.Rounded.Description, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -236,6 +262,7 @@ fun SettingsScreen(
                     value = phone,
                     onValueChange = { phone = it },
                     label = { Text("Nomor WhatsApp / Telepon") },
+                    leadingIcon = { Icon(Icons.Rounded.Phone, contentDescription = null) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -243,7 +270,8 @@ fun SettingsScreen(
                 OutlinedTextField(
                     value = address,
                     onValueChange = { address = it },
-                    label = { Text("Alamat Outlet / Dapur") },
+                    label = { Text("Alamat Usaha / Dapur") },
+                    leadingIcon = { Icon(Icons.Rounded.LocationOn, contentDescription = null) },
                     minLines = 2,
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth()
@@ -251,8 +279,9 @@ fun SettingsScreen(
                 OutlinedTextField(
                     value = bankInfo,
                     onValueChange = { bankInfo = it },
-                    label = { Text("Info Rekening / QRIS (Tampil di Invoice)") },
+                    label = { Text("Nomor Rekening / QRIS (Muncul di Nota)") },
                     placeholder = { Text("BCA 1234567890 a.n. ManaYam") },
+                    leadingIcon = { Icon(Icons.Rounded.AccountBalance, contentDescription = null) },
                     minLines = 2,
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth()
@@ -260,7 +289,9 @@ fun SettingsScreen(
                 OutlinedTextField(
                     value = footerNote,
                     onValueChange = { footerNote = it },
-                    label = { Text("Catatan Footer Struk & Invoice") },
+                    label = { Text("Pesan Penutup di Bawah Nota") },
+                    placeholder = { Text("Terima kasih sudah memesan!") },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Notes, contentDescription = null) },
                     minLines = 2,
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth()
@@ -282,14 +313,15 @@ fun SettingsScreen(
                 ) {
                     Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Simpan Profil")
+                    Text("Simpan Data Usaha")
                 }
             }
 
-            // 2. Tema Tampilan
+            // 2. Tampilan Layar
             SettingsSectionCard(
-                icon = { Icon(Icons.Rounded.DarkMode, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                title = "Tema Tampilan"
+                icon = { Icon(Icons.Rounded.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                title = "Tampilan Layar",
+                description = "Pilih warna layar yang paling nyaman di mata Anda."
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -299,10 +331,21 @@ fun SettingsScreen(
                         FilterChip(
                             selected = uiState.themeMode == mode,
                             onClick = { viewModel.setThemeMode(mode) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = when (mode) {
+                                        AppThemeMode.SYSTEM -> Icons.Rounded.BrightnessAuto
+                                        AppThemeMode.LIGHT -> Icons.Rounded.LightMode
+                                        AppThemeMode.DARK -> Icons.Rounded.DarkMode
+                                    },
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
                             label = {
                                 Text(
                                     text = when (mode) {
-                                        AppThemeMode.SYSTEM -> "Sistem"
+                                        AppThemeMode.SYSTEM -> "Ikuti HP"
                                         AppThemeMode.LIGHT -> "Terang"
                                         AppThemeMode.DARK -> "Gelap"
                                     },
@@ -317,10 +360,11 @@ fun SettingsScreen(
         }
 
         val rightColumn: @Composable () -> Unit = {
-            // 3. Printer Thermal Bluetooth
+            // 3. Alat Cetak Struk (Bluetooth)
             SettingsSectionCard(
                 icon = { Icon(Icons.Rounded.Print, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                title = "Printer Thermal Bluetooth"
+                title = "Alat Cetak Struk (Bluetooth)",
+                description = "Sambungkan alat cetak struk tanpa kabel."
             ) {
                 Surface(
                     modifier = Modifier
@@ -338,23 +382,36 @@ fun SettingsScreen(
                             .fillMaxWidth()
                             .padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Print,
+                            contentDescription = null,
+                            tint = if (uiState.printerConfig.isConfigured) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = if (uiState.printerConfig.isConfigured) {
                                     uiState.printerConfig.pairedDeviceName.ifBlank { uiState.printerConfig.pairedDeviceAddress }
                                 } else {
-                                    "Belum ada printer dipilih"
+                                    "Belum ada alat cetak dipilih"
                                 },
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
+                            val paperSummary = when (uiState.printerConfig.paperWidth) {
+                                PaperWidth.MM_58 -> "Kertas Kecil (58mm)"
+                                PaperWidth.MM_80 -> "Kertas Lebar (80mm)"
+                            }
                             Text(
                                 text = if (uiState.printerConfig.isConfigured) {
-                                    "Kertas ${uiState.printerConfig.paperWidth.label} • ${if (uiState.printerConfig.autoPrintOnSave) "Cetak otomatis aktif" else "Cetak manual"}"
+                                    "$paperSummary • ${if (uiState.printerConfig.autoPrintOnSave) "Cetak otomatis aktif" else "Cetak manual"}"
                                 } else {
-                                    "Ketuk untuk memilih printer 58mm / 80mm & tes cetak"
+                                    "Ketuk untuk memilih alat cetak & coba cetak"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -369,14 +426,15 @@ fun SettingsScreen(
                 }
             }
 
-            // 4. Kunci PIN Aplikasi
+            // 4. Kunci Aplikasi (PIN)
             SettingsSectionCard(
                 icon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                title = "Keamanan & Kunci PIN"
+                title = "Kunci Aplikasi (PIN)",
+                description = "Minta angka rahasia saat aplikasi dibuka agar catatan usaha aman."
             ) {
                 if (pinLockCallbacks == null) {
                     Text(
-                        text = "Fitur Kunci PIN opsional belum diaktifkan pada sesi ini.",
+                        text = "Fitur kunci PIN belum tersedia di sesi ini.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -388,15 +446,15 @@ fun SettingsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Kunci PIN Aplikasi",
+                                text = "Aktifkan Kunci PIN",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
                                 text = if (localPinEnabled) {
-                                    "Aktif — PIN diminta saat aplikasi dibuka"
+                                    "Aktif — aplikasi meminta PIN saat dibuka"
                                 } else {
-                                    "Opsional: lindungi laporan laba dengan 4–6 digit PIN"
+                                    "Opsional: cegah orang lain membuka catatan uang Anda"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -416,16 +474,17 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Ubah PIN")
+                            Text("Ganti PIN")
                         }
                     }
                 }
             }
 
-            // 5. Kanal Penjualan & Komisi Default
+            // 5. Asal Pesanan & Potongan Aplikasi
             SettingsSectionCard(
-                icon = { Icon(Icons.Rounded.Storefront, contentDescription = null, tint = MaterialTheme.colorScheme.secondary) },
-                title = "Kanal Penjualan & Komisi",
+                icon = { Icon(Icons.Rounded.DeliveryDining, contentDescription = null, tint = MaterialTheme.colorScheme.secondary) },
+                title = "Asal Pesanan & Potongan Aplikasi",
+                description = "Atur besarnya potongan GoFood, GrabFood, ShopeeFood, dll.",
                 trailingAction = {
                     TextButton(
                         onClick = { showAddChannelDialog = true },
@@ -481,7 +540,7 @@ fun SettingsScreen(
                                 )
                                 Text(
                                     text = if (channel.defaultCommissionPct > 0.0) {
-                                        "Komisi ${formatPct(channel.defaultCommissionPct)}% • saran markup +${formatPct(suggestedMarkupPct)}%"
+                                        "Potongan ${formatPct(channel.defaultCommissionPct)}% • saran naikkan +${formatPct(suggestedMarkupPct)}%"
                                     } else {
                                         channel.type.label
                                     },
@@ -498,17 +557,12 @@ fun SettingsScreen(
                 }
             }
 
-            // 6. Backup & Restore Data Lokal
+            // 6. Simpan & Pulihkan Cadangan Data
             SettingsSectionCard(
                 icon = { Icon(Icons.Rounded.Backup, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary) },
-                title = "Backup & Restore Data Lokal"
+                title = "Simpan & Pulihkan Cadangan Data",
+                description = "Semua catatan usaha tersimpan aman di HP tanpa butuh internet."
             ) {
-                Text(
-                    text = "Simpan seluruh data menu, transaksi, PO catering, stok, dan pengeluaran ke file JSON di penyimpanan HP/Google Drive Anda (100% offline).",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -522,7 +576,7 @@ fun SettingsScreen(
                     ) {
                         Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Backup JSON", maxLines = 1)
+                        Text("Simpan Cadangan", maxLines = 1)
                     }
 
                     OutlinedButton(
@@ -538,9 +592,15 @@ fun SettingsScreen(
                             Icon(Icons.Rounded.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
                         }
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Restore", maxLines = 1)
+                        Text("Pulihkan Data", maxLines = 1)
                     }
                 }
+
+                Text(
+                    text = "• Simpan salinan semua data di HP agar aman saat ganti HP.\n• Pulihkan dari file cadangan untuk mengembalikan catatan sebelumnya.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
 
                 uiState.lastBackupSummary?.let { meta ->
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -555,7 +615,7 @@ fun SettingsScreen(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "Restore terakhir: ${Formatters.formatDateTime(meta.createdAtMillis)} (${meta.orderCount} order, ${meta.menuCount} menu)",
+                            text = "Terakhir dipulihkan: ${Formatters.formatDateTime(meta.createdAtMillis)} (${meta.orderCount} pesanan, ${meta.menuCount} menu)",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -653,14 +713,14 @@ fun SettingsScreen(
                         PinLockMode.SETUP_NEW -> {
                             localPinEnabled = true
                             scope.launch {
-                                snackbarHostState.showSnackbar("Kunci PIN berhasil disimpan.")
+                                snackbarHostState.showSnackbar("Kunci PIN berhasil dipasang.")
                             }
                         }
 
                         PinLockMode.DISABLE_VERIFY -> {
                             localPinEnabled = false
                             scope.launch {
-                                snackbarHostState.showSnackbar("Kunci PIN berhasil dinonaktifkan.")
+                                snackbarHostState.showSnackbar("Kunci PIN berhasil dimatikan.")
                             }
                         }
 
@@ -676,10 +736,17 @@ fun SettingsScreen(
     pendingRestoreJson?.let { payload ->
         AlertDialog(
             onDismissRequest = { pendingRestoreJson = null },
-            title = { Text("Pulihkan Data Cadangan?") },
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.WarningAmber,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
+                )
+            },
+            title = { Text("Pulihkan dari File Cadangan?") },
             text = {
                 Text(
-                    "Data saat ini akan digantikan oleh isi file backup JSON yang dipilih. Pastikan Anda sudah membuat backup terbaru bila perlu."
+                    "Semua data di aplikasi saat ini akan diganti dengan isi file cadangan yang Anda pilih. Sebaiknya simpan cadangan data terbaru dulu agar tidak ada catatan yang hilang."
                 )
             },
             dismissButton = {
@@ -695,7 +762,7 @@ fun SettingsScreen(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError
                     )
-                ) { Text("Pulihkan Sekarang") }
+                ) { Text("Ya, Pulihkan Data") }
             }
         )
     }
@@ -705,6 +772,7 @@ fun SettingsScreen(
 private fun SettingsSectionCard(
     icon: @Composable () -> Unit,
     title: String,
+    description: String? = null,
     trailingAction: (@Composable () -> Unit)? = null,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
 ) {
@@ -720,23 +788,34 @@ private fun SettingsSectionCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    icon()
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        icon()
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    trailingAction?.invoke()
+                }
+                if (description != null) {
                     Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 34.dp)
                     )
                 }
-                trailingAction?.invoke()
             }
             content()
         }
@@ -760,21 +839,30 @@ private fun ChannelEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Ubah Kanal: ${channel.name}") },
+        icon = {
+            Icon(
+                imageVector = Icons.Rounded.DeliveryDining,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        title = { Text("Ubah Asal Pesanan: ${channel.name}") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Nama Kanal") },
+                    label = { Text("Nama Asal Pesanan") },
+                    leadingIcon = { Icon(Icons.Rounded.Storefront, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = commissionText,
                     onValueChange = { raw -> commissionText = raw.filter { it.isDigit() || it == '.' || it == ',' } },
-                    label = { Text("Komisi Default Platform (%)") },
+                    label = { Text("Besarnya Potongan Aplikasi (%)") },
                     placeholder = { Text("Contoh: 20 atau 25,5") },
+                    leadingIcon = { Icon(Icons.Rounded.Percent, contentDescription = null) },
                     suffix = { Text("%") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
@@ -782,7 +870,7 @@ private fun ChannelEditorDialog(
                 )
                 if (parsedPct > 0.0) {
                     Text(
-                        text = "Agar pendapatan bersih tidak tergerus komisi ${formatPct(parsedPct)}%, saran markup harga jual sekitar +${formatPct(suggestedMarkupPct)}%.",
+                        text = "Agar uang masuk tidak berkurang karena potongan ${formatPct(parsedPct)}%, sebaiknya harga jual dinaikkan sekitar +${formatPct(suggestedMarkupPct)}%.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -792,7 +880,7 @@ private fun ChannelEditorDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Kanal Aktif", style = MaterialTheme.typography.bodyMedium)
+                    Text("Tampilkan di Pilihan", style = MaterialTheme.typography.bodyMedium)
                     Switch(checked = isActive, onCheckedChange = { isActive = it })
                 }
             }
@@ -829,14 +917,22 @@ private fun AddChannelDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Tambah Kanal Penjualan") },
+        icon = {
+            Icon(
+                imageVector = Icons.Rounded.DeliveryDining,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        title = { Text("Tambah Asal Pesanan") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Nama Kanal *") },
-                    placeholder = { Text("Misal: TikTok Shop / Event Bazaar") },
+                    label = { Text("Nama Asal Pesanan *") },
+                    placeholder = { Text("Misal: TikTok Shop / Acara Bazaar") },
+                    leadingIcon = { Icon(Icons.Rounded.Storefront, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -845,7 +941,12 @@ private fun AddChannelDialog(
                         FilterChip(
                             selected = type == t,
                             onClick = { type = t },
-                            label = { Text(if (t == ChannelType.ONLINE_PLATFORM) "Online" else "Direct") },
+                            label = {
+                                Text(
+                                    text = if (t == ChannelType.ONLINE_PLATFORM) "Aplikasi Ojol" else "Pesan Langsung",
+                                    maxLines = 1
+                                )
+                            },
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -853,7 +954,8 @@ private fun AddChannelDialog(
                 OutlinedTextField(
                     value = commissionText,
                     onValueChange = { raw -> commissionText = raw.filter { it.isDigit() || it == '.' || it == ',' } },
-                    label = { Text("Komisi Default (%)") },
+                    label = { Text("Besarnya Potongan (%)") },
+                    leadingIcon = { Icon(Icons.Rounded.Percent, contentDescription = null) },
                     suffix = { Text("%") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,

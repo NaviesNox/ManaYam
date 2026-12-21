@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,19 +72,19 @@ fun PinLockScreen(
     val isConfirmStep = mode == PinLockMode.SETUP_NEW && firstSetupPin != null
 
     val title = when (mode) {
-        PinLockMode.UNLOCK -> "Buka Kunci $storeName"
-        PinLockMode.SETUP_NEW -> if (isConfirmStep) "Konfirmasi PIN Baru" else "Buat PIN Baru"
-        PinLockMode.DISABLE_VERIFY -> "Nonaktifkan Kunci PIN"
+        PinLockMode.UNLOCK -> "Masukkan PIN Anda"
+        PinLockMode.SETUP_NEW -> if (isConfirmStep) "Ulangi PIN Sekali Lagi" else "Buat PIN Baru (4–6 angka)"
+        PinLockMode.DISABLE_VERIFY -> "Masukkan PIN Lama untuk Mematikan Kunci"
     }
 
     val subtitle = when (mode) {
-        PinLockMode.UNLOCK -> "Masukkan 4–6 digit PIN untuk mengakses aplikasi"
+        PinLockMode.UNLOCK -> "Ketik 4–6 angka rahasia untuk membuka $storeName"
         PinLockMode.SETUP_NEW -> if (isConfirmStep) {
-            "Masukkan ulang ${firstSetupPin?.length ?: 4} digit PIN yang sama"
+            "Ketik ulang ${firstSetupPin?.length ?: 4} angka yang sama agar tidak salah"
         } else {
-            "Pilih 4–6 digit PIN untuk melindungi data usaha"
+            "Pilih angka yang mudah Anda ingat untuk menjaga catatan usaha"
         }
-        PinLockMode.DISABLE_VERIFY -> "Masukkan PIN saat ini untuk menonaktifkan kunci"
+        PinLockMode.DISABLE_VERIFY -> "Setelah dimatikan, aplikasi bisa langsung dibuka tanpa PIN"
     }
 
     fun appendDigit(digit: String) {
@@ -100,7 +102,7 @@ fun PinLockScreen(
     fun submit() {
         if (isProcessing) return
         if (currentInput.length < minPinLength) {
-            errorMessage = "PIN minimal $minPinLength digit."
+            errorMessage = "PIN minimal $minPinLength angka ya."
             return
         }
 
@@ -113,7 +115,7 @@ fun PinLockScreen(
                     errorMessage = null
                 } else {
                     if (currentInput != first) {
-                        errorMessage = "PIN konfirmasi tidak cocok. Coba lagi."
+                        errorMessage = "PIN kedua tidak sama. Yuk coba ketik ulang."
                         currentInput = ""
                     } else {
                         isProcessing = true
@@ -123,7 +125,7 @@ fun PinLockScreen(
                             }.onSuccess {
                                 onSuccess()
                             }.onFailure { err ->
-                                errorMessage = err.message ?: "Gagal menyimpan PIN."
+                                errorMessage = err.message ?: "Gagal menyimpan PIN. Silakan coba lagi."
                                 currentInput = ""
                             }
                             isProcessing = false
@@ -140,7 +142,7 @@ fun PinLockScreen(
                     if (ok) {
                         onSuccess()
                     } else {
-                        errorMessage = "PIN salah. Silakan coba lagi."
+                        errorMessage = "PIN belum benar. Silakan coba lagi."
                         currentInput = ""
                     }
                 }
@@ -152,7 +154,7 @@ fun PinLockScreen(
                     val ok = runCatching { callbacks.onVerifyPin(currentInput) }.getOrDefault(false)
                     if (!ok) {
                         isProcessing = false
-                        errorMessage = "PIN salah. Kunci tidak dinonaktifkan."
+                        errorMessage = "PIN belum benar, jadi kunci belum dimatikan."
                         currentInput = ""
                         return@launch
                     }
@@ -161,7 +163,7 @@ fun PinLockScreen(
                     }.onSuccess {
                         onSuccess()
                     }.onFailure { err ->
-                        errorMessage = err.message ?: "Gagal menonaktifkan PIN."
+                        errorMessage = err.message ?: "Gagal mematikan kunci PIN. Silakan coba lagi."
                         currentInput = ""
                     }
                     isProcessing = false
@@ -282,7 +284,7 @@ fun PinLockScreen(
                             textAlign = TextAlign.Center
                         )
                         currentInput.length in minPinLength..maxPinLength -> Text(
-                            text = "Tekan ✓ untuk melanjutkan",
+                            text = "Tekan tombol ✓ untuk lanjut",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -332,7 +334,7 @@ fun PinLockScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.Backspace,
-                                    contentDescription = "Hapus digit",
+                                    contentDescription = "Hapus angka",
                                     tint = MaterialTheme.colorScheme.onSurface.copy(
                                         alpha = if (currentInput.isNotEmpty()) 1f else 0.38f
                                     )
@@ -383,6 +385,12 @@ fun PinLockScreen(
                             errorMessage = null
                         }
                     ) {
+                        Icon(
+                            imageVector = Icons.Rounded.RestartAlt,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text("Ulangi dari awal")
                     }
                 } else if (onCancel != null) {

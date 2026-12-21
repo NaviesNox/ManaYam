@@ -116,9 +116,9 @@ class SettingsViewModel(
                     )
                 )
             }.onSuccess {
-                _events.emit(SettingsUiEvent.ShowMessage("Profil toko & footer invoice disimpan."))
+                _events.emit(SettingsUiEvent.ShowMessage("Data usaha & catatan nota berhasil disimpan."))
             }.onFailure { err ->
-                _events.emit(SettingsUiEvent.ShowMessage(err.message ?: "Gagal menyimpan profil toko."))
+                _events.emit(SettingsUiEvent.ShowMessage(err.message ?: "Gagal menyimpan data usaha."))
             }
         }
     }
@@ -128,7 +128,7 @@ class SettingsViewModel(
             runCatching {
                 preferencesRepository.setThemeMode(mode)
             }.onFailure { err ->
-                _events.emit(SettingsUiEvent.ShowMessage(err.message ?: "Gagal mengubah tema."))
+                _events.emit(SettingsUiEvent.ShowMessage(err.message ?: "Gagal mengubah tampilan layar."))
             }
         }
     }
@@ -147,9 +147,9 @@ class SettingsViewModel(
                     )
                 )
             }.onSuccess {
-                _events.emit(SettingsUiEvent.ShowMessage("Kanal \"${channel.name}\" disimpan."))
+                _events.emit(SettingsUiEvent.ShowMessage("Asal pesanan \"${channel.name}\" disimpan."))
             }.onFailure { err ->
-                _events.emit(SettingsUiEvent.ShowMessage(err.message ?: "Gagal menyimpan kanal."))
+                _events.emit(SettingsUiEvent.ShowMessage(err.message ?: "Gagal menyimpan asal pesanan."))
             }
         }
     }
@@ -178,7 +178,7 @@ class SettingsViewModel(
             runCatching {
                 channelRepository.setChannelActive(channel.id, isActive)
             }.onFailure { err ->
-                _events.emit(SettingsUiEvent.ShowMessage(err.message ?: "Gagal mengubah status kanal."))
+                _events.emit(SettingsUiEvent.ShowMessage(err.message ?: "Gagal mengubah status asal pesanan."))
             }
         }
     }
@@ -199,9 +199,9 @@ class SettingsViewModel(
                             bondedPrinters = devices,
                             isScanningPrinters = false,
                             printerStatusMessage = if (devices.isEmpty()) {
-                                "Tidak ada printer terpasang ditemukan."
+                                "Belum ada alat cetak yang tersambung ke HP."
                             } else {
-                                "Ditemukan ${devices.size} perangkat Bluetooth terpasang."
+                                "Ditemukan ${devices.size} alat cetak tersambung."
                             },
                             printerStatusIsError = false
                         )
@@ -211,7 +211,7 @@ class SettingsViewModel(
                     _uiState.update {
                         it.copy(
                             isScanningPrinters = false,
-                            printerStatusMessage = err.message ?: "Gagal membaca perangkat Bluetooth.",
+                            printerStatusMessage = err.message ?: "Gagal memeriksa alat cetak. Pastikan Bluetooth menyala.",
                             printerStatusIsError = true
                         )
                     }
@@ -232,15 +232,15 @@ class SettingsViewModel(
             }.onSuccess {
                 _uiState.update {
                     it.copy(
-                        printerStatusMessage = "Konfigurasi printer disimpan.",
+                        printerStatusMessage = "Pengaturan alat cetak disimpan.",
                         printerStatusIsError = false
                     )
                 }
-                _events.emit(SettingsUiEvent.ShowMessage("Pengaturan printer berhasil disimpan."))
+                _events.emit(SettingsUiEvent.ShowMessage("Pengaturan alat cetak berhasil disimpan."))
             }.onFailure { err ->
                 _uiState.update {
                     it.copy(
-                        printerStatusMessage = err.message ?: "Gagal menyimpan konfigurasi printer.",
+                        printerStatusMessage = err.message ?: "Gagal menyimpan pengaturan alat cetak.",
                         printerStatusIsError = true
                     )
                 }
@@ -253,7 +253,7 @@ class SettingsViewModel(
             _uiState.update {
                 it.copy(
                     isTestingPrint = true,
-                    printerStatusMessage = "Mengirim halaman tes ke printer...",
+                    printerStatusMessage = "Sedang mengirim halaman tes ke alat cetak...",
                     printerStatusIsError = false
                 )
             }
@@ -263,7 +263,7 @@ class SettingsViewModel(
                     _uiState.update {
                         it.copy(
                             isTestingPrint = false,
-                            printerStatusMessage = "Tes cetak berhasil dikirim!",
+                            printerStatusMessage = "Tes cetak berhasil dikirim! Cek kertas keluar.",
                             printerStatusIsError = false
                         )
                     }
@@ -272,7 +272,7 @@ class SettingsViewModel(
                     _uiState.update {
                         it.copy(
                             isTestingPrint = false,
-                            printerStatusMessage = err.message ?: "Tes cetak gagal. Periksa koneksi & kertas printer.",
+                            printerStatusMessage = err.message ?: "Gagal mencetak tes. Pastikan alat cetak menyala & kertas terpasang.",
                             printerStatusIsError = true
                         )
                     }
@@ -287,9 +287,9 @@ class SettingsViewModel(
     fun onBackupExportCompleted(success: Boolean, error: String? = null) {
         viewModelScope.launch {
             if (success) {
-                _events.emit(SettingsUiEvent.ShowMessage("File cadangan JSON berhasil disimpan."))
+                _events.emit(SettingsUiEvent.ShowMessage("Salinan cadangan data berhasil disimpan di HP."))
             } else {
-                _events.emit(SettingsUiEvent.ShowMessage(error ?: "Gagal menyimpan file cadangan."))
+                _events.emit(SettingsUiEvent.ShowMessage(error ?: "Gagal menyimpan cadangan data."))
             }
         }
     }
@@ -307,7 +307,7 @@ class SettingsViewModel(
                     }
                     _events.emit(
                         SettingsUiEvent.ShowMessage(
-                            "Restore berhasil: ${meta.menuCount} menu, ${meta.orderCount} transaksi, ${meta.expenseCount} pengeluaran."
+                            "Data berhasil dipulihkan: ${meta.menuCount} menu, ${meta.orderCount} pesanan, ${meta.expenseCount} belanja."
                         )
                     )
                 }
@@ -315,7 +315,7 @@ class SettingsViewModel(
                     _uiState.update { it.copy(isBackupBusy = false) }
                     _events.emit(
                         SettingsUiEvent.ShowMessage(
-                            err.message ?: "File backup tidak valid atau rusak."
+                            err.message ?: "File cadangan tidak bisa dibuka atau rusak. Pastikan memilih file cadangan ManaYam."
                         )
                     )
                 }

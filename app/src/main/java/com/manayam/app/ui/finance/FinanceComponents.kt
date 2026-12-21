@@ -42,7 +42,7 @@ enum class PeriodPreset(val label: String) {
     TODAY("Hari Ini"),
     LAST_7_DAYS("7 Hari"),
     THIS_MONTH("Bulan Ini"),
-    CUSTOM("Kustom")
+    CUSTOM("Pilih Tanggal")
 }
 
 data class DateRangeMillis(
@@ -234,7 +234,7 @@ internal fun IndonesianDateRangePickerDialog(
             state = state,
             title = {
                 Text(
-                    text = "Pilih Rentang Tanggal",
+                    text = "Pilih Tanggal",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)
