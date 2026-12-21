@@ -746,25 +746,25 @@ private fun MenuPickerSection(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(
                                     onClick = { onUpdateLineQty(line.lineKey, line.quantity - 1) },
-                                    modifier = Modifier.size(32.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
-                                    Icon(Icons.Rounded.Remove, contentDescription = "Kurangi", modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Rounded.Remove, contentDescription = "Kurangi", modifier = Modifier.size(18.dp))
                                 }
                                 Text(
                                     "${line.quantity}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 4.dp)
+                                    modifier = Modifier.padding(horizontal = 2.dp)
                                 )
                                 IconButton(
                                     onClick = { onUpdateLineQty(line.lineKey, line.quantity + 1) },
-                                    modifier = Modifier.size(32.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
-                                    Icon(Icons.Rounded.Add, contentDescription = "Tambah", modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Rounded.Add, contentDescription = "Tambah", modifier = Modifier.size(18.dp))
                                 }
                                 IconButton(
                                     onClick = { onRemoveLine(line.lineKey) },
-                                    modifier = Modifier.size(32.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         Icons.Rounded.DeleteOutline,
@@ -900,35 +900,40 @@ private fun MenuPickerSection(
                             }
                         }
                         if (qty == 0) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primary,
+                            Box(
                                 modifier = Modifier
-                                    .size(36.dp)
+                                    .size(48.dp)
                                     .clip(CircleShape)
-                                    .clickable { onIncrement(menu) }
+                                    .clickable { onIncrement(menu) },
+                                contentAlignment = Alignment.Center
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        Icons.Rounded.Add,
-                                        contentDescription = "Tambah",
-                                        tint = MaterialTheme.colorScheme.onPrimary,
-                                        modifier = Modifier.size(20.dp)
-                                    )
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(38.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            Icons.Rounded.Add,
+                                            contentDescription = "Tambah ${menu.name}",
+                                            tint = MaterialTheme.colorScheme.onPrimary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
                                 }
                             }
                         } else {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = { onDecrement(menu) }, modifier = Modifier.size(32.dp)) {
-                                    Icon(Icons.Rounded.Remove, contentDescription = "Kurangi", modifier = Modifier.size(18.dp))
+                                IconButton(onClick = { onDecrement(menu) }, modifier = Modifier.size(48.dp)) {
+                                    Icon(Icons.Rounded.Remove, contentDescription = "Kurangi ${menu.name}", modifier = Modifier.size(20.dp))
                                 }
                                 Text(
                                     "$qty",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold
                                 )
-                                IconButton(onClick = { onIncrement(menu) }, modifier = Modifier.size(32.dp)) {
-                                    Icon(Icons.Rounded.Add, contentDescription = "Tambah", modifier = Modifier.size(18.dp))
+                                IconButton(onClick = { onIncrement(menu) }, modifier = Modifier.size(48.dp)) {
+                                    Icon(Icons.Rounded.Add, contentDescription = "Tambah ${menu.name}", modifier = Modifier.size(20.dp))
                                 }
                             }
                         }

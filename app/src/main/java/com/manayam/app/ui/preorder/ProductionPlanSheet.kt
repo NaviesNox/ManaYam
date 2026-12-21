@@ -143,7 +143,7 @@ fun ProductionPlanSheet(
                 contentPadding = PaddingValues(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(ProductionRangePreset.entries) { preset ->
+                items(ProductionRangePreset.entries, key = { it.name }) { preset ->
                     FilterChip(
                         selected = state.preset == preset,
                         onClick = {
